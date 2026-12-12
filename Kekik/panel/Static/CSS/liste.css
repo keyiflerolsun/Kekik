@@ -1,0 +1,29 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Satır listesi: ad solda, değer sağda */
+.kp-satirlar { list-style: none; margin: 0; padding: 0; }
+.kp-satirlar + .kp-alt-baslik { margin-top: 10px; }
+.kp-satir { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 12.5px; }
+.kp-satir-ad { flex: 1; min-width: 0; color: var(--kp-metin-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+a.kp-satir:hover .kp-satir-ad { color: var(--kp-metin); }
+/* Değerin seviyesi: hücrenin kendisinde ya da içindeki parçada */
+.kp-satir-sag:is(.kp-uyari, .kp-kritik, .kp-gri), .kp-satir-sag :is(.kp-uyari, .kp-kritik, .kp-gri) { color: var(--kp-d); }
+
+/* Aynı değerli satır grubu: tek satır özet, açılınca içerik */
+.kp-grup-satir > summary { cursor: pointer; list-style: none; border-radius: var(--kp-r-2); transition: background var(--kp-gecis); }
+.kp-grup-satir > summary::-webkit-details-marker { display: none; }
+.kp-grup-satir > summary:hover { background: var(--kp-uzerinde); }
+.kp-grup-satir > summary .kp-satir-ad { display: flex; align-items: center; gap: 8px; }
+.kp-grup-ok { display: inline-block; width: 12px; color: var(--kp-metin-3); font-size: 11px; transition: transform var(--kp-gecis); }
+.kp-grup-satir[open] > summary .kp-grup-ok { transform: rotate(90deg); }
+.kp-grup-ic { padding: 4px 0 8px 18px; }
+
+/* Sıkı ad ızgarası: sağlıklı öğeler yalnız nokta ve kısa adla; tıklanır hücre (bağlantı ya da odaklanır) üzerinde vurgulanır */
+.kp-sik-izgara { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 12px; }
+.kp-sik-hucre {
+    display: flex; align-items: center; gap: 7px; min-width: 0; padding: 6px 8px; border-radius: var(--kp-r-2);
+    font-size: 12.5px; transition: background var(--kp-gecis), box-shadow var(--kp-gecis);
+}
+.kp-sik-hucre .kp-isim { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kp-sik-hucre small { flex: none; font-size: 11px; color: var(--kp-metin-3); margin-left: auto; }
+.kp-sik-hucre:is(a, [tabindex]):is(:hover, :focus-visible), .kp-sik-hucre.kp-secili { background: var(--kp-yuzey-2); box-shadow: inset 2px 0 0 var(--kp-vurgu); outline: none; }

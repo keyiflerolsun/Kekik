@@ -2,14 +2,13 @@
 
 """Cache Backend Sınıfları - In-Memory ve Hybrid"""
 
-from __future__ import annotations
 import asyncio
 import threading
 import time
-from abc import ABC, abstractmethod
+from abc    import ABC, abstractmethod
 from typing import Any
 
-from .redis_pool import get_sync_redis, get_async_redis
+from .redis_pool  import get_sync_redis, get_async_redis, redis_failed
 from .serializers import serialize, deserialize
 
 
@@ -40,12 +39,12 @@ class MemoryCache(BaseCache):
     """
 
     def __init__(self, ttl: int | None = None, max_size: int = 10000):
-        self._ttl      = ttl
-        self._max_size = max_size
-        self._data: dict[str, Any]   = {}
-        self._times: dict[str, float] = {}
-        self._access: dict[str, int]  = {}
-        self._lock = threading.RLock()
+        self._ttl                         = ttl
+        self._max_size                    = max_size
+        self._data     : dict[str, Any]   = {}
+        self._times    : dict[str, float] = {}
+        self._access   : dict[str, int]   = {}
+        self._lock                        = threading.RLock()
 
         # Cleanup thread
         if ttl:
@@ -127,19 +126,19 @@ class AsyncMemoryCache(BaseCache):
     """
 
     def __init__(self, ttl: int | None = None, max_size: int = 10000):
-        self._ttl      = ttl
-        self._max_size = max_size
-        self._data: dict[str, Any]   = {}
-        self._times: dict[str, float] = {}
-        self._access: dict[str, int]  = {}
-        self.futures: dict[str, asyncio.Future] = {}
-        self._cleanup_task: asyncio.Task | None = None
+        self._ttl                                      = ttl
+        self._max_size                                 = max_size
+        self._data         : dict[str, Any]            = {}
+        self._times        : dict[str, float]          = {}
+        self._access       : dict[str, int]            = {}
+        self.futures       : dict[str, asyncio.Future] = {}
+        self._cleanup_task : asyncio.Task | None       = None
 
     def _ensure_cleanup(self) -> None:
         """Cleanup task'in çalıştığından emin ol."""
         if self._cleanup_task is None and self._ttl:
             try:
-                loop = asyncio.get_running_loop()
+                loop               = asyncio.get_running_loop()
                 self._cleanup_task = loop.create_task(self._cleanup_loop())
             except RuntimeError:
                 pass
@@ -187,13 +186,6 @@ class AsyncMemoryCache(BaseCache):
             self._access[key] = self._access.get(key, 0) + 1
             return self._data[key]
 
-        # Aynı key için bekleyen future varsa onu bekle
-        if key in self.futures and not self.futures[key].done():
-            try:
-                return await self.futures[key]
-            except asyncio.CancelledError:
-                pass
-
         raise KeyError(key)
 
     async def set(self, key: str, value: Any) -> None:
@@ -215,54 +207,42 @@ class AsyncMemoryCache(BaseCache):
 class HybridCache(BaseCache):
     """
     Senkron hybrid cache.
-    Önce Redis'e yazar/okur, hata durumunda memory cache kullanır.
+    Önce Redis'e yazar/okur; Redis yoksa ya da düşerse süreç belleğini kullanır. JSON'a çevrilemeyen değer yalnız bellekte durur.
+    Redis'in her hatası (bağlantı, zaman aşımı, beklenmeyen yanıt) çağrıyı düşürmez: önbellek bellekle sürer.
     """
 
     def __init__(self, ttl: int | None = None, max_size: int = 10000):
-        self._ttl = ttl
+        self._ttl    = ttl
         self._memory = MemoryCache(ttl, max_size)
-        self._redis_available: bool | None = None
-
-    def _get_redis(self):
-        """Redis client al, availability'yi cache'le."""
-        if self._redis_available is False:
-            return None
-
-        client = get_sync_redis()
-        if self._redis_available is None:
-            self._redis_available = client is not None
-
-        return client
 
     def get(self, key: str) -> Any:
-        redis = self._get_redis()
-
-        if redis:
+        if client := get_sync_redis():
             try:
-                data = redis.get(key)
-                if data is not None:
-                    return deserialize(data)
+                data = client.get(key)
             except Exception:
-                pass
+                redis_failed()
+            else:
+                if data is not None:
+                    try:
+                        return deserialize(data)
+                    except ValueError:
+                        pass
 
-        # Fallback to memory
         return self._memory.get(key)
 
     def set(self, key: str, value: Any) -> None:
-        redis = self._get_redis()
-
-        if redis:
+        client = get_sync_redis()
+        try:
+            data = serialize(value) if client else None
+        except TypeError:
+            data = None
+        if data is not None:
             try:
-                serialized = serialize(value)
-                if self._ttl:
-                    redis.set(key, serialized, ex=self._ttl)
-                else:
-                    redis.set(key, serialized)
+                client.set(key, data, ex=self._ttl)
                 return
             except Exception:
-                pass
+                redis_failed()
 
-        # Fallback to memory
         self._memory.set(key, value)
 
     def __getitem__(self, key: str) -> Any:
@@ -278,58 +258,41 @@ class HybridCache(BaseCache):
 class AsyncHybridCache(BaseCache):
     """
     Asenkron hybrid cache.
-    Önce Redis'e yazar/okur, hata durumunda memory cache kullanır.
+    Önce Redis'e yazar/okur; Redis yoksa ya da düşerse süreç belleğini kullanır. JSON'a çevrilemeyen değer yalnız bellekte durur.
+    Redis'in her hatası (bağlantı, zaman aşımı, beklenmeyen yanıt) çağrıyı düşürmez: önbellek bellekle sürer.
     """
 
     def __init__(self, ttl: int | None = None, max_size: int = 10000):
-        self._ttl = ttl
+        self._ttl    = ttl
         self._memory = AsyncMemoryCache(ttl, max_size)
-        self._redis_available: bool | None = None
-        self._redis_client = None
         self.futures = self._memory.futures  # Decorator için
 
-    async def _get_redis(self):
-        """Redis client al, availability'yi cache'le."""
-        if self._redis_available is False:
-            return None
-
-        if self._redis_client is None:
-            self._redis_client = await get_async_redis()
-            self._redis_available = self._redis_client is not None
-
-        return self._redis_client
-
     async def get(self, key: str) -> Any:
-        # Eşzamanlı istek kontrolü
-        if key in self.futures and not self.futures[key].done():
-            return await self.futures[key]
-
-        redis = await self._get_redis()
-
-        if redis:
+        if client := await get_async_redis():
             try:
-                data = await redis.get(key)
-                if data is not None:
-                    return deserialize(data)
+                data = await client.get(key)
             except Exception:
-                pass
+                redis_failed()
+            else:
+                if data is not None:
+                    try:
+                        return deserialize(data)
+                    except ValueError:
+                        pass
 
-        # Fallback to memory
         return await self._memory.get(key)
 
     async def set(self, key: str, value: Any) -> None:
-        redis = await self._get_redis()
-
-        if redis:
+        client = await get_async_redis()
+        try:
+            data = serialize(value) if client else None
+        except TypeError:
+            data = None
+        if data is not None:
             try:
-                serialized = serialize(value)
-                if self._ttl:
-                    await redis.set(key, serialized, ex=self._ttl)
-                else:
-                    await redis.set(key, serialized)
+                await client.set(key, data, ex=self._ttl)
                 return
             except Exception:
-                pass
+                redis_failed()
 
-        # Fallback to memory
         await self._memory.set(key, value)

@@ -1,0 +1,15 @@
+{#- Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. -#}
+{#- Kabuk: üst çubuk (marka + sekmeler), ana ızgara, alt durum çubuğu. Sekmeler [{ad, adres, kisayol?, say?, sinif?}]; adresler
+    ürünün. `statik` ürünün kitin Static klasörünü bağladığı adres. `logo` ürünün logo adresi; verilmezse Kekik dal logosu
+    (Images/dal.svg; kare zeminli Images/kekik.svg favicon içindir), `logo=false` logosuz. `marka` logonun yanına ürünün adı; içerik
+    caller() ile ızgaraya girer. -#}
+
+{%- macro sekmeler(liste, etkin) -%}
+<nav class="kp-sekmeler" aria-label="Sayfalar">{% for s in liste %}<a class="kp-sekme" href="{{ s.adres }}"{% if s.ad == etkin %} aria-current="page"{% endif %}>{% if s.kisayol %}<kbd>{{ s.kisayol }}</kbd>{% endif %}{{ s.ad }}{% if s.say %} <span class="kp-say {{ s.sinif or 'kp-gri' }}">{{ s.say }}</span>{% endif %}</a>{% endfor %}</nav>
+{%- endmacro -%}
+
+{%- macro kabuk(liste, etkin, statik, marka="", alt="", logo=none) -%}
+<header class="kp-ust"><div class="kp-marka">{% if logo is not false %}<img src="{{ logo or statik ~ '/Images/dal.svg' }}" alt="" width="22" height="22">{% endif %}{{ marka }}</div>{{ sekmeler(liste, etkin) }}</header>
+<main class="kp-ana"><div class="kp-izgara">{{ caller() if caller }}</div></main>
+{%- if alt %}<footer class="kp-alt">{{ alt }}</footer>{% endif -%}
+{%- endmacro -%}

@@ -1,28 +1,17 @@
-# https://github.com/Skuzzy_xD/TelePyroBot
+# Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-def okunabilir_byte(boyut: int) -> str:
-    """baytları okunabilir biçime dönüştürür.
+BIRIMLER = ("B", "KB", "MB", "GB", "TB", "PB")
 
-    Arg:
-        boyut (int):
-            12345645123456
 
-    Return:
-        (str):
-            "135 MB"
-    """
-    if not boyut:
+def okunabilir_byte(boyut: int | float | None) -> str:
+    """Bayt sayısını okunabilir biçime çevirir (1024 tabanı): 512 → "512 B", 2048 → "2.00 KB", 141557760 → "135.00 MB".
+    `None` boş metin döner."""
+    if boyut is None:
         return ""
 
-    # https://stackoverflow.com/a/49361727/4723940
-    # 2**10 = 1024
-    binyirmidort = 2 ** 10
+    deger, say = float(boyut), 0
+    while deger >= 1024 and say < len(BIRIMLER) - 1:
+        deger /= 1024
+        say   += 1
 
-    say = 0
-    cikti_sozluk = {0: " ", 1: "K", 2: "M", 3: "G", 4: "T"}
-
-    while boyut > binyirmidort:
-        boyut /= binyirmidort
-        say += 1
-
-    return f'{str(round(boyut, 2))} {cikti_sozluk[say]}B'
+    return f"{int(deger)} B" if say == 0 else f"{deger:.2f} {BIRIMLER[say]}"

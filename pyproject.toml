@@ -1,0 +1,51 @@
+[project]
+name        = "Kekik"
+version     = "2026.12.12.5"
+description = "İşlerimizi kolaylaştıracak fonksiyonların el altında durduğu kütüphane.."
+keywords    = ["Kekik", "KekikAkademi", "keyiflerolsun"]
+license     = { text = "GPLv3+" }
+readme      = "README.md"
+
+authors = [
+    { name = "keyiflerolsun", email = "keyiflerolsun@gmail.com" }
+]
+
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Programming Language :: Python :: 3"
+]
+
+requires-python = ">=3.14"
+dependencies    = ["rich"]
+
+# Modül başına ek bağımlılık: uygulama kullandığı modülün ekini kurar (uv add "Kekik[cache]"). Kök (import Kekik), Kekik.konsol ve
+# Kekik.paket yalnız rich ister.
+[project.optional-dependencies]
+cache     = ["redis"]
+sifreleme = ["pycryptodome"]
+ag        = ["httpx", "aiohttp"]
+hwid      = ["requests", "gputil"]
+tablo     = ["tabulate"]
+qr        = ["qrcode[pil]"]
+api       = ["fastapi", "uvicorn>=0.56", "uvloop", "httptools", "httpx[http2]", "user-agents"]
+mcp       = ["fastmcp>=4"]
+mail      = ["aiosmtplib"]
+telegram  = ["telethon", "cryptg", "tinydb", "pymongo", "pyyaml", "uvloop"]
+ses       = ["SpeechRecognition", "PyAudio", "beepy", "gTTS", "playsound3", "pydub", "ffmpeg-python"]
+
+[project.scripts]
+domain2ip = "Kekik.Domain2IP:domain_sorgu"
+
+[project.urls]
+Homepage   = "https://github.com/keyiflerolsun/Kekik"
+Repository = "https://github.com/keyiflerolsun/Kekik.git"
+Issues     = "https://github.com/keyiflerolsun/Kekik/issues"
+
+[build-system]
+requires      = ["hatchling"]
+build-backend = "hatchling.build"
+
+# Testlerin ek modül bağımlılıkları (uv run kendiliğinden kurar; paketle gitmez).
+[dependency-groups]
+dev = ["fastmcp>=4", "fastapi", "httpx[http2]", "uvicorn>=0.56", "httptools", "redis", "aiosmtplib", "user-agents", "telethon", "cryptg", "tinydb", "pymongo", "pyyaml", "uvloop", "jinja2"]

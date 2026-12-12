@@ -1,0 +1,16 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Durum dili: iyi, uyarı, kritik, gri (veri yok ya da kapsam dışı), vurgu (durumsuz). Sınıf --kp-d'yi koyar; nokta, rozet, sayı ve
+   renkli metin onu okur */
+.kp-iyi    { --kp-d: var(--kp-iyi); }
+.kp-uyari  { --kp-d: var(--kp-uyari); }
+.kp-kritik { --kp-d: var(--kp-kritik); }
+.kp-gri    { --kp-d: var(--kp-metin-3); }
+.kp-vurgu  { --kp-d: var(--kp-vurgu); }
+.kp-nokta { width: 8px; height: 8px; border-radius: 50%; background: var(--kp-d, var(--kp-metin-3)); flex-shrink: 0; }
+.kp-nokta.kp-nabiz { box-shadow: 0 0 0 0 var(--kp-d); animation: kp-nabiz 2s infinite; }
+.kp-renkli { color: var(--kp-d); }
+.kp-rozet {
+    display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: var(--kp-r-2); font-size: 12px; font-weight: 500;
+    color: var(--kp-d, var(--kp-metin-2)); background: color-mix(in srgb, var(--kp-d, var(--kp-metin-3)) 14%, transparent);
+}

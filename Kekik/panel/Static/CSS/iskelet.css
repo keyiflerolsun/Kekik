@@ -1,0 +1,21 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Yükleme iskeleti: veri gelene kadar kart ve satır yerini tutar, düzen sıçramasını önler. İskelet satırı gerçek satırın boyunda
+   (.kp-satir 28 px): kart iskeletten veriye geçerken boyu oynamaz */
+.kp-isk-parca {
+    display: block; border-radius: var(--kp-r-2);
+    /* Saydam iz zemini: kutu ve seçili satır zemininde de seçilir (çubuk izi ile aynı) */
+    background: linear-gradient(90deg, var(--kp-iz) 25%, var(--kp-iz-parlak) 50%, var(--kp-iz) 75%) 0 0 / 200% 100%;
+    animation: kp-tara 1.4s linear infinite;
+}
+.kp-isk-satirlar { display: flex; flex-direction: column; }
+.kp-isk-satir { display: flex; align-items: center; gap: 10px; height: 28px; flex-shrink: 0; }
+.kp-isk-satir i { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.kp-isk-satir b { height: 11px; flex: 1; max-width: var(--kp-en, 62%); border-radius: 2px; }
+.kp-isk-satir em { height: 11px; width: 48px; margin-left: auto; flex-shrink: 0; border-radius: 2px; }
+.kp-isk-blok { height: 48px; margin-bottom: 12px; border-radius: var(--kp-r-3); }
+.kp-isk-halka { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11.5px; color: var(--kp-metin-3); }
+/* Halka iskeleti gerçek halkanın ölçüsünde: 70 px kutu, 62 px çember, 6 px iz */
+.kp-isk-halka i { width: 62px; height: 62px; margin: 4px; border-radius: 50%; border: 6px solid var(--kp-iz); background: none; animation: none; }
+.kp-isk-halka b { width: 54px; height: 10px; }
+.kp-isk-hap { width: 58px; height: 10px; }

@@ -1,0 +1,15 @@
+# Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
+
+"""FastAPI uygulamalarının ortak çekirdeği: uvicorn yöneticisi, statik dosya, hata gövdeleri, paylaşımlı HTTP istemcisi, arka plan
+görevleri, istemci adresi, bot tespiti, istek günlüğü ve zaman yardımcıları. Ek: `Kekik[api]`; paket kökü (Kekik) bu modülü içe
+aktarmaz."""
+
+from .sunucu  import SERVER, basla
+from .statik  import BuiltOnlyStaticFiles
+from .hata    import add_error_handlers
+from .ag      import USER_AGENT, RequestLimiter, GlobalClient, global_request
+from .gorev   import spawn_task, wait_spawned_tasks, cancel_spawned_tasks, prune_bounded_cache, cache_miss_protection, async_singleton_task, scheduler_lock
+from .bot     import BOT_UA_PATTERNS, detect_bot
+from .istemci import TRUSTED_PROXIES, trusted_proxy, request_ip
+from .zaman   import datetime_now, datetime_str, str2datetime, to_turkey_time, to_usa_time, turkey_date_to_utc
+from .istek   import add_request_logging, request_document, ip_location, bot_chart

@@ -2,18 +2,16 @@
 
 """Cache Decorator"""
 
-from __future__ import annotations
-import asyncio
-from functools import wraps
-from typing import Any, Callable, TypeVar
+from collections.abc import Callable
+from functools       import wraps
+from typing          import Any
 
-from .backends import MemoryCache, AsyncMemoryCache, HybridCache, AsyncHybridCache
+from .backends    import MemoryCache, AsyncMemoryCache, HybridCache, AsyncHybridCache
 from .serializers import make_cache_key
 
-F = TypeVar("F", bound=Callable[..., Any])
+import asyncio, inspect
 
-
-def kekik_cache(
+def kekik_cache[F: Callable[..., Any]](
     ttl: int | None = None,
     unless: Callable[[Any], bool] | None = None,
     use_redis: bool = True,
@@ -23,10 +21,10 @@ def kekik_cache(
     Fonksiyon sonuçlarını cache'leyen decorator.
 
     Args:
-        ttl: Cache geçerlilik süresi (saniye). None = süresiz.
-        unless: True dönerse sonuç cache'lenmez.
-        use_redis: True = Redis + memory fallback, False = sadece memory.
-        max_size: Maksimum cache boyutu (LRU eviction).
+        ttl       : Cache geçerlilik süresi (saniye). None = süresiz.
+        unless    : True dönerse sonuç cache'lenmez.
+        use_redis : True                                   = Redis + memory fallback, False = sadece memory.
+        max_size  : Maksimum cache boyutu (LRU eviction).
 
     Örnekler:
         >>> @kekik_cache(ttl=300)
@@ -49,7 +47,7 @@ def kekik_cache(
 
     def decorator(func: F) -> F:
 
-        if asyncio.iscoroutinefunction(func):
+        if inspect.iscoroutinefunction(func):
             return _wrap_async(func, ttl, unless, use_redis, max_size)
 
         return _wrap_sync(func, ttl, unless, use_redis, max_size)
@@ -66,12 +64,15 @@ def _wrap_sync(
 ) -> Callable:
     """Senkron fonksiyonu cache wrapper'ı ile sar."""
 
-    cache = HybridCache(ttl, max_size) if use_redis else MemoryCache(ttl, max_size)
+    cache          = HybridCache(ttl, max_size) if use_redis else MemoryCache(ttl, max_size)
     func.__cache__ = cache
 
     @wraps(func)
     def wrapper(*args, **kwargs):
-        key = make_cache_key(func, args, kwargs)
+        try:
+            key = make_cache_key(func, args, kwargs)
+        except TypeError:
+            return func(*args, **kwargs)
 
         # Cache hit?
         try:
@@ -100,12 +101,15 @@ def _wrap_async(
 ) -> Callable:
     """Asenkron fonksiyonu cache wrapper'ı ile sar."""
 
-    cache = AsyncHybridCache(ttl, max_size) if use_redis else AsyncMemoryCache(ttl, max_size)
+    cache          = AsyncHybridCache(ttl, max_size) if use_redis else AsyncMemoryCache(ttl, max_size)
     func.__cache__ = cache
 
     @wraps(func)
     async def wrapper(*args, **kwargs):
-        key = make_cache_key(func, args, kwargs)
+        try:
+            key = make_cache_key(func, args, kwargs)
+        except TypeError:
+            return await func(*args, **kwargs)
 
         # Cache hit?
         try:
@@ -113,9 +117,9 @@ def _wrap_async(
         except KeyError:
             pass
 
-        # Eşzamanlı istek yönetimi
+        # Eşzamanlı istek yönetimi: bekleyenin iptali ortak sonucu iptal etmez
         if key in cache.futures:
-            return await cache.futures[key]
+            return await asyncio.shield(cache.futures[key])
 
         future = asyncio.Future()
         cache.futures[key] = future
@@ -130,8 +134,15 @@ def _wrap_async(
 
             return result
 
-        except Exception as exc:
+        except asyncio.CancelledError:
+            # Hesaplayan iptal olursa bekleyenler sonuçsuz kalmasın
             future.cancel()
+            raise
+
+        except Exception as exc:
+            if not future.done():
+                future.set_exception(exc)
+                future.exception()
             raise exc
 
         finally:

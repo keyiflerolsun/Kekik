@@ -1,0 +1,16 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Kart: ızgaradaki her bölümün kabı; başlık satırında sol başlık, sağda kısa durum metni */
+.kp-kart {
+    min-width: 0; padding: 16px 18px; border-radius: var(--kp-r-4); border: 1px solid var(--kp-kenar);
+    background: linear-gradient(180deg, var(--kp-kart-isik), transparent 40%), var(--kp-yuzey); box-shadow: var(--kp-golge);
+}
+.kp-kart-bas { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 12px; min-height: 22px; }
+.kp-kart-bas h2 { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--kp-metin-2); white-space: nowrap; flex-shrink: 0; }
+.kp-kart-bas .kp-sag { margin-left: auto; font-size: 12px; color: var(--kp-metin-2); }
+.kp-yer-tutucu { grid-column: span 12; color: var(--kp-metin-2); text-align: center; padding: 48px; }
+.kp-alt-baslik { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--kp-metin-2); margin-bottom: 4px; }
+.kp-buyuk-deger { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.kp-ic-kutu { padding: 10px 12px; border-radius: var(--kp-r-3); background: var(--kp-yuzey-2); }
+/* Boş durum: yanında nokta ya da rozet olabilir */
+.kp-bos { display: flex; align-items: center; gap: 10px; color: var(--kp-metin-2); font-size: 12.5px; padding: 8px 0; }

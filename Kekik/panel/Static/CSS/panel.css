@@ -1,0 +1,13 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Kitin bütünü: ürün `@import "kekik-panel/CSS/panel.css"` ile alır, kendi CSS'i sonra gelir */
+@import url("tokens.css");
+@import url("hareket.css");
+@import url("temel.css");
+@import url("kabuk.css");
+@import url("durum.css");
+@import url("kart.css");
+@import url("iskelet.css");
+@import url("liste.css");
+@import url("tablo.css");
+@import url("duyarli.css");

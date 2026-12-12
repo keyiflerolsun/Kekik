@@ -1,0 +1,48 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Kabuk: üstte marka ve sayfa sekmeleri, ortada 12 sütunlu ızgara, altta sabit durum çubuğu. Marka içeriği ve alt çubuğun
+   bölmeleri ürünündür; kit yerleşimi ve davranışı verir */
+.kp-ust {
+    position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 20px; padding: 10px 24px;
+    background: var(--kp-ust-zemin); backdrop-filter: blur(14px); border-bottom: 1px solid var(--kp-kenar);
+}
+.kp-marka { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.kp-marka img { width: 34px; height: 34px; padding: 6px; border-radius: var(--kp-r-3); background: linear-gradient(145deg, var(--kp-kenar), var(--kp-yuzey)); border: 1px solid var(--kp-kenar); }
+
+.kp-sekmeler { display: flex; gap: 2px; padding: 4px; border-radius: var(--kp-r-3); background: var(--kp-yuzey); border: 1px solid var(--kp-kenar); overflow-x: auto; scrollbar-width: none; }
+/* Taşan sekme şeridinin taşan kenarı solar (kabuk.js sınıfları) */
+.kp-sekmeler.kp-sag-tasma { mask-image: linear-gradient(90deg, #000 85%, transparent); }
+.kp-sekmeler.kp-sol-tasma { mask-image: linear-gradient(90deg, transparent, #000 15%); }
+.kp-sekmeler.kp-sol-tasma.kp-sag-tasma { mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
+.kp-sekme { display: flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: var(--kp-r-2); color: var(--kp-metin-2); font-weight: 600; font-size: 13px; white-space: nowrap; transition: color var(--kp-gecis), background var(--kp-gecis); }
+.kp-sekme:hover { color: var(--kp-metin); }
+.kp-sekme kbd { font-size: 10px; font-weight: 500; color: var(--kp-metin-3); }
+.kp-sekme[aria-current="page"] { background: var(--kp-yuzey-2); color: var(--kp-metin); box-shadow: var(--kp-sekme-golge); }
+.kp-sekme[aria-current="page"] kbd { color: var(--kp-vurgu); }
+/* Sekmedeki ya da başlıktaki sayı rozeti: rengi durum sınıfından */
+.kp-say { font-size: 11px; font-weight: 700; padding: 1px 5px; border-radius: var(--kp-r-1); color: var(--kp-d); background: color-mix(in srgb, var(--kp-d) 14%, transparent); }
+
+.kp-ana { max-width: 1680px; margin: 0 auto; padding: 18px 24px calc(var(--kp-alt-yukseklik) + 24px); }
+.kp-izgara { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--kp-bosluk); }
+.kp-izgara > * { grid-column: span 12; }
+/* Genişlik sınıfları: ızgarada kaç sütun; 700 altında hepsi tam satır (duyarli.css) */
+.kp-s-1 { grid-column: span 1; }
+.kp-s-2 { grid-column: span 2; }
+.kp-s-3 { grid-column: span 3; }
+.kp-s-4 { grid-column: span 4; }
+.kp-s-5 { grid-column: span 5; }
+.kp-s-6 { grid-column: span 6; }
+.kp-s-7 { grid-column: span 7; }
+.kp-s-8 { grid-column: span 8; }
+.kp-s-9 { grid-column: span 9; }
+.kp-s-10 { grid-column: span 10; }
+.kp-s-11 { grid-column: span 11; }
+.kp-s-12 { grid-column: span 12; }
+
+/* Alt durum çubuğu (tmux düzeni): her doğrudan çocuk bir bölme */
+.kp-alt {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; height: var(--kp-alt-yukseklik);
+    background: var(--kp-alt-zemin); border-top: 1px solid var(--kp-kenar); font-size: 12px; color: var(--kp-alt-metin); overflow: hidden;
+}
+.kp-alt > * { display: flex; align-items: center; gap: 8px; padding: 0 13px; border-right: 1px solid var(--kp-cizgi); white-space: nowrap; }
+.kp-alt .kp-alt-sag { margin-left: auto; border-right: 0; border-left: 1px solid var(--kp-cizgi); }

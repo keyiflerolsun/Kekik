@@ -4,6 +4,7 @@ from os         import name as sistem
 from subprocess import check_output, STDOUT
 from requests   import get
 from uuid       import uuid5, NAMESPACE_DNS
+from GPUtil     import getGPUs
 
 def str2uuid(metin) -> str:
     return str(uuid5(NAMESPACE_DNS, str(metin))).upper()
@@ -13,14 +14,6 @@ def benim_hwid() -> str:
     if sistem == "nt":
         benim_hwid = str2uuid(check_output("wmic csproduct get uuid").decode().split("\n")[1])
     else:
-        try:
-            from GPUtil import getGPUs
-        except ModuleNotFoundError:
-            from os import system
-            system("pip3 install gputil")
-            system("clear")
-            from GPUtil import getGPUs
-
         if ekran_kartlari := getGPUs():
             benim_hwid = str2uuid(ekran_kartlari[0].uuid[4:])
         else:

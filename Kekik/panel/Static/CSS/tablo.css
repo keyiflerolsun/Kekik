@@ -1,0 +1,21 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Tablo: satır listesinin çok sütunlu hâli. Başlık kart başlığı dilinde, satır ayracı ince çizgi, sayı sütunu sağa hizalı ve eşit
+   genişlikli rakamla. Dar ekranda tablo kendi kabında yatay kayar, sayfa kaymaz */
+.kp-tablo-kap { overflow-x: auto; }
+.kp-tablo { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.kp-tablo th {
+    padding: 0 8px 6px; text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--kp-metin-3); white-space: nowrap;
+}
+.kp-tablo td { padding: 6px 8px; border-top: 1px solid var(--kp-cizgi); color: var(--kp-metin-2); vertical-align: middle; }
+.kp-tablo :is(th, td):first-child { padding-left: 0; }
+.kp-tablo :is(th, td):last-child { padding-right: 0; }
+.kp-tablo td:first-child { color: var(--kp-metin); }
+.kp-tablo .kp-sayi { text-align: right; white-space: nowrap; }
+.kp-tablo tbody tr:has(a:only-child, [data-satir-bag]):hover td { background: var(--kp-uzerinde); }
+.kp-tablo-bos td { padding: 24px 0; text-align: center; color: var(--kp-metin-3); }
+/* Sayfalama yuvası: önceki/sonraki bağlantıları ürünün (adres ürünün parametresi) */
+.kp-sayfalama { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--kp-metin-3); }
+.kp-sayfalama a { padding: 4px 10px; border-radius: var(--kp-r-2); border: 1px solid var(--kp-kenar); color: var(--kp-metin-2); }
+.kp-sayfalama a:hover { color: var(--kp-metin); background: var(--kp-yuzey-2); }

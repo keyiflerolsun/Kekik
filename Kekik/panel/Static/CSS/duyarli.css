@@ -1,0 +1,12 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* 700 altı (telefon): tek sütun; sekmeler kendi satırında kaydırılır; sıkı ızgara iki sütun */
+@media (max-width: 700px) {
+    .kp-izgara > :is([class*="kp-s-"], *) { grid-column: span 12; }
+    .kp-ust { flex-wrap: wrap; gap: 10px; padding: 10px 14px; }
+    .kp-sekmeler { order: 2; width: 100%; }
+    .kp-ana { padding: 14px 14px calc(var(--kp-alt-yukseklik) + 18px); }
+    .kp-grup-ic { padding-left: 0; }
+    .kp-sik-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 6px; }
+    .kp-sik-hucre { padding: 5px 4px; gap: 5px; font-size: 12px; }
+}

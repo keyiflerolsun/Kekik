@@ -1,0 +1,26 @@
+{#- Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. -#}
+{#- Bileşen makroları: Static/JS/bilesen.js ile aynı HTML. Metin alanları otomatik kaçışlanır; HTML alanları (sag, govde, hücre)
+    Markup olarak verilir, düz metin verilirse kaçışlanır. -#}
+
+{%- macro kart(baslik, sag="", sinif="") -%}
+<section class="kp-kart{{ ' ' ~ sinif if sinif }}"><div class="kp-kart-bas"><h2>{{ baslik }}</h2>{% if sag %}<span class="kp-sag">{{ sag }}</span>{% endif %}</div>{{ caller() if caller }}</section>
+{%- endmacro -%}
+
+{%- macro satirlar(ogeler) -%}
+<ul class="kp-satirlar">{% for o in ogeler %}<li class="kp-satir"><span class="kp-satir-ad">{{ o.ad }}</span><span class="kp-satir-sag{{ ' ' ~ o.sinif if o.sinif }}">{{ o.sag if o.sag is not none }}</span></li>{% endfor %}</ul>
+{%- endmacro -%}
+
+{%- macro tablo(sutunlar, satirlar, bos="Kayıt yok") -%}
+<div class="kp-tablo-kap"><table class="kp-tablo"><thead><tr>{% for s in sutunlar %}<th scope="col"{% if s.sayi %} class="kp-sayi"{% endif %}>{{ s.ad }}</th>{% endfor %}</tr></thead><tbody>
+{%- for r in satirlar %}<tr>{% for h in r %}<td{% if sutunlar[loop.index0].sayi %} class="kp-sayi"{% endif %}>{{ h }}</td>{% endfor %}</tr>{% else %}<tr class="kp-tablo-bos"><td colspan="{{ sutunlar|length }}">{{ bos }}</td></tr>{% endfor -%}
+</tbody></table></div>
+{%- endmacro -%}
+
+{%- set ISK_EN = [58, 74, 46, 68, 52, 64, 44, 72] -%}
+{%- macro iskelet_satirlar(n=5) -%}
+<div class="kp-isk-satirlar" aria-busy="true" aria-label="Yükleniyor">{% for i in range(n) %}<div class="kp-isk-satir"><i class="kp-isk-parca"></i><b class="kp-isk-parca" style="--kp-en:{{ ISK_EN[i % 8] }}%"></b><em class="kp-isk-parca"></em></div>{% endfor %}</div>
+{%- endmacro -%}
+
+{%- macro iskelet_kart(baslik, sinif="", n=4) -%}
+<section class="kp-kart{{ ' ' ~ sinif if sinif }}" aria-busy="true"><div class="kp-kart-bas"><h2>{{ baslik }}</h2><span class="kp-sag">yükleniyor</span></div>{{ iskelet_satirlar(n) }}</section>
+{%- endmacro -%}

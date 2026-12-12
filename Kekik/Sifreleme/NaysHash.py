@@ -13,7 +13,11 @@ class NaysHash:
     Şifreleme ve hash işlemlerinde kullanılan anahtarlar ve yöntemler hakkında bilgi sağlar.
     # ! https://gist.github.com/keyiflerolsun/e91c6d6f19e79b5cd4cbc73833f74e72
     """
-    def __init__(self, default_key:str="+KbPdSgVkYp3s6v9y=B&E)H@McQfThWm", application_key:str="y3o2R7UZg13nVqFAg+B9IVj61M62CLJSw0kPoy3RBJ9kISt0MSU9BBDy7SBUL7MK") -> None:
+    def __init__(
+        self,
+        default_key:str="+KbPdSgVkYp3s6v9y=B&E)H@McQfThWm",
+        application_key:str="y3o2R7UZg13nVqFAg+B9IVj61M62CLJSw0kPoy3RBJ9kISt0MSU9BBDy7SBUL7MK"
+    ) -> None:
         # HMAC için kullanılacak anahtarı deşifrele
         self.hmac_key = self.decrypt_aes_cbc_pkcs7(
             encrypted_text = application_key,
@@ -36,7 +40,7 @@ class NaysHash:
     def generate_hash_with_hmac256(self, msg:str):
         # Verilen mesaj için HMAC-SHA256 hash oluştur
         hmac256_hash = hmac(
-            key       = self.hmac_key.encode("utf-8"), 
+            key       = self.hmac_key.encode("utf-8"),
             msg       = msg.encode("utf-8"),
             digestmod = sha256
         )

@@ -1,0 +1,8 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Canlı nokta, eğri ucu ve iskelet parıltısı; hareket azaltılmışsa hepsi durur */
+@keyframes kp-nabiz { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--kp-d) 60%, transparent); } 70%, 100% { box-shadow: 0 0 0 6px transparent; } }
+@keyframes kp-uc { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.6); } }
+@keyframes kp-tara { to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) { :where(.kp-kok, .kp-kok *) { transition: none !important; animation: none !important; } }

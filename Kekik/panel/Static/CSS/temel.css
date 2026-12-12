@@ -1,0 +1,35 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Gövde Plus Jakarta Sans (SIL OFL 1.1, Fonts/OFL.txt; değişken ağırlık, Google Fonts'un latin ve latin-ext alt kümeleri yerelde:
+   Türkçe harfler latin-ext'te, yalnız gerekince iner); sayılar eşit genişlikli rakamla. Temel kurallar `kp-kok` sınıflı <html>'in
+   altında ve :where ile sıfır özgüllükte: ürünün tek sınıflı kuralı her zaman üstün gelir. */
+@font-face { font-family: "Plus Jakarta Sans"; src: url("../Fonts/jakarta-latin-ext.woff2") format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url("../Fonts/jakarta-latin.woff2") format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:where(.kp-kok, .kp-kok *) { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--kp-kenar) transparent; }
+:where(.kp-kok, .kp-kok *)::-webkit-scrollbar { width: 6px; height: 6px; }
+:where(.kp-kok, .kp-kok *)::-webkit-scrollbar-track { background: transparent; }
+:where(.kp-kok, .kp-kok *)::-webkit-scrollbar-thumb { background: var(--kp-kenar); border-radius: var(--kp-r-1); }
+:where(.kp-kok, .kp-kok *)::-webkit-scrollbar-thumb:hover { background: var(--kp-metin-3); }
+:where(.kp-kok, .kp-kok *)::-webkit-scrollbar-button { display: none; }
+:where(.kp-kok, .kp-kok body) { margin: 0; }
+:where(.kp-kok body) {
+    background: radial-gradient(900px 500px at 15% -10%, var(--kp-zemin-isik), transparent 60%), var(--kp-zemin);
+    background-attachment: fixed;
+    color: var(--kp-metin);
+    font: 13.5px/1.45 var(--kp-yazi);
+    /* Plus Jakarta'nın boşluğu 0,17em (12,5 px'te 2 px): küçük satırlarda sözcükler bitişik okunur; +0,08em ile ~0,25em */
+    word-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    /* Dokunuşta tarayıcının mavi kutusu yok: seçim ve odak panelin kendi durumlarıyla gösterilir */
+    -webkit-tap-highlight-color: transparent;
+}
+:where(.kp-kok) a { color: inherit; text-decoration: none; }
+:where(.kp-kok) button { font: inherit; color: inherit; }
+:where(.kp-kok) kbd { font-family: inherit; }
+:where(.kp-kok) :focus-visible { outline: 2px solid var(--kp-odak); outline-offset: 2px; border-radius: var(--kp-r-2); }
+:where(.kp-kok) :is(h1, h2, h3) { margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+.kp-soluk { color: var(--kp-metin-2); }
+.kp-cok-soluk { color: var(--kp-metin-3); }
+.kp-blok { display: block; }

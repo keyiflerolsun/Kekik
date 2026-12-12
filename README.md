@@ -22,12 +22,32 @@
 ## 🚀 Kurulum
 
 ```bash
-# Yüklemek
-pip install Kekik
+# Projeye eklemek
+uv add Kekik
 
 # Güncellemek
-pip install -U Kekik
+uv lock --upgrade-package Kekik && uv sync
+
+# Araç olarak (domain2ip)
+uv tool install "Kekik[ag]"
 ```
+
+Çekirdek bağımlılık yalnız `rich`'tir: kök (`import Kekik`), `Kekik.konsol` ve `Kekik.paket` başka paket istemez. Ek bağımlılık
+isteyen modül kendi yoluyla içe aktarılır, eki kurulur (`uv add "Kekik[cache,ag]"`):
+
+| Ek | Modüller | Paketler |
+|---|---|---|
+| `cache`     | `Kekik.cache` | redis |
+| `sifreleme` | `Kekik.Sifreleme` | pycryptodome |
+| `ag`        | `Kekik.Domain2IP`, `Kekik.proxy_ver` | httpx, aiohttp |
+| `hwid`      | `Kekik.hwid_kontrol` | requests, gputil |
+| `tablo`     | `Kekik.list2html` | tabulate |
+| `qr`        | `Kekik.qr_ver` | qrcode[pil] |
+| `api`       | `Kekik.api` | fastapi, uvicorn, uvloop, httptools, httpx[http2] |
+| `mcp`       | `Kekik.mcp` | fastmcp |
+| `mail`      | `Kekik.mail` | aiosmtplib |
+| `telegram`  | `Kekik.telegram` | telethon, cryptg, tinydb, pymongo, pyyaml, uvloop |
+| `ses`       | `Kekik.ses_fetis` | SpeechRecognition, PyAudio, beepy, gTTS, playsound3, pydub, ffmpeg-python |
 
 ## <img src="https://i.imgur.com/ETZ1ABF.png" height="24" align="center"> Kullanım
 
@@ -90,7 +110,7 @@ zaman_donustur(kac_saniye)
 
 ### **[qr_ver](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/qr_ver.py)**
 ```python
-from Kekik import qr_ver
+from Kekik.qr_ver import qr_ver
 
 print(qr_ver("keyiflerolsun"))
 
@@ -137,7 +157,7 @@ print(dosya2set("_config.yml"))
 
 ### **[proxy_ver](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/proxy_ver.py)**
 ```python
-from Kekik import proxy_ver
+from Kekik.proxy_ver import proxy_ver
 
 print(proxy_ver("Proxiler.txt", "requests"))
 
@@ -154,7 +174,7 @@ print(proxy_ver("proxiler.txt", "selenium"))
 
 ### **[kisi_ver](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/kisi_ver.py)**
 ```python
-from Kekik import kisi_ver
+from Kekik.kisi_ver import kisi_ver
 
 print(kisi_ver("tr"))
 
@@ -211,10 +231,10 @@ print(BIST.sembol_sorgu("VESBE"))
 
 ### **[Domain2IP](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/Domain2IP.py)**
 ```python
-from Kekik import Domain2IP
+from Kekik.Domain2IP import Domain2IP
 
 dm2ip = Domain2IP("soundcloud.com")
-konsol.print(dm2ip.bilgi)
+print(dm2ip.bilgi)
 # {'domain': 'soundcloud.com', 'ipler': ['18.238.243.19', '18.238.243.27', '18.238.243.62', '18.238.243.79'], 'subnetler': ['18.238.243.0/25']}
 ```
 
@@ -332,14 +352,14 @@ print(NaysHash().generate_xtoken(
 # EygcmEIe3aU0TWIubaQTuBwbrqpY7HFcNDajlSKCT5c=
 ```
 
-### **[kekik_cache](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/cache.py)**
+### **[kekik_cache](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/cache)**
+Redis isteğe bağlıdır: yoksa, kapalıysa ya da yanıt vermiyorsa önbellek süreç belleğiyle sürer; Redis'e yalnız JSON yazılır.
 ```python
-import Kekik.cache as cache
-cache.REDIS_HOST = "127.0.0.1"
-cache.REDIS_PORT = 6379
-cache.REDIS_DB   = 0
-cache.REDIS_PASS = None
-kekik_cache      = cache.kekik_cache
+from Kekik.cache import kekik_cache, RedisConfig
+RedisConfig.HOST     = "127.0.0.1"
+RedisConfig.PORT     = 6379
+RedisConfig.DB       = 0
+RedisConfig.PASSWORD = None
 
 @kekik_cache(ttl=5)
 def sync_func(x, y):
@@ -352,15 +372,89 @@ async def async_func(x, y):
     return x * y
 ```
 
+### **[konsol](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/konsol)**
+Olay günlüğü: uçbirim, `konsol.log` ve `konsol.jsonl` tek çağrıdan (`konsol.log(başlık, alanlar, seviye)`). İstek satırı `konsol.log(request_text(…), prepared=True)`: uçbirimde `GET   200    12ms  /yol` başlığı (süre sütunu hizalı) ve `│ Etiket : değer` ayrıntıları (renk yalnız uçbirimde), jsonl'de satırın yapısal alanları (`.fields`).
+
+`python -m Kekik.konsol [yol] [-n N] [-f] [--tur istek|mcp|olay] [--kod 5xx|>=400] [--yol …] [--ip …] [--hesap …] [--yavas SN] [--since 30m]`: `konsol.jsonl`'yi (varsayılan `./Logs/konsol.jsonl`) uçbirimdeki görünümle basar; süzgeçler VE ile birleşir, `-n` dosyayı sondan okur, `-f` izler, bozuk satırlar atlanıp sayılır.
+
+### **[paket](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/paket)**
+esbuild ile statik dosya derlemesi ve sürümü (`python -m Kekik.paket`). Derlemede `kekik-panel/...` içe aktarmaları panel kitine çözülür.
+
+### **[panel](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/panel)**
+Yönetim paneli kiti: koyu ve açık tema token'ları, kabuk (üst çubuk, sekmeler, 12 sütunlu ızgara, alt durum çubuğu), kart, satır
+listesi, tablo, durum dili ve yükleme iskeleti; Plus Jakarta Sans (SIL OFL 1.1) ve Kekik logosu. Bütün sınıf ve değişkenler `kp-`
+öneklidir; ürün kimliğini `--kp-vurgu`, `--kp-yazi` ve `--kp-mono` ile ve kabuğun `logo` parametresiyle verir. Kit veri çekmez ve adres seçmez: sekme, bağlantı, form ve statik adresi ürün verir. Jinja makroları ve JS aynı HTML'i
+üretir; sunucuda çizilen sayfa ile tarayıcıda yenilenen parça aynıdır.
+```python
+from Kekik.panel import STATIC, TEMPLATES
+
+app.mount("<statik adresi>", StaticFiles(directory=STATIC))       # Images/dal.svg, Images/kekik.svg
+templates = Jinja2Templates(directory=[URUN_SABLONLARI, TEMPLATES])
+```
+```jinja
+<html class="kp-kok" data-tema="koyu">  {# ya da "acik" #}
+{% from "kekik_panel/kabuk.html.j2" import kabuk %}{% from "kekik_panel/bilesen.html.j2" import kart, tablo %}
+{% call kabuk(sekmeler, "Kayıtlar", "<statik adresi>", marka="Örnek") %}
+  <div class="kp-s-8">{% call kart("Kayıtlar", "son 24 sa") %}{{ tablo([{"ad": "Ad"}, {"ad": "İstek", "sayi": true}], satirlar) }}{% endcall %}</div>
+{% endcall %}
+```
+```js
+import { kart, tablo } from "kekik-panel/JS/bilesen.js";   // CSS: @import "kekik-panel/CSS/panel.css";
+```
+
+### **[guncel](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/guncel.py)**
+pyproject'te sürümsüz doğrudan bağımlılıkların kurulu ortamdan yeni sürümü (`python -m Kekik.guncel`, `ad==sürüm` satırları; boşsa
+güncel). Sonuç uv'nin kurulumda kullanacağı paket indeksinden, önbelleksiz alınır. uv gerekir.
+
+### **[api](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/api)**
+FastAPI uygulamalarının ortak çekirdeği (`basla`, `BuiltOnlyStaticFiles`, `add_error_handlers`, `global_request`, görev, istemci adresi (`request_ip`: güvenilen vekilden gelen başlık okunur; yerel adres, 10.0.0.0/8 ve docker ağı), bot tespiti (`detect_bot`), istek günlüğü ara katmanı ve kayıt şeması (`add_request_logging`, `request_document`: ağ numarası bilinirse `asn` alanı, `ip_location`, `bot_chart`) ve zaman yardımcıları).
+
+### **[mcp](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/mcp)**
+FastAPI uygulamasının API uçlarından MCP sunucusu (`setup_mcp`).
+
+### **[mail](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/mail)**
+SMTP ile HTML e-posta (465 doğrudan TLS, öteki portlar STARTTLS). Geçici hatada 2 ve 8 sn sonra yeniden dener; gönderemezse
+`False` döner. Hesap bilgisi ve şablon uygulamanındır.
+```python
+from Kekik.mail import Postaci
+
+postaci = Postaci("smtp.ornek.com", 587, "bilgi@ornek.com", PAROLA, ad="Örnek", yanitla="iletisim@ornek.com")
+await postaci.gonder("alici@ornek.com", "Konu", "<p>Merhaba</p>", metin="Merhaba", ekler=[("cv.pdf", veri, "application/pdf")])
+```
+
+### **[telegram](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/telegram)**
+Telethon botlarının ortak iskeleti: `AYAR.yml` (`Telegram` bölümü, isteğe bağlı `MONGO_DB`), istemci, `Robot/Plugins` altındaki
+`@events.register` işleyicilerinin yüklenmesi, üye tablosu (TinyDB ya da MongoDB, aynı şema), olay günlüğü, yetki ve zorunlu kanal
+denetimi. Komutlar botun kendi `Robot/Plugins` klasöründedir. `BOT_TOKEN` yerine telethon `STRING_SESSION` verilirse userbot (kişi
+hesabı) kurulur: oturum dosyası yoktur, ad girişte hesabın kullanıcı adından alınır.
+```python
+# Robot/__init__.py
+from Kekik.telegram import Bot
+
+bot = Bot()  # kullanıcı adı token'dan; dosyalar @<kullanıcı adı>.session ve _DB.json
+
+# Robot/Plugins/Command/selam.py
+from telethon import events
+from Robot    import bot
+
+@events.register(events.NewMessage(pattern=r"^[!./]selam$"))
+async def selam(event):
+    await bot.log_yolla(event)
+    await event.reply("Selam!")
+
+# basla.py
+from Robot import bot
+
+bot.calistir()
+```
+
 ### **[dict2json](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/dict2json.py)**
-### **[dosya_indir](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/dosya_indir.py)**
 ### **[benim_hwid](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/hwid_kontrol.py)**
 ### **[hwid_kontrol](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/hwid_kontrol.py)**
 ### **[satir_ekle](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/txt_fetis.py)**
 ### **[satirlar_ekle](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/txt_fetis.py)**
 ### **[satir_sil](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/txt_fetis.py)**
 ### **[list2html](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/list2html.py)**
-### **[mail_gonder](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/mail_gonder.py)**
 ### **[terminal_baslik](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/terminal_baslik.py)**
 
 ## 💸 Bağış Yap

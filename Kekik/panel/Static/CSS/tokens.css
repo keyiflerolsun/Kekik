@@ -1,0 +1,75 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Token: zemin #2B2A29 ailesi, vurgu #EF7F1A (Kekik). Vurgu marka, etkileşim ve nötr eğilimde; durum rengi (iyi, uyarı, kritik)
+   yalnız durumu taşır, uyarı sarısı vurgu turuncusundan ayrı. Varsayılan koyu; açık tema `data-tema="acik"` ile, seçimi ürün yapar.
+   Ürünün ezebileceği değişkenler kimliğidir: --kp-vurgu (marka rengi), --kp-yazi ve --kp-mono (yazı ailesi; ürün kendi gömülü fontunu
+   @font-face ile verir). Boyut ölçeği, ağırlık ve eşit genişlikli rakam kitte sabittir. */
+
+:root, [data-tema="koyu"] {
+    --kp-zemin:        #151413;
+    --kp-zemin-isik:   hsl(28 87% 52% / 0.08);
+    --kp-yuzey:        #1e1d1b;
+    --kp-yuzey-2:      #272523;
+    --kp-yuzey-ust:    #1b1a18;
+    --kp-yuzey-katman: hsl(30 6% 11% / 0.96);
+    --kp-kenar:        #2f2c29;
+    /* Çubuk ve halkanın boş izi saydam: kart, kutu ve seçili satır zemininin hepsinde seçilir (opak yüzey seçili satırda kayboluyordu) */
+    --kp-iz:           hsl(30 15% 100% / 0.1);
+    --kp-iz-parlak:    hsl(30 15% 100% / 0.16);
+    --kp-cizgi:        hsl(0 0% 100% / 0.05);
+    --kp-ust-zemin:    hsl(30 4% 8% / 0.8);
+    --kp-alt-zemin:    #1b1917;
+    --kp-alt-metin:    #a8a097;
+    --kp-metin:        #efeae3;
+    --kp-metin-2:      #a39b91;
+    --kp-metin-3:      #968e84;
+    --kp-vurgu:        #EF7F1A;
+    --kp-iyi:          #34d399;
+    --kp-uyari:        #fbbf24;
+    --kp-kritik:       #f87171;
+    --kp-golge:        0 1px 0 hsl(0 0% 100% / 0.03) inset, 0 10px 30px -18px #000;
+    --kp-sekme-golge:  inset 0 0 0 1px hsl(0 0% 100% / 0.05), 0 2px 10px #0006;
+    --kp-kart-isik:    hsl(0 0% 100% / 0.02);
+    --kp-uzerinde:     hsl(0 0% 100% / 0.025);
+    color-scheme: dark;
+}
+
+/* Açık tema: metin ve durum renkleri beyaz ve ikinci yüzeyde WCAG AA (küçük metin ≥ 4,5); vurgu metinde okunsun diye koyulaşır */
+[data-tema="acik"] {
+    --kp-zemin:        #f5f3f0;
+    --kp-zemin-isik:   hsl(28 87% 52% / 0.06);
+    --kp-yuzey:        #ffffff;
+    --kp-yuzey-2:      #eeebe7;
+    --kp-yuzey-ust:    #faf9f7;
+    --kp-yuzey-katman: hsl(30 20% 99% / 0.96);
+    --kp-kenar:        #e2ddd6;
+    --kp-iz:           hsl(30 15% 10% / 0.08);
+    --kp-iz-parlak:    hsl(30 15% 10% / 0.14);
+    --kp-cizgi:        hsl(0 0% 0% / 0.06);
+    --kp-ust-zemin:    hsl(30 20% 99% / 0.8);
+    --kp-alt-zemin:    #f0ede9;
+    --kp-alt-metin:    #5c554d;
+    --kp-metin:        #1d1b19;
+    --kp-metin-2:      #5c554d;
+    --kp-metin-3:      #6b645b;
+    --kp-vurgu:        #a14d05;
+    --kp-iyi:          #046c4e;
+    --kp-uyari:        #8a5a00;
+    --kp-kritik:       #c81e1e;
+    --kp-golge:        0 1px 2px hsl(30 10% 20% / 0.06), 0 10px 30px -18px hsl(30 10% 20% / 0.3);
+    --kp-sekme-golge:  inset 0 0 0 1px hsl(0 0% 0% / 0.05), 0 2px 8px hsl(30 10% 20% / 0.12);
+    --kp-kart-isik:    hsl(0 0% 100% / 0.4);
+    --kp-uzerinde:     hsl(0 0% 0% / 0.03);
+    color-scheme: light;
+}
+
+/* Temadan bağımsız ölçüler */
+:root {
+    --kp-odak:  var(--kp-vurgu);
+    --kp-r-1: 4px; --kp-r-2: 6px; --kp-r-3: 10px; --kp-r-4: 16px; --kp-r-5: 22px;
+    --kp-bosluk: 14px;
+    --kp-alt-yukseklik: 28px;
+    --kp-gecis: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    --kp-yazi: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --kp-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
