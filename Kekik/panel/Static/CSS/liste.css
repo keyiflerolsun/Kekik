@@ -1,0 +1,76 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Satır listesi: ad solda, değer sağda */
+.kp-satirlar { list-style: none; margin: 0; padding: 0; }
+.kp-satirlar + .kp-alt-baslik { margin-top: 10px; }
+/* --satir-ek: ürünün yerleşimi yan sütunla dip farkını satır dolgusuna dağıtabilir (listede verilir, satırlara iner) */
+.kp-satir { display: flex; align-items: center; gap: 10px; padding: calc(5px + var(--satir-ek, 0px) / 2) 0; font-size: var(--kp-boy-3); }
+/* Ad kimliktir, değerle aynı birincil tonda: ikincil ton ek bilgide (small), soluk ton yalnız veri yok ve kapalı öğede. Ad kesilmez,
+   sığmayınca alt satıra iner (tek uzun sözcük de bölünür): üç nokta tam adı ipucuna bırakıyordu, dokunmatikte ipucu yok */
+.kp-satir-ad { flex: 1; min-width: 0; color: var(--kp-metin); overflow-wrap: anywhere; }
+.kp-satir-ad small { color: var(--kp-metin-2); }
+/* Noktalı listede noktasız satır (sabit sürüm) noktanın yerini boş bırakır: adlar tek sütunda başlar (8 px nokta + 8 px aralık) */
+.kp-satirlar:has(.kp-nokta) > li > .kp-satir-ad:not(:has(> .kp-nokta)) { padding-left: 16px; }
+/* Değerin seviyesi: hücrenin kendisinde ya da içindeki parçada */
+.kp-satir-sag:is(.kp-uyari, .kp-kritik, .kp-gri), .kp-satir-sag :is(.kp-uyari, .kp-kritik, .kp-gri) { color: var(--kp-d); }
+
+/* Pay satırı (bar list): değerin listedeki en büyüğe oranı ad hücresinin arkasında, satır boyunda seri tonunda zemin; değer
+   sütunları zeminin dışında kalır. Zemin bütün satıra yayılınca kenarı sayının ortasından geçiyordu. Durum değildir (renk anlamı
+   taşımaz), sağlık çubuğundan ayrıdır (izsiz, çizgisiz). Zemin yalnız yazı boyundayken ve dibinde çizgiyle vurgulu/altı çizili
+   yazı gibi okunuyor, küçük pay harfin altında iz bırakıyordu: zemin satır boyunda, adın 8 px solundan başlar (metin başlık
+   hizasında kalır; küçük pay adın solunda okunur) */
+/* Tek iz minmax(0, 1fr): auto iz en uzun adın tam boyuna genişleyip dar kapta sayıyı kart dolgusuna itiyordu (NextDNS 1440: 17 px) */
+.kp-satirlar:has(> [data-pay]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
+[data-pay] > :first-child {
+    /* Seri tonunun açığı: iki temada ad okunur kalır */
+    --kp-pay-ton: color-mix(in srgb, var(--kp-vurgu) 20%, transparent);
+    margin-left: -8px; padding: 3px 0 3px 8px; border-radius: var(--kp-r-1);
+    background: linear-gradient(90deg, var(--kp-pay-ton) var(--pay), transparent var(--pay));
+}
+
+/* Dağılım şeridi: yığılmış parçalar 2 px aralıkla, durumlu parça kendi renginde, nötr parça soluk metin tonunda */
+.kp-dagilim { margin-bottom: 12px; }
+.kp-dagilim-serit { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; }
+.kp-dagilim-serit > i { min-width: 3px; background: var(--kp-dd); }
+.kp-dagilim-notr { --kp-d: color-mix(in srgb, var(--kp-metin-3) 45%, transparent); --kp-dd: var(--kp-d); }
+.kp-dagilim-aciklama { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: var(--kp-boy-2); color: var(--kp-metin-2); font-variant-numeric: tabular-nums; }
+.kp-dagilim-aciklama > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+
+/* Aynı değerli satır grubu: tek satır özet, açılınca içerik */
+.kp-grup-satir > summary { cursor: pointer; list-style: none; border-radius: var(--kp-r-2); transition: background var(--kp-gecis); }
+.kp-grup-satir > summary::-webkit-details-marker { display: none; }
+@media (hover: hover) and (pointer: fine) { .kp-grup-satir > summary:hover { background: var(--kp-uzerinde); } }
+.kp-grup-satir > summary .kp-satir-ad { display: flex; align-items: center; gap: 8px; }
+/* Açma oku çizgiyle çizilir: yazı karakteri (▸) 6 px kalıp seçilmiyordu */
+.kp-grup-ok { display: inline-grid; place-items: center; width: 14px; height: 14px; flex-shrink: 0; color: var(--kp-metin-2); transition: transform var(--kp-gecis); }
+.kp-grup-ok::before { content: ""; width: 7px; height: 7px; margin-left: -3px; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(-45deg); }
+.kp-grup-satir[open] > summary .kp-grup-ok { transform: rotate(90deg); }
+/* Grubun içi başlığın metin sütunundan başlar: nokta (8) + aralık (8) + ok (14) + aralık (8) = 38 px, noktasız başlıkta 22 px;
+   sık hücre kendi 8 px dolgusunu taşır. Üç ayrı sol hiza (satır adı, grup başlığı, hücre) yan yana okunuyordu */
+.kp-grup-ic { padding: 4px 0 8px 14px; }
+.kp-grup-satir:has(> summary .kp-nokta) > .kp-grup-ic { padding-left: 30px; }
+/* Satır listesinde girinti yalnız adda: bütün satır kayınca değer sütunları başlık satırının ızgarasından kayıyordu */
+.kp-satirlar.kp-grup-ic { padding-left: 0; }
+.kp-satirlar.kp-grup-ic > li > .kp-satir-ad { padding-left: 22px; }
+.kp-grup-satir:has(> summary .kp-nokta) > .kp-satirlar.kp-grup-ic > li > .kp-satir-ad { padding-left: 38px; }
+/* Kardeş gruplardan biri noktalıysa noktasız başlık noktanın yerini boş bırakır, içi de noktalı hizadan başlar: "6 Docker sabit"
+   oku ve hücreleri noktalı kardeşinden 16 px solda okunuyordu */
+:has(> .kp-grup-satir > summary .kp-nokta) > .kp-grup-satir > summary:not(:has(.kp-nokta)) > .kp-satir-ad { padding-left: 16px; }
+:has(> .kp-grup-satir > summary .kp-nokta) > .kp-grup-satir > .kp-grup-ic:not(.kp-satirlar) { padding-left: 30px; }
+:has(> .kp-grup-satir > summary .kp-nokta) > .kp-grup-satir > .kp-satirlar.kp-grup-ic > li > .kp-satir-ad { padding-left: 38px; }
+
+/* Sıkı ad ızgarası: sağlıklı öğeler yalnız nokta ve kısa adla; tıklanır hücre (bağlantı ya da odaklanır) üzerinde vurgulanır */
+/* Çok sütun: sütun sayısı kabın eninden (en az --kp-sik-en), öğeler sütun sırasıyla ve dengeli; öğe sütun arasında bölünmez */
+.kp-sik-izgara { columns: var(--kp-sik-en, 160px); column-gap: 12px; }
+.kp-sik-izgara > * { break-inside: avoid; margin-bottom: 4px; }
+.kp-sik-hucre {
+    display: flex; align-items: center; gap: 7px; min-width: 0; padding: 6px 8px; border-radius: var(--kp-r-2);
+    font-size: var(--kp-boy-3); transition: background var(--kp-gecis), box-shadow var(--kp-gecis);
+}
+.kp-sik-hucre .kp-isim { min-width: 0; overflow-wrap: anywhere; }
+.kp-sik-hucre small { flex: none; font-size: var(--kp-boy-1); color: var(--kp-metin-3); margin-left: auto; }
+/* Üzerine gelme zemin, odak halka (içe), seçim zemin + vurgu kenarı: turuncu kenar yalnız seçimi söyler */
+.kp-sik-hucre:is(a, [tabindex]):focus-visible, .kp-sik-hucre.kp-secili { background: var(--kp-yuzey-2); }
+@media (hover: hover) and (pointer: fine) { .kp-sik-hucre:is(a, [tabindex]):hover { background: var(--kp-yuzey-2); } }
+.kp-sik-hucre:focus-visible { outline-offset: -2px; }
+.kp-sik-hucre.kp-secili { box-shadow: inset 2px 0 0 var(--kp-vurgu); }

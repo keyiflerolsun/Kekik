@@ -1,0 +1,23 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Kart: ızgaradaki her bölümün kabı; başlık satırında sol başlık, sağda kısa durum metni */
+.kp-kart {
+    min-width: 0; padding: 16px 18px; border-radius: var(--kp-r-4); border: 1px solid var(--kp-kenar);
+    background: linear-gradient(180deg, var(--kp-kart-isik), transparent 40%), var(--kp-yuzey); box-shadow: var(--kp-golge);
+}
+.kp-kart-bas { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 12px; min-height: 22px; }
+.kp-kart-bas h2 { font-size: var(--kp-boy-2); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--kp-metin-2); white-space: nowrap; flex-shrink: 0; }
+/* Sağ başlık sarınca dengeli kırılır: dar ekranda son sözcük ("33 gün") alt satırda tek kalıyordu */
+.kp-kart-bas .kp-sag { margin-left: auto; font-size: var(--kp-boy-2); color: var(--kp-metin-2); text-wrap: balance; }
+/* Telefonda yan bilgi her kartta başlığın altında, solda: sığana yanda, sığmayana altta sağda durunca kartlar arasında üç ayrı
+   yerleşim oluşuyordu. Kartın eylem düğmesi bilgi değildir: eylem satırı kuralıyla başlığın sağında kalır, alta inip tek düğmelik
+   satır açmaz */
+@media (width < 43.8125em) { .kp-kart-bas .kp-sag:not(:has(> button:only-child)) { flex-basis: 100%; margin-left: 0; } }
+/* Başlık metnindeki sapma ("15/19 çevrim içi") durum renginde: sınıf yalnız --kp-d koyar, metin rengi buradan */
+.kp-kart-bas .kp-sag :is(.kp-uyari, .kp-kritik) { color: var(--kp-d); }
+.kp-yer-tutucu { grid-column: span 12; color: var(--kp-metin-2); text-align: center; padding: 48px; }
+.kp-alt-baslik { font-size: var(--kp-boy-1); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--kp-metin-2); margin-bottom: 4px; }
+.kp-buyuk-deger { font-size: var(--kp-boy-6); font-weight: 700; letter-spacing: -0.02em; }
+.kp-ic-kutu { padding: 10px 12px; border-radius: var(--kp-r-3); background: var(--kp-yuzey-2); }
+/* Boş durum: yanında nokta ya da rozet olabilir */
+.kp-bos { display: flex; align-items: center; gap: 10px; color: var(--kp-metin-2); font-size: var(--kp-boy-3); padding: 8px 0; }

@@ -1,0 +1,23 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Çubuk grafiği: zaman grafiğinin eksen dilinde (sol oluk, kesikli üst çizgi, taban çizgisi). Sütunlar eşit aralıklı, yığılmış
+   seriler alttan üste; seçili sütunun arkasında hafif bant, öbürleri değişmez (sönen sütunlar veriyi okutmuyordu) */
+.kp-cg { --kp-zg-oluk: 50px; margin: 0; outline: none; border-radius: var(--kp-r-2); container-type: inline-size; }
+.kp-cg:focus-visible { outline: 2px solid var(--kp-odak); outline-offset: 4px; }
+.kp-cg-bas { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; min-height: 18px; font-size: var(--kp-boy-2); color: var(--kp-metin-2); font-variant-numeric: tabular-nums; }
+.kp-cg-bas .kp-dagilim-aciklama { margin: 0; }
+.kp-cg.kp-imlecli [data-ozet] { color: var(--kp-metin); font-weight: 600; }
+.kp-cg-alan {
+    position: relative; height: var(--kp-cg-boy, 140px); margin: 8px 5px 0 var(--kp-zg-oluk); border-bottom: 1px solid var(--kp-kenar);
+    background: linear-gradient(90deg, var(--kp-kenar) 2px, transparent 2px) 0 0 / 6px 1px repeat-x; touch-action: pan-y; cursor: crosshair;
+}
+/* Sütun hücresinin %62'si, en çok 28 px: hücreyi dolduran sütunlar geniş ekranda tek turuncu blok gibi okunuyordu */
+.kp-cg-sutunlar { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--kp-cg-n), minmax(0, 1fr)); }
+.kp-cg-sutun { justify-self: center; display: flex; flex-direction: column-reverse; width: 62%; min-width: 2px; max-width: 28px; border-radius: var(--kp-r-1) var(--kp-r-1) 0 0; }
+.kp-cg-sutun > i { display: block; min-height: 2px; background: var(--kp-dd); }
+.kp-cg-sutun > i:last-child { border-radius: var(--kp-r-1) var(--kp-r-1) 0 0; }
+.kp-cg-sutun.kp-secili { background: var(--kp-iz); box-shadow: 0 0 0 3px var(--kp-iz); }
+.kp-cg-x { display: grid; grid-template-columns: repeat(var(--kp-cg-n), minmax(0, 1fr)); height: 18px; margin: 6px 5px 0 var(--kp-zg-oluk); font-size: var(--kp-boy-1); color: var(--kp-metin-3); }
+.kp-cg-x span { grid-row: 1; justify-self: center; white-space: nowrap; }
+@container (max-width: 420px) { .kp-cg-x span:nth-child(2n) { visibility: hidden; } }
+.kp-cg.kp-iskelet .kp-cg-alan { margin-left: 0; cursor: default; border-bottom: 0; background: none; }

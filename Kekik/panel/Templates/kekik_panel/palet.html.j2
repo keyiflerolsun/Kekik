@@ -1,0 +1,25 @@
+{#- Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. -#}
+{#- Komut paleti: açan düğme (üst bantta) ve diyalog; içeriği ve klavyeyi palet.js (paletKur) yürütür. Kimlikler sabit: `palet`,
+    `palet-ac`, `palet-girdi`, `palet-liste`, `palet-onizleme`. -#}
+
+{%- macro palet_dugmesi() -%}
+<button class="kp-palet-ac" id="palet-ac" type="button" aria-label="Ara" aria-keyshortcuts="/ Control+K" aria-haspopup="dialog">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Ara</span><kbd>/</kbd>
+        </button>
+{%- endmacro -%}
+
+{%- macro palet(etiket, yer_tutucu) -%}
+<dialog class="kp-palet" id="palet" aria-label="{{ etiket }}">
+    <div class="kp-palet-ara">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input id="palet-girdi" type="search" role="combobox" aria-expanded="true" aria-controls="palet-liste" aria-autocomplete="list"
+               placeholder="{{ yer_tutucu }}" autocomplete="off" spellcheck="false">
+        <kbd>Esc</kbd>
+    </div>
+    <div class="kp-palet-govde">
+        <div class="kp-palet-liste" id="palet-liste" role="listbox" aria-label="Sonuçlar"></div>
+        <div class="kp-palet-onizleme" id="palet-onizleme"></div>
+    </div>
+    <div class="kp-palet-dip" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> seç</span><span><kbd>↵</kbd> aç</span><span><kbd>Esc</kbd> kapat</span></div>
+</dialog>
+{%- endmacro -%}

@@ -1,0 +1,66 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Paletin fareyle girişi (üst bantta): kısayolu yanında */
+.kp-palet-ac {
+    display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; border-radius: var(--kp-r-3);
+    border: 1px solid var(--kp-kenar); background: var(--kp-yuzey); color: var(--kp-metin-2); font-size: var(--kp-boy-3); cursor: pointer;
+    transition: color var(--kp-gecis), border-color var(--kp-gecis);
+}
+@media (hover: hover) and (pointer: fine) {
+    .kp-palet-ac:hover { color: var(--kp-metin); border-color: var(--kp-metin-3); }
+}
+/* Geniş ekranda arama alanı gibi görünür, kısayol sağ uçta; 1600 altında sekme şeridini kırpacağı için doğal boyda */
+@media (width >= 100em) {
+    .kp-palet-ac { min-width: 200px; }
+    .kp-palet-ac kbd { margin-left: auto; }
+}
+.kp-palet-ac kbd, .kp-palet kbd { font-size: var(--kp-boy-1); font-weight: 500; padding: 1px 6px; border-radius: var(--kp-r-1); border: 1px solid var(--kp-kenar); color: var(--kp-metin-3); }
+
+/* Palet: ekranın üst üçte birinde; liste ve (geniş ekranda) seçili öğenin önizlemesi */
+.kp-palet {
+    width: min(880px, calc(100vw - 32px)); max-height: min(560px, calc(100dvh - 120px)); margin: 12vh auto 0; padding: 0;
+    border-radius: var(--kp-r-4); border: 1px solid hsl(30 10% 100% / 0.09); background: var(--kp-yuzey-katman); color: var(--kp-metin);
+    box-shadow: 0 30px 80px -20px #000; overflow: hidden;
+}
+.kp-palet[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; animation: kp-belir 120ms ease-out; }
+.kp-palet::backdrop { background: hsl(30 6% 4% / 0.55); backdrop-filter: blur(3px); }
+.kp-palet-ara { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--kp-kenar); color: var(--kp-metin-3); }
+.kp-palet-ara input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--kp-metin); font: 500 16px var(--kp-yazi); }
+.kp-palet-ara input::placeholder { color: var(--kp-metin-3); }
+.kp-palet-ara input::-webkit-search-cancel-button { display: none; }
+.kp-palet-govde { display: grid; grid-template-columns: minmax(0, 1fr) 300px; min-height: 0; }
+.kp-palet-govde:has(.kp-palet-onizleme[hidden]) { grid-template-columns: 1fr; }
+.kp-palet-onizleme[hidden] { display: none; }
+.kp-palet-liste { overflow-y: auto; padding: 6px 8px 10px; scrollbar-width: thin; }
+.kp-palet-grup .kp-alt-baslik { margin: 10px 10px 4px; }
+.kp-palet-satir { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 10px; border-radius: var(--kp-r-3); cursor: pointer; }
+.kp-palet-satir[aria-selected="true"] { background: var(--kp-yuzey-2); box-shadow: inset 2px 0 0 var(--kp-vurgu); }
+.kp-palet-isim { display: grid; min-width: 0; }
+.kp-palet-isim b { font-weight: 600; font-size: var(--kp-boy-3); overflow-wrap: anywhere; }
+/* Alt yazı tek satır: sığmayan kuyruk üç noktayla düşer, sayı ile birimi ayrı satıra kırılmaz */
+.kp-palet-isim small { font-size: var(--kp-boy-2); color: var(--kp-metin-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kp-palet-isim mark { background: none; color: var(--kp-vurgu); }
+.kp-palet-deger { font-size: var(--kp-boy-2); color: var(--kp-metin-2); white-space: nowrap; }
+.kp-palet-onizleme { padding: 14px; border-left: 1px solid var(--kp-kenar); overflow-y: auto; }
+/* Önizleme bilgi kartının içeriğiyle aynı; yerinde durur, uçmaz */
+.kp-palet-onizleme > .kp-ipucu { position: static; width: auto; pointer-events: auto; animation: none; box-shadow: none; background: var(--kp-yuzey); }
+.kp-palet-bos { display: grid; gap: 6px; padding: 28px 14px; text-align: center; color: var(--kp-metin-3); font-size: var(--kp-boy-3); }
+.kp-palet-bos b { color: var(--kp-metin); font-weight: 600; }
+.kp-palet-dip { display: flex; gap: 16px; padding: 9px 18px; border-top: 1px solid var(--kp-kenar); font-size: var(--kp-boy-2); color: var(--kp-metin-3); }
+.kp-palet-dip kbd + kbd { margin-left: 3px; }
+
+/* Dokunmatikte açan düğme görünür boyunu korur, dokunma alanı görünmez katmanla en az 44 × 44 px açılır */
+@media (pointer: coarse) {
+    .kp-palet-ac { position: relative; }
+    .kp-palet-ac::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; }
+}
+
+/* Telefon: tam genişlik, önizleme yok (kart satırın kendisi), alt kısayol satırı yok */
+@media (width < 43.8125em) {
+    /* Dokunma hedefi 40×40 (36×29'du), sekmelerle aynı */
+    .kp-palet-ac { justify-content: center; min-width: 40px; min-height: 40px; padding: 0; }
+    .kp-palet-ac :is(span, kbd) { display: none; }
+    .kp-palet { width: calc(100vw - 16px); max-height: calc(100dvh - 80px); margin-top: 8px; }
+    .kp-palet-govde { grid-template-columns: 1fr; }
+    .kp-palet-onizleme, .kp-palet-dip, .kp-palet-ara kbd { display: none; }
+}

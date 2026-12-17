@@ -1,0 +1,23 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Bildirim: sağ altta, alt durum çubuğunun üstünde; telefonda tam genişlik. Durum noktası ve metin; kapatma düğmesi sessiz */
+.kp-bildirimler {
+    position: fixed; right: 24px; bottom: calc(var(--kp-alt-yukseklik) + 12px); z-index: 30; display: flex; flex-direction: column;
+    align-items: stretch; gap: 8px; width: min(380px, calc(100vw - 28px)); pointer-events: none;
+}
+.kp-bildirim {
+    display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; min-height: 44px; pointer-events: auto;
+    border: 1px solid var(--kp-kenar); border-radius: var(--kp-r-3); background: var(--kp-yuzey-katman); backdrop-filter: blur(14px);
+    box-shadow: var(--kp-golge); color: var(--kp-metin); font-size: var(--kp-boy-3);
+    animation: kp-bildirim-gir 200ms cubic-bezier(0.2, 0.8, 0.2, 1); transition: opacity 160ms, transform 160ms;
+}
+.kp-bildirim-metin { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.kp-bildirim-kapat {
+    position: relative; flex: none; display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: var(--kp-r-2);
+    background: none; color: var(--kp-metin-3); font-size: var(--kp-boy-5); line-height: 1; cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) { .kp-bildirim-kapat:hover { color: var(--kp-metin); background: var(--kp-uzerinde); } }
+@media (pointer: coarse) { .kp-bildirim-kapat::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: 44px; height: 44px; translate: -50% -50%; } }
+.kp-bildirim.kp-gidiyor { opacity: 0; transform: translateY(6px); }
+@keyframes kp-bildirim-gir { from { opacity: 0; transform: translateY(8px); } }
+@media (width < 43.8125em) { .kp-bildirimler { right: 14px; } }

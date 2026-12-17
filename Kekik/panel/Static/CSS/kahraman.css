@@ -1,0 +1,68 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Kahraman: sayfanın ilk kartı, durum ilk bakışta okunur. Geniş ekranda solda halka ve cümle, sağda özet (5:6); tablet ve telefonda
+   özet alta iner. Sağ yarısı olmayan kahraman tek sütun */
+.kp-kahraman { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 26px 28px; }
+.kp-kahraman:has(> .kp-kahraman-sag) { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; }
+.kp-kahraman-sol { display: flex; align-items: center; gap: 26px; min-width: 0; }
+.kp-kahraman-metin { min-width: 0; }
+/* Sayı ve sözü bölünmez ("1 kritik"): çağıran renkli parçayı kp-renkli ile verir */
+.kp-kahraman-baslik { font-size: var(--kp-boy-7); font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; text-wrap: balance; }
+.kp-kahraman-baslik .kp-renkli { white-space: nowrap; }
+.kp-kahraman-cumle { max-width: 40ch; margin: 8px 0 0; font-size: var(--kp-boy-4); color: var(--kp-metin-2); text-wrap: pretty; }
+.kp-kahraman-bilgi { display: flex; list-style: none; padding: 0; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 14px; font-size: var(--kp-boy-3); color: var(--kp-metin-2); }
+.kp-kahraman-bilgi b { color: var(--kp-metin); font-weight: 700; font-variant-numeric: tabular-nums; }
+.kp-lejant { display: flex; align-items: center; gap: 7px; }
+.kp-kir { flex-basis: 100%; height: 0; }
+.kp-kahraman-sag { display: flex; flex-direction: column; min-width: 0; padding-left: 28px; border-left: 1px solid var(--kp-kenar); }
+
+/* Durum halkası: boy --kp-halka; ortadaki sayı ve etiket her boyda token boyunda okunur */
+.kp-halka { --kp-halka: 120px; position: relative; flex: none; width: var(--kp-halka); height: var(--kp-halka); }
+.kp-halka svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.kp-halka circle { fill: none; stroke-width: 8; }
+.kp-halka-iz { stroke: var(--kp-iz); }
+.kp-halka-dilim { stroke: var(--kp-dd); stroke-linecap: round; }
+.kp-halka-orta { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.kp-halka-orta b { font-size: var(--kp-boy-6); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.kp-halka-orta small { font-size: var(--kp-boy-1); color: var(--kp-metin-2); }
+@media (width >= 68.8125em) { .kp-kahraman .kp-halka { --kp-halka: 140px; } }
+
+/* Bölüm satırları: iki sütun, ad ve nokta solda, değer ve ölçüsü sağda, sapmanın nedeni altında tek satır. Tek kalan son satır da
+   tek sütun eninde, ızgaranın son hücresi boş kalır. Sütun sayısı listenin kendi eninden: 820'de yarım kartta (~330 px) iki sütunda
+   değer adın üstüne biniyordu */
+.kp-bolumler { display: grid; list-style: none; margin: 0; padding: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; container-type: inline-size; }
+.kp-bolum { min-width: 0; border-top: 1px solid var(--kp-cizgi); }
+.kp-bolum:nth-child(-n + 2) { border-top: 0; }
+.kp-bolum-ic {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 10px; width: calc(100% + 16px); margin: 0 -8px;
+    padding: 7px 8px; border-radius: var(--kp-r-2); color: inherit; text-align: left; text-decoration: none; transition: background var(--kp-gecis);
+}
+:is(a, button).kp-bolum-ic:focus-visible { background: var(--kp-yuzey-2); }
+@media (hover: hover) and (pointer: fine) { :is(a, button).kp-bolum-ic:hover { background: var(--kp-yuzey-2); } }
+.kp-bolum-ad { display: flex; align-items: flex-start; gap: 8px; min-width: 0; overflow-wrap: anywhere; font-size: var(--kp-boy-3); color: var(--kp-metin-2); }
+/* Ad iki satıra kırılınca nokta ilk satırın ortasında: ortalanınca 320'de iki satırın arasında asılı kalıyordu */
+.kp-bolum-ad .kp-nokta { margin-top: calc((1lh - 8px) / 2); }
+.kp-bolum-deger { font-size: var(--kp-boy-4); font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kp-bolum-deger small { margin-left: 6px; font-size: var(--kp-boy-2); font-weight: 500; color: var(--kp-metin-3); }
+.kp-bolum-deger.kp-bolum-olculuyor { font-size: var(--kp-boy-2); font-weight: 500; color: var(--kp-metin-3); }
+.kp-bolum-neden { grid-column: 1 / -1; overflow: hidden; font-size: var(--kp-boy-2); color: var(--kp-d); text-overflow: ellipsis; white-space: nowrap; }
+
+/* Tablet: özet halkanın altına iner, ayraç üstte */
+@media (width < 68.8125em) {
+    .kp-kahraman:has(> .kp-kahraman-sag) { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .kp-kahraman-sag { padding: 16px 0 0; border-left: 0; border-top: 1px solid var(--kp-kenar); }
+}
+/* Telefon: halka küçük, başlık bir basamak küçük, bölüm satırları tek sütun */
+@media (width < 43.8125em) {
+    .kp-kahraman { padding: 18px; }
+    .kp-kahraman-sol { gap: 16px; }
+    /* 96 px: 88'de "%83,3" halkanın iç kenarına ~3 px kalıyordu */
+    .kp-kahraman .kp-halka { --kp-halka: 96px; }
+    .kp-kahraman .kp-halka-orta b { font-size: var(--kp-boy-5); }
+    .kp-kahraman-baslik { font-size: var(--kp-boy-6); }
+}
+/* Dar listede her satır tam genişlik (tek sütun): iki sütun için satır başına ~260 px gerekir */
+@container (width < 540px) {
+    .kp-bolum { grid-column: 1 / -1; }
+    .kp-bolum:nth-child(2) { border-top: 1px solid var(--kp-cizgi); }
+}

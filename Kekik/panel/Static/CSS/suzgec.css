@@ -1,0 +1,11 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Süzgeç çipleri: tek seçimli düğme grubu; seçili hâl aria-pressed */
+.kp-suzgec { display: flex; gap: 6px; flex-wrap: wrap; }
+.kp-cip { font-size: var(--kp-boy-2); font-weight: 600; padding: 3px 9px; border-radius: var(--kp-r-2); border: 1px solid var(--kp-kenar); background: none; color: var(--kp-metin-2); white-space: nowrap; cursor: pointer; }
+.kp-cip[aria-pressed="true"] { background: var(--kp-yuzey-2); color: var(--kp-metin); }
+/* Dokunmatikte çip görünür boyunu korur, dokunma alanı görünmez katmanla en az 44 × 44 px açılır */
+@media (pointer: coarse) {
+    .kp-cip { position: relative; }
+    .kp-cip::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; }
+}

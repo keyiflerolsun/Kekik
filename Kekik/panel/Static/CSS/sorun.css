@@ -1,0 +1,44 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Sorun kartı: başlıkta sayım ya da sorunsuz hâl, süzgeç, satır açılınca ayrıntı */
+.kp-sorunlar { list-style: none; margin: 0; padding: 0; }
+.kp-sorun + .kp-sorun { border-top: 1px solid var(--kp-cizgi); }
+.kp-sorun summary { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 11px; align-items: start; padding: 10px 4px; border-radius: var(--kp-r-2); cursor: pointer; list-style: none; transition: background var(--kp-gecis); }
+@media (hover: hover) and (pointer: fine) { .kp-sorun summary:hover { background: hsl(0 0% 100% / 0.025); } }
+.kp-sorun summary::-webkit-details-marker { display: none; }
+.kp-sorun-simge { width: 26px; height: 26px; border-radius: var(--kp-r-2); display: grid; place-items: center; font-size: var(--kp-boy-2); color: var(--kp-d); background: color-mix(in srgb, var(--kp-d) 14%, transparent); }
+/* Dengeli kırılım: sondaki kısa parça ("(24 sa)") tek başına satıra düşmez */
+.kp-sorun-mesaj { overflow-wrap: anywhere; text-wrap: pretty; }
+.kp-sorun-alt, .kp-sorun-zaman { font-size: var(--kp-boy-2); color: var(--kp-metin-2); margin-top: 2px; }
+.kp-sorun-zaman { white-space: nowrap; }
+/* Telefonda zaman ayrı sütunda değil, alt satırın altında: 360'ta 70 px zaman sütunu başlığı 176 px'e sıkıştırıp 3-4 satıra
+   kırıyordu */
+@media (width < 43.8125em) {
+    .kp-sorun summary { grid-template-columns: 26px minmax(0, 1fr); row-gap: 0; }
+    .kp-sorun-zaman { grid-column: 2; }
+    .kp-sorun-zaman:empty { display: none; }
+}
+.kp-sorun-ayrinti {
+    margin: 2px 0 12px; padding: 10px 12px; border-radius: var(--kp-r-3);
+    background: color-mix(in srgb, var(--kp-d) 5%, var(--kp-zemin));
+    border: 1px solid color-mix(in srgb, var(--kp-d) 18%, var(--kp-cizgi));
+    border-left: 2px solid var(--kp-dd);
+    font-size: var(--kp-boy-2);
+}
+.kp-sorun-meta { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 14px; margin: 0; }
+.kp-sorun-meta dt { font-size: var(--kp-boy-1); color: var(--kp-metin-3); }
+.kp-sorun-meta dd { margin: 0; color: var(--kp-metin-2); overflow-wrap: anywhere; }
+.kp-susturuldu { opacity: 0.55; }
+.kp-sorun-kart { display: flex; flex-direction: column; container-type: inline-size; }
+/* Sorunsuz hâl başlığın sağında tek satır: nokta ve metin */
+:is(.kp-sorun-yok, .kp-sorun-gri) { display: inline-flex; align-items: center; gap: 6px; }
+.kp-sorun-gri { min-width: 0; color: var(--kp-metin-2); }
+/* Geniş kartta liste sütunlu: tam genişlikte tek satırda mesaj solda, zaman ~1150 px sağda kalıyordu (1920). Kenar çizgisi her
+   satırın üstünde; ilk sıranın çizgisi listenin üst 1 px'i kırpılarak gizlenir */
+@container (min-width: 960px) {
+    /* auto-fit: tek kayıt bütün satırı alır, zaman satırın sağ ucunda (auto-fill'de üç sütunun ilkinde, ortada asılıydı). Son sırada
+       tek kalacak sayıda (4, 7, …) en çok iki sütun: üç sütunda 4. kayıt tek başına kalıyordu */
+    .kp-sorunlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); column-gap: 28px; align-items: start; clip-path: inset(1px 0 0 0); }
+    .kp-sorunlar.kp-iki-sutun { grid-template-columns: repeat(auto-fit, minmax(max(440px, 34%), 1fr)); }
+    .kp-sorunlar > .kp-sorun { border-top: 1px solid var(--kp-cizgi); }
+}

@@ -1,0 +1,69 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Tablo: satır listesinin çok sütunlu hâli. Başlık kart başlığı dilinde, satır ayracı ince çizgi, sayı sütunu sağa hizalı ve eşit
+   genişlikli rakamla. Dar ekranda tablo kendi kabında yatay kayar, sayfa kaymaz */
+.kp-tablo-kap { overflow-x: auto; }
+.kp-tablo { width: 100%; border-collapse: collapse; font-size: var(--kp-boy-3); }
+.kp-tablo th {
+    padding: 0 8px 6px; text-align: left; font-size: var(--kp-boy-1); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--kp-metin-3); white-space: nowrap;
+}
+.kp-tablo td { padding: 6px 8px; border-top: 1px solid var(--kp-cizgi); color: var(--kp-metin-2); vertical-align: middle; }
+.kp-tablo :is(th, td):first-child { padding-left: 0; }
+.kp-tablo :is(th, td):last-child { padding-right: 0; }
+/* Ad sütunu boşluksuz uzun adda da kırılır: kırılmayan ad öteki sütunları kartın dışına itiyordu */
+.kp-tablo td:first-child { color: var(--kp-metin); overflow-wrap: anywhere; }
+.kp-tablo .kp-sayi { text-align: right; white-space: nowrap; }
+/* Çubuğun yanındaki yüzde sabit genişlikte: %5 ile %100 aynı sütunda biter, çubuklar alt alta aynı yerden başlar. Değer metni
+   yalnız sapmada durum rengini alır (sarmalayan kp-uyari/kp-kritik) */
+.kp-yz { display: inline-block; min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+:is(.kp-uyari, .kp-kritik) > .kp-yz { color: var(--kp-d); font-weight: 700; }
+/* Eğrinin uç noktası (6 px) ve imleç noktası (7 px) çizginin ucundan taşar: son sütunda kayan kap yarısını kesiyordu */
+.kp-tablo .kp-egri { width: auto; margin-inline: 4px; }
+/* Rozet hücrede kırılmaz: darda iki satırlı rozet satırı şişiriyordu, tablo kendi kabında kayar */
+.kp-tablo .kp-rozet { white-space: nowrap; }
+.kp-tablo tbody tr:has([data-satir-bag]) { cursor: pointer; }
+@media (hover: hover) and (pointer: fine) {
+    .kp-tablo tbody tr:has(a:only-child, [data-satir-bag]):hover td { background: var(--kp-uzerinde); }
+}
+.kp-tablo-bos td { padding: 24px 0; text-align: center; color: var(--kp-metin-3); }
+/* Eylem sütunu: satırın simge düğmeleri sağda, sütun içeriği kadar dar */
+.kp-tablo .kp-eylem { width: 1%; text-align: right; white-space: nowrap; }
+.kp-tablo td.kp-eylem { padding-block: 2px; }
+.kp-tablo .kp-eylem .kp-simge-dugme { display: inline-grid; vertical-align: middle; }
+/* Sayfalama yuvası: önceki/sonraki bağlantıları ya da düğmeleri ürünün (adres ürünün parametresi) */
+.kp-sayfalama { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 10px; font-size: var(--kp-boy-2); color: var(--kp-metin-3); }
+.kp-sayfalama :is(a, button) { padding: 4px 10px; border-radius: var(--kp-r-2); border: 1px solid var(--kp-kenar); color: var(--kp-metin-2); }
+.kp-sayfalama button { background: none; font: inherit; cursor: pointer; }
+.kp-sayfalama button:disabled { color: var(--kp-metin-3); cursor: default; }
+@media (hover: hover) and (pointer: fine) { .kp-sayfalama :is(a, button:not(:disabled)):hover { color: var(--kp-metin); background: var(--kp-yuzey-2); } }
+@media (pointer: coarse) {
+    .kp-sayfalama :is(a, button) { position: relative; }
+    .kp-sayfalama :is(a, button)::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; }
+}
+
+/* Telefonda satır kartlaşır: yatay kayan tabloda eylem ve durum sütunu görünür dışında kalıyordu, yapışkan sütun da veriye biniyordu.
+   Birinci satır ad, sağında rozet, etiketsiz (etiket: false, değeri kendini anlatan) hücre ve eylemler; ad kırılsa da onların yeri
+   sabit. Altında etiket+değer çiftleri eşit paylarla (satırlar arasında hizalı, etiket masaüstü sütun başlığı dilinde değerin
+   üstünde); eğri en altta tam genişlik. Eylem kartın dikey ortasında çiftlerin yanında yüzüyordu */
+@media (width < 43.8125em) {
+    .kp-tablo thead { display: none; }
+    .kp-tablo tbody tr:not(.kp-tablo-bos) {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--kp-cizgi);
+    }
+    .kp-tablo tbody tr:not(.kp-tablo-bos) td {
+        flex: 1 1 0; align-self: flex-end; min-width: 5.5em; padding: 0; border: 0; text-align: left; color: var(--kp-metin); font-variant-numeric: tabular-nums; order: 3;
+    }
+    .kp-tablo tbody tr:not(.kp-tablo-bos) td:first-child { align-self: center; min-width: 0; order: 0; }
+    .kp-tablo tbody tr:not(.kp-tablo-bos) td:not(:first-child, [data-etiket]), .kp-tablo tbody tr:not(.kp-tablo-bos) td:has(> .kp-rozet) {
+        flex: none; align-self: center; min-width: 0; order: 1;
+    }
+    .kp-tablo tbody tr:not(.kp-tablo-bos)::before { content: ""; flex-basis: 100%; order: 2; }
+    .kp-tablo tbody tr:not(.kp-tablo-bos) td:has(> .kp-egri, > .kp-egri-bos) { flex-basis: 100%; margin-top: 4px; order: 4; }
+    .kp-tablo tbody tr:not(.kp-tablo-bos) td .kp-yz { min-width: 0; text-align: left; }
+    .kp-tablo tbody td[data-etiket]:not(:has(> .kp-rozet, > .kp-egri, > .kp-egri-bos))::before {
+        content: attr(data-etiket); display: block; margin-bottom: 1px; font-size: var(--kp-boy-1); font-weight: 700; letter-spacing: 0.06em;
+        text-transform: uppercase; color: var(--kp-metin-3);
+    }
+    .kp-tablo tbody td.kp-eylem { width: auto; }
+}

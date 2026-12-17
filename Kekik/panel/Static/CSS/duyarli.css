@@ -1,0 +1,32 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* 700 altı (telefon): tek sütun; sekmeler kendi satırında kaydırılır; sıkı ızgara sık aralıklı */
+@media (width < 43.8125em) {
+    .kp-izgara > :is([class*="kp-s-"], *) { grid-column: span 12; }
+    .kp-ust { flex-wrap: wrap; gap: 10px; padding: 10px 14px; }
+    /* Sekmeler tek satırda yatay kaydırılır (iki satıra sarılan şerit beğenilmedi): taşan kenar solar, etkin sekme görünüme
+       kaydırılır (kabuk.js) */
+    .kp-sekmeler { order: 2; width: 100%; }
+    /* Tuş numarası telefonda işlevsiz, şeride yer açar */
+    .kp-sekme kbd { display: none; }
+    .kp-ana { padding: 14px 14px calc(var(--kp-alt-yukseklik) + 18px); }
+    .kp-sik-izgara { column-gap: 6px; }
+    .kp-sik-hucre { padding: 5px 4px; gap: 5px; font-size: var(--kp-boy-2); }
+    /* Dar sütunda uzun ad kesilmez, kırılır: "Playwright-Fa…" okunmuyordu */
+    .kp-sik-hucre .kp-isim { white-space: normal; overflow-wrap: anywhere; }
+}
+
+/* Dokunmatikte sekme görünür boyunu korur, dokunma alanı görünmez katmanla 44 px yüksekliğe açılır (sekme 31 px). Kayan şerit
+   katmanı kendi kutusunda kırptığı için şerit dikeyde 3 px açılır; görünen çerçeve ve zemin ::before'da eski boyunda (41 px) kalır,
+   eksi pay başın yerleşimini korur. Yatay çerçeve kalkar, katman dolgu kutusunun kenarına oturur: taşma gizliyken dolgu kutusunun
+   1 px dışındaki çerçeve kırpılıyor, sol ve sağ çizgi görünmüyordu */
+@media (pointer: coarse) {
+    .kp-sekmeler { position: relative; isolation: isolate; margin-block: -3px; border-color: transparent; border-inline-width: 0; background: none; }
+    .kp-sekmeler::before {
+        content: ""; position: absolute; inset: 2px 0; z-index: -1; border: 1px solid var(--kp-kenar); border-radius: var(--kp-r-3);
+        background: var(--kp-yuzey);
+    }
+    .kp-sekme-akis { padding-block: 7px; }
+    .kp-sekme { position: relative; }
+    .kp-sekme::after { content: ""; position: absolute; inset: 50% 0 auto; height: max(100%, 44px); translate: 0 -50%; }
+}

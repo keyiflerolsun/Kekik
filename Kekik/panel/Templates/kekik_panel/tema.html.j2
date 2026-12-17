@@ -1,0 +1,10 @@
+{#- Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. -#}
+{#- Tema: ilk çizim betiği (head'de, CSS'ten önce) ve üst bandın tema düğmesi; davranışı tema.js temaBaglan verir. -#}
+
+{%- macro tema_betigi() -%}
+<script>document.documentElement.dataset.tema = localStorage.getItem("tema") || (matchMedia("(prefers-color-scheme: light)").matches ? "acik" : "koyu");</script>
+{%- endmacro -%}
+
+{%- macro tema_dugmesi() -%}
+<button class="kp-ust-dugme" id="tema" type="button" aria-label="Açık tema" aria-pressed="false"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+{%- endmacro -%}
