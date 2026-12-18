@@ -26,6 +26,7 @@
         content: ""; position: absolute; inset: 2px 0; z-index: -1; border: 1px solid var(--kp-kenar); border-radius: var(--kp-r-3);
         background: var(--kp-yuzey);
     }
+    .kp-sekmeler::after { inset: 2px 0; }
     .kp-sekme-akis { padding-block: 7px; }
     .kp-sekme { position: relative; }
     .kp-sekme::after { content: ""; position: absolute; inset: 50% 0 auto; height: max(100%, 44px); translate: 0 -50%; }

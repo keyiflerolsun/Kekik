@@ -37,6 +37,16 @@
 }
 :is(.kp-sekme-akis, .kp-yatay-solma).kp-sol-tasma { --kp-sol: 36px; }
 :is(.kp-sekme-akis, .kp-yatay-solma).kp-sag-tasma { --kp-sag: 36px; }
+/* Sekme şeridinin taşan kenarında ince gölge: solma yalnız kesik sekmenin harfi görünürse okunur; şerit uca dayanınca kesik sekmenin
+   yalnız iç boşluğu kalabiliyor (390'da 0–12 px) ve solma boşluğun üstüne düşüp ipucu kayboluyordu. Gölge çerçevenin içinde, sekme
+   genişliğinden bağımsız */
+.kp-sekmeler { --kp-sol-golge: transparent; --kp-sag-golge: transparent; position: relative; }
+.kp-sekmeler:has(> .kp-sol-tasma) { --kp-sol-golge: var(--kp-kaydirma-golge); }
+.kp-sekmeler:has(> .kp-sag-tasma) { --kp-sag-golge: var(--kp-kaydirma-golge); }
+.kp-sekmeler::after {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(90deg, var(--kp-sol-golge), transparent 12px), linear-gradient(270deg, var(--kp-sag-golge), transparent 12px);
+}
 .kp-sekme { display: flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: var(--kp-r-2); color: var(--kp-metin-2); font-weight: 600; font-size: var(--kp-boy-3); white-space: nowrap; transition: color var(--kp-gecis), background var(--kp-gecis); }
 @media (hover: hover) and (pointer: fine) { .kp-sekme:hover { color: var(--kp-metin); } }
 .kp-sekme kbd { font-size: var(--kp-boy-1); font-weight: 500; color: var(--kp-metin-3); }

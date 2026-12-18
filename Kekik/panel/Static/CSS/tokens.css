@@ -30,6 +30,7 @@
     --kp-kritik:       #f87171;
     --kp-golge:        0 1px 0 hsl(0 0% 100% / 0.03) inset, 0 10px 30px -18px #000;
     --kp-sekme-golge:  inset 0 0 0 1px hsl(0 0% 100% / 0.05), 0 2px 10px #0006;
+    --kp-kaydirma-golge: hsl(0 0% 0% / 0.6);
     --kp-kart-isik:    hsl(0 0% 100% / 0.02);
     --kp-uzerinde:     hsl(0 0% 100% / 0.025);
     /* Girdi kartın içinde gömük (zemin tonu), anahtarın topu açık */
@@ -66,6 +67,7 @@
     --kp-kritik:       #c81e1e;
     --kp-golge:        0 1px 2px hsl(30 10% 20% / 0.06), 0 10px 30px -18px hsl(30 10% 20% / 0.3);
     --kp-sekme-golge:  inset 0 0 0 1px hsl(0 0% 0% / 0.05), 0 2px 8px hsl(30 10% 20% / 0.12);
+    --kp-kaydirma-golge: hsl(30 10% 20% / 0.16);
     --kp-kart-isik:    hsl(0 0% 100% / 0.4);
     --kp-uzerinde:     hsl(0 0% 0% / 0.03);
     /* Açık temada girdi beyaz: gri zeminli girdi beyaz kartta pasif gibi okunur */

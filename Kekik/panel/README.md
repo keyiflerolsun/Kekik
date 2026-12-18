@@ -52,7 +52,9 @@ Yönetim paneli kiti: token (koyu ve açık tema), kabuk ve birleştirilebilir t
   görünmeyen, ekran okuyucunun okuduğu metin).
   - Kopuk akış şeridi `kopukSeridi`, `kopukYazisi`, `KOPUK_SERIT_SN`: alt çubuğun üstünde sabit, içeriği itmez.
   - Sekme şeridi telefonda da tek satır, yatay kayar; taşan kenar maskeyle saydamlaşır (36 px; dış kap `.kp-sekmeler`, kayan
-    şerit `.kp-sekme-akis`). Etkin sekme şeridin ortasına kaydırılır; telefonda sekme 40 px.
+    şerit `.kp-sekme-akis`). Taşan kenarda çerçevenin içinde ince kaydırma gölgesi de durur (`--kp-kaydirma-golge`): şerit uca
+    dayanınca kesik sekmenin harfi görünmeyebilir, gölge yine taşmayı söyler. Etkin sekme şeridin ortasına kaydırılır; telefonda
+    sekme 40 px.
   - Ürünün yatay kayan kutusu aynı maskeyi `tasmaIzle(kutu)` ve `.kp-yatay-solma` ile alır (içerik değişince yeniden çağrılır).
 - **Düğme** (`dugme.css`): `kp-birincil` (vurgu dolu, satırda tek), `kp-ikincil` (çerçeveli), `kp-simge-dugme` (32 px kare;
   `kp-sessiz` ile çerçevesiz, tablo satırında). `kp-yikici` sessiz ve ikincil düğmede kırmızıyı yalnız üzerine gelince ve basılıyken
@@ -84,7 +86,8 @@ Yönetim paneli kiti: token (koyu ve açık tema), kabuk ve birleştirilebilir t
   Satır dolgusu `--satir-ek` kadar büyür (listeye verilir): ürün yan sütunla dip farkını satırlara dağıtabilir.
   Tablo sütunu `{ ad, sayi }` sağa hizalı sayı, `{ ad, eylem }` satırın simge düğmeleri. Telefonda satır kartlaşır: ad satırında
   sağda rozet, `etiket: false` sütun (değeri kendini anlatan, etiketsiz) ve eylemler, ad kırılsa da yerleri sabit; altında öteki
-  hücreler etiket+değer çifti (etiket üstte, eşit paylarla satırlar arasında hizalı), eğri en altta tam genişlik;
+  hücreler etiket+değer çifti, satır başına iki (etiket üstte, yarımlarla satırlar arasında hizalı, çiftler üstten hizalı; yalnız
+  sığmayan sözcük kırılır), eğri en altta tam genişlik;
   sayfalama `kp-sayfalama` bağlantı ya da düğmeyle. `satirlar` öğesi `pay` (0–100) alırsa ad ile değer arasında ayrı sütunda
   ince pay çubuğu çizilir (değerler tek hizada); `satirlar(ogeler, { esner : true })` (Jinja `satirlar(ogeler, true)`) listeyi
   `yerlesim.js` satır payına açar.
