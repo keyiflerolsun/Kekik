@@ -34,11 +34,13 @@
 :is(.kp-sorun-yok, .kp-sorun-gri) { display: inline-flex; align-items: center; gap: 6px; }
 .kp-sorun-gri { min-width: 0; color: var(--kp-metin-2); }
 /* Geniş kartta liste sütunlu: tam genişlikte tek satırda mesaj solda, zaman ~1150 px sağda kalıyordu (1920). Kenar çizgisi her
-   satırın üstünde; ilk sıranın çizgisi listenin üst 1 px'i kırpılarak gizlenir */
+   satırın altında (üst çizgide son sıra eksikken tek kalan kaydın çizgisi yalnız kendi hücresindeydi); hücreler satır boyunca
+   uzar. Çizgi kutunun dışında gölgedir: son sıranınki listenin dışına düşer, overflow: clip keser. clip-path ile kırpılan kenarlık
+   kesirli konumda yarım ton bırakıyordu (1440'ta 15 sorun: 248/255) */
 @container (min-width: 960px) {
     /* auto-fit: tek kayıt bütün satırı alır, zaman satırın sağ ucunda (auto-fill'de üç sütunun ilkinde, ortada asılıydı). Son sırada
        tek kalacak sayıda (4, 7, …) en çok iki sütun: üç sütunda 4. kayıt tek başına kalıyordu */
-    .kp-sorunlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); column-gap: 28px; align-items: start; clip-path: inset(1px 0 0 0); }
+    .kp-sorunlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); column-gap: 28px; overflow: clip; }
     .kp-sorunlar.kp-iki-sutun { grid-template-columns: repeat(auto-fit, minmax(max(440px, 34%), 1fr)); }
-    .kp-sorunlar > .kp-sorun { border-top: 1px solid var(--kp-cizgi); }
+    .kp-sorunlar > .kp-sorun { border-top: 0; box-shadow: 0 1px 0 var(--kp-cizgi); }
 }

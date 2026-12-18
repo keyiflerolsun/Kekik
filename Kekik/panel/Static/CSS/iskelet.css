@@ -1,7 +1,7 @@
 /* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
 
 /* Yükleme iskeleti: veri gelene kadar kart ve satır yerini tutar, düzen sıçramasını önler. İskelet satırı gerçek satırın boyunda
-   (.kp-satir 28 px): kart iskeletten veriye geçerken boyu oynamaz */
+   (.kp-satir: yazısının satır yüksekliği ve 2 × 5 px dolgu): kart iskeletten veriye geçerken boyu oynamaz */
 .kp-isk-parca {
     /* Köşe 2 px: 8-11 px boylu parça 4 px'te tam yuvarlanıp hap gibi okunuyordu; metin satırı gibi okunur */
     display: block; border-radius: 2px;
@@ -11,7 +11,11 @@
     animation: kp-isk-gorun 1ms 300ms both, kp-tara 2.6s linear infinite;
 }
 .kp-isk-satirlar { display: flex; flex-direction: column; }
-.kp-isk-satir { display: flex; align-items: center; gap: 10px; height: 28px; flex-shrink: 0; }
+/* Satır payı (--satir-ek, yerlesim.js) iskelette de: dolu liste dip eşitlemede satır başına pay alıyor, almayan iskelet yüklenince kısa
+   kalıp alttaki kartları kaydırıyordu (/god uçlar 10 satırda 88 px) */
+.kp-isk-satir {
+    display: flex; align-items: center; gap: 10px; height: calc(1lh + 10px + var(--satir-ek, 0px)); flex-shrink: 0; font-size: var(--kp-boy-3);
+}
 .kp-isk-satir i { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .kp-isk-satir b { height: 11px; flex: 1; max-width: var(--kp-en, 62%); border-radius: 2px; }
 .kp-isk-satir em { height: 11px; width: 48px; margin-left: auto; flex-shrink: 0; border-radius: 2px; }
@@ -20,6 +24,14 @@
 /* Halka iskeleti gerçek halkanın ölçüsünde: 70 px kutu, 62 px çember, 6 px iz */
 .kp-isk-halka i { width: 62px; height: 62px; margin: 4px; border-radius: 50%; border: 6px solid var(--kp-iz); background: none; animation: kp-isk-gorun 1ms 300ms both; }
 .kp-isk-halka b { width: 54px; height: 10px; }
-.kp-isk-hap { width: 58px; height: 10px; }
+/* Metin satırının içinde: satır kendi yazı boyunda kalır (blok parça KPI alt satırını 17 px'ten 10 px'e indiriyordu) */
+.kp-isk-hap { display: inline-block; width: 58px; height: 10px; vertical-align: middle; }
 /* Değer yerinde parça: büyük sayının satırında, metinle aynı hizada */
 .kp-isk-deger { display: inline-block; width: 64px; height: 20px; vertical-align: middle; border-radius: 2px; }
+/* Metin satırının yerinde parça (kahraman iskeleti): kutusu yazının satır yüksekliğinde (1lh), boyalı kısmı ortada 0,62em; kalanı
+   saydam kenarlık. Satır içinde de flex hücrede de (bölüm satırının adı) dolu metinle aynı boyu tutar: yalnız boyalı yükseklikteki
+   parça flex hücrede satırı 0,6 px, 390'da kahramanı 4 px kısaltıyordu. Eni --kp-en (ch, yazının kendi ölçüsünde) */
+.kp-isk-metin {
+    display: inline-block; box-sizing: border-box; width: var(--kp-en, 12ch); max-width: 100%; height: 1lh; vertical-align: top;
+    border-block: calc((1lh - 0.62em) / 2) solid transparent; background-clip: padding-box;
+}

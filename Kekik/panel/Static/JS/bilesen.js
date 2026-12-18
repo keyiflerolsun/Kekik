@@ -10,7 +10,7 @@ export const kart = ({ baslik, sag = "", govde = "", sinif = "" }) =>
     `<section class="${sinifli("kp-kart", sinif)}"><div class="kp-kart-bas"><h2>${kacir(baslik)}</h2>${sag ? `<span class="kp-sag">${sag}</span>` : ""}</div>${govde}</section>`;
 
 // ogeler: [{ ad, sag, sinif, pay }]; sinif değer hücresinin durumu (kp-uyari ...); pay satırın listedeki en büyüğe oranı (0–100,
-// liste.css [data-pay]: adın altında zemin), verilmezse zemin yok. esner: liste yan sütunla dip farkından satır payı alır (yerlesim.js)
+// liste.css [data-pay]: ad ile değer arasında ince çubuk), verilmezse çubuk yok. esner: liste yan sütunla dip farkından satır payı alır (yerlesim.js)
 const payNitelik = (pay) => (pay == null ? "" : ` data-pay style="--pay:${Math.min(100, pay).toFixed(1)}%"`);
 export const satirlar = (ogeler, { esner = false } = {}) =>
     `<ul class="kp-satirlar"${esner ? " data-satir-esner" : ""}>${ogeler.map((o) => `<li class="kp-satir"${payNitelik(o.pay)}><span class="kp-satir-ad">${kacir(o.ad)}</span><span class="${sinifli("kp-satir-sag", o.sinif)}">${o.sag ?? ""}</span></li>`).join("")}</ul>`;
@@ -47,10 +47,11 @@ export const sikIzgara = (hucreler, sinif = "") => `<div class="${sinifli("kp-si
 
 // İskelet satırı genişlikleri: satırlar aynı boyda görünmesin
 const ISK_EN = [58, 74, 46, 68, 52, 64, 44, 72];
-export const iskeletSatirlar = (n = 5) =>
-    `<div class="kp-isk-satirlar" aria-busy="true" aria-label="Yükleniyor">${Array.from({ length : n }, (_, i) => `<div class="kp-isk-satir"><i class="kp-isk-parca"></i><b class="kp-isk-parca" style="--kp-en:${ISK_EN[i % ISK_EN.length]}%"></b><em class="kp-isk-parca"></em></div>`).join("")}</div>`;
-export const iskeletKart = (baslik, sinif = "", n = 4) =>
-    `<section class="${sinifli("kp-kart", sinif)}" aria-busy="true"><div class="kp-kart-bas"><h2>${kacir(baslik)}</h2><span class="kp-sag">yükleniyor</span></div>${iskeletSatirlar(n)}</section>`;
+// esner: dolu liste satır payı alıyorsa ([data-satir-esner]) iskelet de alır, yüklenince boy oynamaz
+export const iskeletSatirlar = (n = 5, { esner = false } = {}) =>
+    `<div class="kp-isk-satirlar"${esner ? " data-satir-esner" : ""} aria-busy="true" aria-label="Yükleniyor">${Array.from({ length : n }, (_, i) => `<div class="kp-isk-satir"><i class="kp-isk-parca"></i><b class="kp-isk-parca" style="--kp-en:${ISK_EN[i % ISK_EN.length]}%"></b><em class="kp-isk-parca"></em></div>`).join("")}</div>`;
+export const iskeletKart = (baslik, sinif = "", n = 4, { esner = false } = {}) =>
+    `<section class="${sinifli("kp-kart", sinif)}" aria-busy="true"><div class="kp-kart-bas"><h2>${kacir(baslik)}</h2><span class="kp-sag">yükleniyor</span></div>${iskeletSatirlar(n, { esner })}</section>`;
 
 // Dağılım şeridi: parçaların toplamdaki payı tek yığılmış şeritte, altında noktalı açıklama ("26 geride · 2 sabit"). Parça durum
 // sınıfı taşıyorsa o renkte (Sorunlar'daki satırın karşılığı), taşımıyorsa nötr; sayısı 0 olan parça çizilmez. Durum sayıları

@@ -6,6 +6,8 @@
     background: linear-gradient(180deg, var(--kp-kart-isik), transparent 40%), var(--kp-yuzey); box-shadow: var(--kp-golge);
 }
 .kp-kart-bas { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 12px; min-height: 22px; }
+/* Yalnız başlıklı kartta (sorunsuz Sorunlar) başlığın alt payı kartın tabanında boş kalıyordu: altta 28, üstte 16 px */
+.kp-kart-bas:last-child { margin-bottom: 0; }
 .kp-kart-bas h2 { font-size: var(--kp-boy-2); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--kp-metin-2); white-space: nowrap; flex-shrink: 0; }
 /* Sağ başlık sarınca dengeli kırılır: dar ekranda son sözcük ("33 gün") alt satırda tek kalıyordu */
 .kp-kart-bas .kp-sag { margin-left: auto; font-size: var(--kp-boy-2); color: var(--kp-metin-2); text-wrap: balance; }

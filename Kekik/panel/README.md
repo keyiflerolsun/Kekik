@@ -78,15 +78,16 @@ Yönetim paneli kiti: token (koyu ve açık tema), kabuk ve birleştirilebilir t
 - **Giriş kabuğu** (`giris.html.j2`): `giris_kabugu(statik, baslik, marka, logo, alt)`; kabuksuz tek kart sayfası (giriş, oturum
   düştü, sayfa yok, bakım), içerik `caller()`.
 - **Kart, satır listesi, tablo:** `kart`, `satirlar`, `tablo`. Kart başlığında `.kp-sag` içindeki `kp-uyari`/`kp-kritik` metni kendi
-  rengini alır. Sık ızgara `sikIzgara(hucreler, sinif)`: CSS çok sütunu, sütun sayısı kabın eninden (en az `--kp-sik-en`, varsayılan
-  160 px).
+  rengini alır; kartın tek çocuğu başlıksa altında pay yok. Sık ızgara `sikIzgara(hucreler, sinif)`: CSS çok sütunu, sütun sayısı
+  kabın eninden (en az `--kp-sik-en`, varsayılan 160 px).
   Ad (`.kp-satir-ad`, sık hücrede `.kp-isim`) kesilmez: sığmayınca alt satıra iner; ürün de adı üç noktayla kısaltmaz.
   Satır dolgusu `--satir-ek` kadar büyür (listeye verilir): ürün yan sütunla dip farkını satırlara dağıtabilir.
   Tablo sütunu `{ ad, sayi }` sağa hizalı sayı, `{ ad, eylem }` satırın simge düğmeleri. Telefonda satır kartlaşır: ad satırında
   sağda rozet, `etiket: false` sütun (değeri kendini anlatan, etiketsiz) ve eylemler, ad kırılsa da yerleri sabit; altında öteki
   hücreler etiket+değer çifti (etiket üstte, eşit paylarla satırlar arasında hizalı), eğri en altta tam genişlik;
-  sayfalama `kp-sayfalama` bağlantı ya da düğmeyle. `satirlar` öğesi `pay` (0–100) alırsa ad hücresinin arkasında pay zemini çizilir; `satirlar(ogeler, { esner : true })` (Jinja
-  `satirlar(ogeler, true)`) listeyi `yerlesim.js` satır payına açar.
+  sayfalama `kp-sayfalama` bağlantı ya da düğmeyle. `satirlar` öğesi `pay` (0–100) alırsa ad ile değer arasında ayrı sütunda
+  ince pay çubuğu çizilir (değerler tek hizada); `satirlar(ogeler, { esner : true })` (Jinja `satirlar(ogeler, true)`) listeyi
+  `yerlesim.js` satır payına açar.
   Tıklanır satır: satırın ayrıntı düğmesi `data-satir-bag` taşır, `satirTik(kap)` satırın boş yerine tıkı o düğmeye verir (düğme klavye
   için yerinde kalır). Tablonun ad sütunu boşluksuz uzun adda da kırılır.
 - **Durum:** nokta ve `sinif()`; durum sınıfı metne ve noktaya `--kp-d`, dolguya `--kp-dd` verir (açık temada `--kp-uyari-dolgu`).
@@ -94,7 +95,8 @@ Yönetim paneli kiti: token (koyu ve açık tema), kabuk ve birleştirilebilir t
   - Grup (`kp-grup-satir`) içi başlığın metin sütunundan başlar (noktalı başlıkta 38 px, noktasızda 22 px).
   - Durum sözcüğü üründe veri olarak kalır, sınıfa yalnız çizimde `sinif()` ile çevrilir.
 - **Gösterge kutusu** (`kpi.js`): `kpiKart({ ad, deger, alt, seviye, ek, nitelik, dugme })` (`dugme: false` ayrıntısı olmayan kutu, `div`; `seviye: null` durum taşımayan bilgi, noktasız), `kpiIzgara(kutular, { etiket, sinif })`,
-  `kpiIskelet(adlar, { sinif })`. Şerit geniş ekranda tek satır, 1280 altında ve telefonda 2×2. `ad` metin; `deger`, `alt`, `ek`
+  `kpiIskelet(adlar, { sinif, egri })` (`egri` kutunun eğri seçeneği: `yukseklik`, `imlec`).
+  Şerit geniş ekranda tek satır, 1280 altında ve telefonda 2×2. `ad` metin; `deger`, `alt`, `ek`
   HTML. `alt` null ise satır çıkmaz (tamam hâlde açıklama yok); ek (eğri, şerit) kutunun son çocuğu, tabanda durur.
 - **Kahraman** (`kahraman.js`, `halka.js`): sayfanın ilk kartı, durum ilk bakışta okunur.
   - `durumHalkasi(dilimler, { ust, alt, etiket })`: dilim `{ sayi, seviye }`, tepeden saat yönünde çağıranın sırasıyla; sıfır dilim
@@ -104,6 +106,9 @@ Yönetim paneli kiti: token (koyu ve açık tema), kabuk ve birleştirilebilir t
     yoksa kart tek sütun. Geniş ekranda 5:6, 1101 px altında özet halkanın altına iner.
   - `olculuyor: true` ilk tur bitmeden: halka gri iz, başlık "Ölçülüyor", satırlar adlarıyla yerinde ve değer yerinde sönük
     "ölçülüyor"; yerleşim dolu hâlle aynı. Ürün ayrı iskelet kurmaz, `cumle` ürünün.
+  - `kahramanIskelet({ sagBaslik, satir, lejant, bilgi, sinif })`: veri istekle gelen üründe yükleniyor hâli; halka izi, başlık,
+    cümle ve bilgi listesi (`lejant` + `bilgi` öğe) yerinde parça, sağda `satir` kadar bölüm satırı; sayılar gerçeğe yakın verilir.
+    Liste iskeleti (`iskeletKart`) kahramanın yerine konmaz.
   - `bolumSatirlari([{ ad, seviye, deger, olcu, neden, href, nitelik }], { etiket, olculuyor })`: iki sütun, tek kalan son satır da
     tek sütun eninde (ızgaranın son hücresi boş kalır), telefonda tek sütun. `neden` yalnız sapan satırda durum renginde tek satır; `href` bağlantı, `nitelik` düğme.
 - **Eğri** (`egri.js`): `egri(seri, { seviye, esik, yukseklik, imlec, birim, donem, sayim })` küçük zaman serisi
@@ -121,7 +126,8 @@ Yönetim paneli kiti: token (koyu ve açık tema), kabuk ve birleştirilebilir t
   - Süzgeç yalnız ikiden çok grupta (Hepsi, Kritik, Uyarı, Susturulan); sayı bir kez, süzgeç varsa onda, yoksa başlıkta türüyle.
   - Sorunsuz hâl başlığın sağında tek satır: `bos.tur` iyi, gri (doğrulanıyor), olculuyor (nedeni `bos.ipucu`), yukleniyor.
   - Ayrıntı yalnız satırda olmayanı gösterir; hangi alanın gireceği (eşik, bayat ölçüm, susturma) ürünün kararı.
-  - Kart 960 px'ten genişse liste sütunlu; son sırada tek kalacak sayıda en çok iki sütun.
+  - Kart 960 px'ten genişse liste sütunlu; son sırada tek kalacak sayıda en çok iki sütun. Ayraç satırın altında, aynı sıranın
+    hücreleri eşit boyda; son sırada ayraç yok.
 - **Süzgeç çipleri** (`suzgec.js`): `suzgec({ ad, etiket, secenekler: [[değer, metin]], secili })`; tık `data-<ad>` ile ürüne döner.
 - **Komut paleti** (`palet.js`, `palet.html.j2`): makrolar `palet_dugmesi()`, `palet(etiket, yer_tutucu)`; JS
   `paletKur({ bloklar, onizle, sec, hazir, ipucu })`, `paletAc`, `paletTazele`, `paletOnizlemeTazele`, `ara(ogeler, sorgu)`,
@@ -135,7 +141,8 @@ Yönetim paneli kiti: token (koyu ve açık tema), kabuk ve birleştirilebilir t
   kuran ürüne kalan farkı ölçtürür.
 - **Pay satırı ve dağılım:** `payIsareti(deger, enBuyuk)` → `[data-pay]` (ad hücresinin arkasında en büyüğe oranlı zemin; değer
   sütunları zeminin dışında); `dagilim([{ad, sayi, sinif}])` yığılmış şerit + noktalı açıklama, sıfır parça çizilmez.
-- **İskelet ve biçim:** `iskeletSatirlar`, `iskeletKart`; `bicim.js` (`kisaSayi`, `modelKaydet`; bölünmez boşluk yalnız `bitisik`,
+- **İskelet ve biçim:** `iskeletSatirlar(n, { esner })`, `iskeletKart(baslik, sinif, n, { esner })` (`esner` dolu listeyle aynı satır payı);
+  `bicim.js` (`kisaSayi`, `modelKaydet`; bölünmez boşluk yalnız `bitisik`,
   `bolunmez` ve `ayracli`'de, elle ` ` yazılmaz; `ayracli` " · " ayracını sonraki birime bağlar). Bilgi kartı `ipucu.js`: kit
   zamanlamayı, yerleşimi ve odağı yürütür, içerik ve hedef ürünün.
 - **Kırılım** (`kirilim.js`: `BREAKPOINTS`, `TELEFON`, `DAR`, `ORTA`): ekran genişliğinin tek listesi, kit ve ürün `@media`

@@ -1,6 +1,6 @@
 [project]
 name        = "Kekik"
-version     = "2026.12.18.16"
+version     = "2026.12.18.19"
 description = "İşlerimizi kolaylaştıracak fonksiyonların el altında durduğu kütüphane.."
 keywords    = ["Kekik", "KekikAkademi", "keyiflerolsun"]
 license     = { text = "GPLv3+" }

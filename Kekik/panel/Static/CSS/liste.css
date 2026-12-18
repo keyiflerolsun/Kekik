@@ -14,19 +14,35 @@
 /* Değerin seviyesi: hücrenin kendisinde ya da içindeki parçada */
 .kp-satir-sag:is(.kp-uyari, .kp-kritik, .kp-gri), .kp-satir-sag :is(.kp-uyari, .kp-kritik, .kp-gri) { color: var(--kp-d); }
 
-/* Pay satırı (bar list): değerin listedeki en büyüğe oranı ad hücresinin arkasında, satır boyunda seri tonunda zemin; değer
-   sütunları zeminin dışında kalır. Zemin bütün satıra yayılınca kenarı sayının ortasından geçiyordu. Durum değildir (renk anlamı
-   taşımaz), sağlık çubuğundan ayrıdır (izsiz, çizgisiz). Zemin yalnız yazı boyundayken ve dibinde çizgiyle vurgulu/altı çizili
-   yazı gibi okunuyor, küçük pay harfin altında iz bırakıyordu: zemin satır boyunda, adın 8 px solundan başlar (metin başlık
-   hizasında kalır; küçük pay adın solunda okunur) */
-/* Tek iz minmax(0, 1fr): auto iz en uzun adın tam boyuna genişleyip dar kapta sayıyı kart dolgusuna itiyordu (NextDNS 1440: 17 px) */
-.kp-satirlar:has(> [data-pay]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
-[data-pay] > :first-child {
-    /* Seri tonunun açığı: iki temada ad okunur kalır */
-    --kp-pay-ton: color-mix(in srgb, var(--kp-vurgu) 20%, transparent);
-    margin-left: -8px; padding: 3px 0 3px 8px; border-radius: var(--kp-r-1);
-    background: linear-gradient(90deg, var(--kp-pay-ton) var(--pay), transparent var(--pay));
+/* Pay satırı (bar list): değerin listedeki en büyüğe oranı ince çubukta. Ad hücresinin arkasındaki tam boy zemin metni bant içine
+   alıyordu (koyuda kahverengi duvar, açıkta bej blok). Çubuk seri tonunda, durum değildir; değerin seviyesi yalnız değerde.
+   Kipler satırın yapısından ve listenin sığmasından gelir, sayfa sınıfı yok:
+   - ad ve değer: çubuk adın sağında kendi sütununda, dar hücrede önce o kısalır (16 px'e dek);
+   - liste adı tek satıra sığdıramıyorsa (yerlesim.js [data-pay-alt]): listenin bütün satırlarında çubuk satırın altında, tam genişlik;
+   - çok hücreli satır (sık ızgara, tablo): çubuk ilk değer hücresinde sayının altında. Adın altındaki çubuk altı çizili ad gibi
+     okunuyordu, adın yanındaki adı iki satıra kırıyordu ("Anayasa Mahkemesi") */
+/* Tek iz minmax(0, 1fr): auto iz en uzun adın tam boyuna genişleyip dar kapta sayıyı kart dolgusuna itiyordu (NextDNS 1440: 17 px);
+   ürünün çok sütunlu pay listesi (Ağ ülkeler) bu ızgaranın sütun sayısını ezer */
+.kp-satirlar:has(> [data-pay]) { display: grid; grid-template-columns: minmax(0, 1fr); }
+[data-pay] { --kp-pay-cubuk: linear-gradient(90deg, var(--kp-vurgu) var(--pay), var(--kp-iz) var(--pay)); }
+[data-pay]:has(> :nth-child(2):last-child) > :first-child { display: flex; align-items: center; gap: 8px; }
+[data-pay]:has(> :nth-child(2):last-child) > :first-child::after {
+    content: ""; flex: 0 100 clamp(24px, 30%, 140px); min-width: 16px; margin-left: auto; height: 4px; border-radius: var(--kp-r-1);
+    background: var(--kp-pay-cubuk);
 }
+[data-pay-alt] > [data-pay] { flex-wrap: wrap; row-gap: 5px; }
+[data-pay-alt] > [data-pay]::after { content: ""; flex: 1 0 100%; height: 3px; border-radius: var(--kp-r-1); background: var(--kp-pay-cubuk); }
+/* Çubuk sayının altında, hücrenin akışı dışında (satır dolgusunda): hücre uzayınca sayı adın ve yüzdenin taban çizgisinden
+   kalkıyordu. Bu kipte iz yok, yalnız dolu kısım: küçük değerli hücrelerin hepsinde gri iz sayıların altını çiziyordu (Meili
+   kaynaklarında 29 hücrenin çoğu <%0,1). 4 px'ten kısa çubuk aşağı yuvarlanıp çizilmez: %0,9 hücrede 1 px'lik nokta kalıyordu */
+[data-pay]:has(> :nth-child(3)) > :nth-child(2) { position: relative; }
+[data-pay]:has(> :nth-child(3)) > :nth-child(2)::after {
+    content: ""; position: absolute; left: 0; bottom: -5px; width: round(down, var(--pay), 4px); height: 3px; border-radius: var(--kp-r-1);
+    background: var(--kp-vurgu);
+}
+/* Yan çubuğun kalktığı yerler: liste alt kipte, ya da satır çok hücreli bir tablonun iki hücreli satırı ("istek yok"; tablo kipinde
+   çubuk değer hücresinde, boş satırın ortasında asılı iz kalıyordu) */
+:is([data-pay-alt], :has(> [data-pay] > :nth-child(3))) > [data-pay]:has(> :nth-child(2):last-child) > :first-child::after { content: none; }
 
 /* Dağılım şeridi: yığılmış parçalar 2 px aralıkla, durumlu parça kendi renginde, nötr parça soluk metin tonunda */
 .kp-dagilim { margin-bottom: 12px; }

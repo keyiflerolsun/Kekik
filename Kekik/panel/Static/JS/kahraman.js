@@ -25,6 +25,23 @@ export const kahraman = ({ halka = "", baslik = "", cumle = "", lejant = [], bil
     </section>`;
 };
 
+// Yükleniyor: dolu kahramanın kalıbı, satır satır aynı öğelerle (halka izi, başlık, cümle ve bilgi satırı; sağda bölüm satırları):
+// iskeletten veriye geçerken kart boyu oynamaz. Liste iskeleti (iskeletKart) halka ve başlık yerine satır listesi çiziyordu.
+// Sayılar gerçeğe yakın verilir: lejant ve bilgi bilgi listesinin öğe sayısı (dar ekranda dolu hâli gibi sarılır), satir sağdaki
+// bölüm satırı; satir 0 ya da sagBaslik yoksa kart tek sütun, dolu hâli gibi
+const isk = (en) => `<i class="kp-isk-parca kp-isk-metin" style="--kp-en:${en}"></i>`;
+export const kahramanIskelet = ({ sagBaslik = "", satir = 0, lejant = 0, bilgi = 1, sinif : ek = "" } = {}) => {
+    const oge  = (n, en) => Array.from({ length : n }, (_, i) => `<li>${isk(`${en[i % en.length]}ch`)}</li>`);
+    const liste = lejant && bilgi ? [...oge(lejant, [8, 9, 7]), '<li class="kp-kir" aria-hidden="true"></li>', ...oge(bilgi, [10, 15])] : oge(lejant + bilgi, [10, 15]);
+    const satirlar = Array.from({ length : satir }, (_, i) => `<li class="kp-bolum kp-gri"><div class="kp-bolum-ic"><span class="kp-bolum-ad"><span class="kp-nokta"></span>${
+        isk(`${[9, 12, 8, 11][i % 4]}ch`)}</span><b class="kp-bolum-deger">${isk("3ch")}</b></div></li>`).join("");
+    return `<section class="kp-kart kp-kahraman kp-kahraman-iskelet${ek ? ` ${ek}` : ""}" aria-busy="true" aria-label="Yükleniyor">
+        <div class="kp-kahraman-sol">${durumHalkasi([], { ust : "", alt : "" })}<div class="kp-kahraman-metin"><h2 class="kp-kahraman-baslik">${isk("13ch")}</h2>
+        <p class="kp-kahraman-cumle">${isk("20ch")}</p><ul class="kp-kahraman-bilgi">${liste.join("")}</ul></div></div>${sagBaslik && satir ? `
+        <div class="kp-kahraman-sag"><h3 class="kp-alt-baslik">${kacir(sagBaslik)}</h3><ul class="kp-bolumler" aria-hidden="true">${satirlar}</ul></div>` : ""}
+    </section>`;
+};
+
 // Bölüm satırları: iki sütun, tek kalan son satır da tek sütun eninde (tam satırda 2560'ta ad ile değer ~1000 px ayrı düşüyordu).
 // Satır { ad, seviye, deger, olcu, neden, href, nitelik }: deger HTML; neden yalnız sapan satırda, durum renginde tek satır (tamam
 // hâlde açıklama yok). href ya da nitelik (ürünün data-*) satırı tıklanır yapar. olculuyor: değer yerinde sönük "ölçülüyor", nokta gri
