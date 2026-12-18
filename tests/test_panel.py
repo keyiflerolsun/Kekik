@@ -59,7 +59,8 @@ console.log(JSON.stringify({
 }));
 """
 JINJA = """{% from "kekik_panel/bilesen.html.j2" import kart, satirlar, tablo, iskelet_kart, iskelet_satirlar %}
-{{- {"kart" : kart(v.kart.baslik, v.kart.sag, v.kart.sinif), "satirlar" : satirlar(v.satirlar), "esner" : satirlar(v.satirlar, true), "tablo" : tablo(v.tablo.sutunlar, v.tablo.satirlar),
+{{- {"kart" : kart(v.kart.baslik, v.kart.sag, v.kart.sinif), "satirlar" : satirlar(v.satirlar), "tablo" : tablo(v.tablo.sutunlar, v.tablo.satirlar),
+     "esner" : satirlar(v.satirlar, true),
      "bos" : tablo(v.tablo.sutunlar, [], "Yok"), "iskelet" : iskelet_kart("Yük", "", 3), "satirIsk" : iskelet_satirlar(9)}|tojson }}"""
 
 
