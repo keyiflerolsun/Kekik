@@ -6,8 +6,8 @@
 <section class="kp-kart{{ ' ' ~ sinif if sinif }}"><div class="kp-kart-bas"><h2>{{ baslik }}</h2>{% if sag %}<span class="kp-sag">{{ sag }}</span>{% endif %}</div>{{ caller() if caller }}</section>
 {%- endmacro -%}
 
-{%- macro satirlar(ogeler) -%}
-<ul class="kp-satirlar">{% for o in ogeler %}<li class="kp-satir"{% if o.pay is defined and o.pay is not none %} data-pay style="--pay:{{ '%.1f' % ([o.pay, 100]|min) }}%"{% endif %}><span class="kp-satir-ad">{{ o.ad }}</span><span class="kp-satir-sag{{ ' ' ~ o.sinif if o.sinif }}">{{ o.sag if o.sag is not none }}</span></li>{% endfor %}</ul>
+{%- macro satirlar(ogeler, esner=false) -%}
+<ul class="kp-satirlar"{% if esner %} data-satir-esner{% endif %}>{% for o in ogeler %}<li class="kp-satir"{% if o.pay is defined and o.pay is not none %} data-pay style="--pay:{{ '%.1f' % ([o.pay, 100]|min) }}%"{% endif %}><span class="kp-satir-ad">{{ o.ad }}</span><span class="kp-satir-sag{{ ' ' ~ o.sinif if o.sinif }}">{{ o.sag if o.sag is not none }}</span></li>{% endfor %}</ul>
 {%- endmacro -%}
 
 {%- macro tablo(sutunlar, satirlar, bos="Kayıt yok") -%}

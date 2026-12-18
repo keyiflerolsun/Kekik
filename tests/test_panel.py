@@ -51,6 +51,7 @@ const v = %s;
 console.log(JSON.stringify({
     kart     : kart(v.kart),
     satirlar : satirlar(v.satirlar),
+    esner    : satirlar(v.satirlar, { esner : true }),
     tablo    : tablo(v.tablo),
     bos      : tablo({ sutunlar : v.tablo.sutunlar, satirlar : [], bos : "Yok" }),
     iskelet  : iskeletKart("Yük", "", 3),
@@ -58,7 +59,7 @@ console.log(JSON.stringify({
 }));
 """
 JINJA = """{% from "kekik_panel/bilesen.html.j2" import kart, satirlar, tablo, iskelet_kart, iskelet_satirlar %}
-{{- {"kart" : kart(v.kart.baslik, v.kart.sag, v.kart.sinif), "satirlar" : satirlar(v.satirlar), "tablo" : tablo(v.tablo.sutunlar, v.tablo.satirlar),
+{{- {"kart" : kart(v.kart.baslik, v.kart.sag, v.kart.sinif), "satirlar" : satirlar(v.satirlar), "esner" : satirlar(v.satirlar, true), "tablo" : tablo(v.tablo.sutunlar, v.tablo.satirlar),
      "bos" : tablo(v.tablo.sutunlar, [], "Yok"), "iskelet" : iskelet_kart("Yük", "", 3), "satirIsk" : iskelet_satirlar(9)}|tojson }}"""
 
 
@@ -72,6 +73,8 @@ class Esdegerlik(unittest.TestCase):
         self.assertEqual(jinja, js)
         self.assertIn("Başlık &lt;b&gt;", js["kart"])
         self.assertIn("bir &amp; iki", js["satirlar"])
+        self.assertIn("data-satir-esner", js["esner"])
+        self.assertNotIn("data-satir-esner", js["satirlar"])
 
 
 ZAMAN = """

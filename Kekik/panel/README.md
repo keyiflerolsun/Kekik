@@ -85,7 +85,8 @@ Yönetim paneli kiti: token (koyu ve açık tema), kabuk ve birleştirilebilir t
   Tablo sütunu `{ ad, sayi }` sağa hizalı sayı, `{ ad, eylem }` satırın simge düğmeleri. Telefonda satır kartlaşır: ad satırında
   sağda rozet, `etiket: false` sütun (değeri kendini anlatan, etiketsiz) ve eylemler, ad kırılsa da yerleri sabit; altında öteki
   hücreler etiket+değer çifti (etiket üstte, eşit paylarla satırlar arasında hizalı), eğri en altta tam genişlik;
-  sayfalama `kp-sayfalama` bağlantı ya da düğmeyle. `satirlar` öğesi `pay` (0–100) alırsa ad hücresinin arkasında pay zemini çizilir.
+  sayfalama `kp-sayfalama` bağlantı ya da düğmeyle. `satirlar` öğesi `pay` (0–100) alırsa ad hücresinin arkasında pay zemini çizilir; `satirlar(ogeler, { esner : true })` (Jinja
+  `satirlar(ogeler, true)`) listeyi `yerlesim.js` satır payına açar.
   Tıklanır satır: satırın ayrıntı düğmesi `data-satir-bag` taşır, `satirTik(kap)` satırın boş yerine tıkı o düğmeye verir (düğme klavye
   için yerinde kalır). Tablonun ad sütunu boşluksuz uzun adda da kırılır.
 - **Durum:** nokta ve `sinif()`; durum sınıfı metne ve noktaya `--kp-d`, dolguya `--kp-dd` verir (açık temada `--kp-uyari-dolgu`).
@@ -128,6 +129,10 @@ Yönetim paneli kiti: token (koyu ve açık tema), kabuk ve birleştirilebilir t
   - Arama Türkçe büyük/küçük ve aksan duyarsız; sıra adın başı, adın içi, öbür alanlar. Öğenin samanlığını ürün `normal` ile kurar.
   - Klavye ↑ ↓ Enter (Esc ve odak dönüşü diyaloğun); seçili satırın önizlemesi geniş ekranda yanda, telefonda yok.
   - Son seçilen beş öğe (`palet-son`); açma kısayolu (`/`, Ctrl+K) ürünün.
+- **Yerleşim:** `yerlesim.js` yan yana sütunların dibini eşitler: `yerlesimSifirla(kok)` çizimden ve boy değişiminden önce,
+  `dipEsitle(kok)` ürünün kendi düzenlemelerinden sonra (kök sayfa ızgarası). Fark önce zaman grafiği ve eğrilere (en çok kendi
+  boyunun iki katı), sonra `[data-satir-esner]` listelerine satır başı ≤8 px pay (`--satir-ek`); `grafikPayi`, `satirPayi` kart akışı
+  kuran ürüne kalan farkı ölçtürür.
 - **Pay satırı ve dağılım:** `payIsareti(deger, enBuyuk)` → `[data-pay]` (ad hücresinin arkasında en büyüğe oranlı zemin; değer
   sütunları zeminin dışında); `dagilim([{ad, sayi, sinif}])` yığılmış şerit + noktalı açıklama, sıfır parça çizilmez.
 - **İskelet ve biçim:** `iskeletSatirlar`, `iskeletKart`; `bicim.js` (`kisaSayi`, `modelKaydet`; bölünmez boşluk yalnız `bitisik`,
