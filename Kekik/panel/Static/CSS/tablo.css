@@ -44,17 +44,20 @@
 
 /* Telefonda satır kartlaşır: yatay kayan tabloda eylem ve durum sütunu görünür dışında kalıyordu, yapışkan sütun da veriye biniyordu.
    Birinci satır ad, sağında rozet, etiketsiz (etiket: false, değeri kendini anlatan) hücre ve eylemler; ad kırılsa da onların yeri
-   sabit. Altında etiket+değer çiftleri eşit paylarla (satırlar arasında hizalı, etiket masaüstü sütun başlığı dilinde değerin
-   üstünde); eğri en altta tam genişlik. Eylem kartın dikey ortasında çiftlerin yanında yüzüyordu */
+   sabit. Altında etiket+değer çiftleri satır başına iki, eşit yarımlarla (satırlar arasında hizalı, etiket masaüstü sütun başlığı
+   dilinde değerin üstünde, çiftler üstten hizalı: etiketler aynı taban çizgisinde); eğri en altta tam genişlik. Dörtlü paylar 390'da
+   72 px kalıyor, kod ve adres komşu çifte biniyordu; yarımda yalnız sığmayan sözcük kırılır. Eylem kartın dikey ortasında
+   çiftlerin yanında yüzüyordu */
 @media (width < 43.8125em) {
     .kp-tablo thead { display: none; }
     .kp-tablo tbody tr:not(.kp-tablo-bos) {
         display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--kp-cizgi);
     }
     .kp-tablo tbody tr:not(.kp-tablo-bos) td {
-        flex: 1 1 0; align-self: flex-end; min-width: 5.5em; padding: 0; border: 0; text-align: left; color: var(--kp-metin); font-variant-numeric: tabular-nums; order: 3;
+        flex: 0 0 calc(50% - 6px); align-self: flex-start; min-width: 0; padding: 0; border: 0; text-align: left; color: var(--kp-metin);
+        font-variant-numeric: tabular-nums; overflow-wrap: break-word; order: 3;
     }
-    .kp-tablo tbody tr:not(.kp-tablo-bos) td:first-child { align-self: center; min-width: 0; order: 0; }
+    .kp-tablo tbody tr:not(.kp-tablo-bos) td:first-child { flex: 1 1 0; align-self: center; min-width: 0; order: 0; }
     .kp-tablo tbody tr:not(.kp-tablo-bos) td:not(:first-child, [data-etiket]), .kp-tablo tbody tr:not(.kp-tablo-bos) td:has(> .kp-rozet) {
         flex: none; align-self: center; min-width: 0; order: 1;
     }
@@ -63,7 +66,7 @@
     .kp-tablo tbody tr:not(.kp-tablo-bos) td .kp-yz { min-width: 0; text-align: left; }
     .kp-tablo tbody td[data-etiket]:not(:has(> .kp-rozet, > .kp-egri, > .kp-egri-bos))::before {
         content: attr(data-etiket); display: block; margin-bottom: 1px; font-size: var(--kp-boy-1); font-weight: 700; letter-spacing: 0.06em;
-        text-transform: uppercase; color: var(--kp-metin-3);
+        text-transform: uppercase; color: var(--kp-metin-3); white-space: normal;
     }
     .kp-tablo tbody td.kp-eylem { width: auto; }
 }
