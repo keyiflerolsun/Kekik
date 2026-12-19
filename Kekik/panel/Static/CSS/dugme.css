@@ -47,6 +47,10 @@
     content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent;
     animation: kp-don 700ms linear infinite;
 }
+/* Simge düğmesi sürüyor (Yenile): ikinci tık geçmez; simge soluk (hareketsiz de okunan işaret: reduced-motion'da dönme kapalıyken
+   düğme varsayılan hâlinden ayırt edilmiyordu), hareket açıkken ayrıca döner. Çerçeve kalır: pasif düğmeden (bütünü soluk) ayrılır */
+.kp-simge-dugme[aria-busy="true"] { pointer-events: none; }
+.kp-simge-dugme[aria-busy="true"] > i { opacity: 0.4; animation: kp-don 700ms linear infinite; }
 
 /* Dokunmatikte (tablet dahil) düğme görünür boyunu korur, dokunma alanı görünmez katmanla en az 44 × 44 px açılır: düğmeyi görünürde
    44 px'e büyütmek telefonda başı ve eylem satırını gereğinden iri gösteriyordu */

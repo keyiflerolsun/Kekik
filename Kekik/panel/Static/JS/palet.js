@@ -4,6 +4,7 @@
 
 import { kacir, ayracli } from "./bicim.js";
 import { iskeletSatirlar } from "./bilesen.js";
+import { tasmaIzle } from "./tasma.js";
 
 const SON_ANAH = "palet-son";
 const SON_SAYI = 5;
@@ -49,28 +50,31 @@ function isaretle(metin, terimler) {
     return cikti + kacir(metin.slice(son));
 }
 
-// Satır kimliği grupla: aynı öğe "Son seçilenler"de ve kendi grubunda iki ayrı satırdır. Öğe: { kimlik, ad, alt, sag, nokta }
+// Satır kimliği grupla: aynı öğe "Son seçilenler"de ve kendi grubunda iki ayrı satırdır. Öğe: { kimlik, ad, alt, sag, nokta };
+// durumu olmayan öğede (sayfa) nokta yok, sütunu boş kalır (ad öbür gruplarla aynı hizada)
 const satir = (o, terimler, grup) => `<div class="kp-palet-satir" role="option" id="p-${grup}-${kacir(o.kimlik)}" data-kimlik="${kacir(o.kimlik)}" aria-selected="false">
-    <span class="kp-nokta ${o.nokta}"></span><span class="kp-palet-isim"><b>${isaretle(o.ad, terimler)}</b><small>${kacir(o.alt)}</small></span>
+    ${o.nokta ? `<span class="kp-nokta ${o.nokta}"></span>` : "<span></span>"}<span class="kp-palet-isim"><b>${isaretle(o.ad, terimler)}</b><small>${kacir(o.alt)}</small></span>
     <span class="kp-palet-deger">${kacir(o.sag)}</span></div>`;
 
 function listeCiz() {
     const kutu = $("palet-liste");
+    // Liste dip şeridinin altına kayıyorsa alt kenar solar (kp-dikey-solma): son öğe şeritte yarım kesik okunuyordu
+    const yaz  = (html) => { kutu.innerHTML = html; tasmaIzle(kutu); };
     palet.liste = [];
     if (!ayar.hazir()) {
-        kutu.innerHTML = `<div class="kp-palet-bos" role="status">${iskeletSatirlar(4)}</div>`;
+        yaz(`<div class="kp-palet-bos" role="status">${iskeletSatirlar(4)}</div>`);
         palet.secili = null;
         return onizlemeCiz();
     }
     const { terimler, bloklar } = ayar.bloklar(palet.sorgu);
     const dolu = bloklar.filter((b) => b.ogeler.length);
     if (!dolu.length) {
-        kutu.innerHTML = `<div class="kp-palet-bos" role="status"><b>“${kacir(palet.sorgu.trim())}” için sonuç yok</b><span>${kacir(ayar.ipucu)}</span></div>`;
+        yaz(`<div class="kp-palet-bos" role="status"><b>“${kacir(palet.sorgu.trim())}” için sonuç yok</b><span>${kacir(ayar.ipucu)}</span></div>`);
         palet.secili = null;
         return onizlemeCiz();
     }
-    kutu.innerHTML = ayracli(dolu.map(({ baslik, grup, ogeler }) => `<div class="kp-palet-grup" role="group" aria-label="${kacir(baslik)}"><h3 class="kp-alt-baslik" aria-hidden="true">${kacir(baslik)}</h3>
-        ${ogeler.map((o) => { palet.liste.push(`p-${grup}-${o.kimlik}`); return satir(o, terimler, grup); }).join("")}</div>`).join(""));
+    yaz(ayracli(dolu.map(({ baslik, grup, ogeler }) => `<div class="kp-palet-grup" role="group" aria-label="${kacir(baslik)}"><h3 class="kp-alt-baslik" aria-hidden="true">${kacir(baslik)}</h3>
+        ${ogeler.map((o) => { palet.liste.push(`p-${grup}-${o.kimlik}`); return satir(o, terimler, grup); }).join("")}</div>`).join("")));
     if (!palet.liste.includes(palet.secili)) palet.secili = palet.liste[0];
     sec(palet.secili);
 }

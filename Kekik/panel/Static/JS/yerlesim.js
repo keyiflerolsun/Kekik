@@ -10,13 +10,15 @@
 const GRAFIK = ".kp-zg:not(.kp-mini) .kp-zg-alan, .kp-egri, .kp-egri-bos";
 export const grafikPayi = (kutu) => [...kutu.querySelectorAll(GRAFIK)].reduce((t, a) => t + a.getBoundingClientRect().height, 0);
 
-// Grafiğin karşılayamadığı farkı kutunun grafiksiz kartlarındaki işaretli satır listeleri ([data-satir-esner]) alır: bütün
-// listelerin bütün satırlarına eşit pay, satır başına en çok 8 px (yazı ve ritim sabit; Docker 1440 işlerinde 26–45 px fark
-// 4 px'le kapanmıyordu, Karar 1920 Meili kaynaklar + akış 16 satırda 55 px). Kutunun boyu payla ölçülür: yan yana listelerde
-// dibi uzunu, çok sütunlu listede ilk sütun belirler
+// Grafiğin karşılayamadığı farkı kutunun işaretli satır listeleri ([data-satir-esner]) alır: bütün listelerin bütün satırlarına
+// eşit pay, satır başına en çok 8 px (yazı ve ritim sabit; Docker 1440 işlerinde 26–45 px fark 4 px'le kapanmıyordu, Karar 1920
+// Meili kaynaklar + akış 16 satırda 55 px). Grafikli kartın listesi grafik tavana dayanınca esner: önce grafik büyür, ama tavandaki
+// grafikle kalan fark kapanmıyordu (Ağ 1920 NextDNS: grafikler 104 px tavanda, 27 px açık). Kutunun boyu payla ölçülür: yan yana
+// listelerde dibi uzunu, çok sütunlu listede ilk sütun belirler
 const SATIR_EN_COK = 8;
+const tavanda      = (o) => o.dataset.tabanBoy && o.getBoundingClientRect().height >= 2 * o.dataset.tabanBoy - 0.5;
 const esnerListeler = (kutu) => [...kutu.querySelectorAll("[data-satir-esner]")]
-    .filter((l) => l.children.length && !l.closest(".kp-kart")?.querySelector(GRAFIK));
+    .filter((l) => l.children.length && [...(l.closest(".kp-kart")?.querySelectorAll(GRAFIK) || [])].every(tavanda));
 const satirEkle     = (listeler, ek) => listeler.forEach((l) => l.style.setProperty("--satir-ek", `${ek}px`));
 // Kutunun satır payı: bütün listelere tavan verilir, boy farkı okunur, eski pay geri konur
 export function satirPayi(kutu) {
@@ -39,7 +41,7 @@ function satirEsnet(kutu, fark) {
 
 // Önce grafik (tavanı kendi boyunun iki katı), tavana dayanınca satırlar
 function grafikBuyut(kutu, fark) {
-    const ogeler = [...kutu.querySelectorAll(GRAFIK)].filter((o) => !o.dataset.tabanBoy || o.getBoundingClientRect().height < 2 * o.dataset.tabanBoy - 0.5);
+    const ogeler = [...kutu.querySelectorAll(GRAFIK)].filter((o) => !tavanda(o));
     if (!ogeler.length) return satirEsnet(kutu, fark);
     for (const o of ogeler) {
         o.dataset.ilkBoy ??= o.style.height;

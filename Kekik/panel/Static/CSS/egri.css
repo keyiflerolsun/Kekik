@@ -24,3 +24,5 @@
 /* Sabit seride uç etiketi yok: boş satır yer tutunca çizgi kartın tabanına inmiyordu. Satır sıfır boyda kalır, imleç okuması kart
    dolgusuna taşar; yükseklik değişmediğinden imleçte eğri kaymaz */
 .kp-egri-uclar:empty { height: 0; overflow: visible; }
+/* Satır içi eğilim: nötr ince çizgi; durum sınıfında durum renginde */
+.kp-egilim { flex: none; width: 48px; height: 14px; vertical-align: middle; fill: none; stroke: var(--kp-d, var(--kp-metin-3)); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }

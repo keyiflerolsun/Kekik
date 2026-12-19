@@ -2,6 +2,10 @@
 
 /* Süzgeç çipleri: tek seçimli düğme grubu; seçili hâl aria-pressed */
 .kp-suzgec { display: flex; gap: 6px; flex-wrap: wrap; }
+/* Dört çiplik grup darda 2×2: sarılınca son çip ikinci satırda tek kalıyordu (390'da "Yavaş >300 ms") */
+@media (width < 24.5em) {
+    .kp-suzgec:has(> :nth-child(4):last-child) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .kp-cip { font-size: var(--kp-boy-2); font-weight: 600; padding: 3px 9px; border-radius: var(--kp-r-2); border: 1px solid var(--kp-kenar); background: none; color: var(--kp-metin-2); white-space: nowrap; cursor: pointer; }
 .kp-cip[aria-pressed="true"] { background: var(--kp-yuzey-2); color: var(--kp-metin); }
 /* Dokunmatikte çip görünür boyunu korur, dokunma alanı görünmez katmanla en az 44 × 44 px açılır */
@@ -9,3 +13,28 @@
     .kp-cip { position: relative; }
     .kp-cip::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; }
 }
+/* Çip sayısı: çipin adından sonra, eşit genişlikli rakamla; durum sınıfı yalnız sayıyı boyar (5xx 33 kırmızı), sıfırda sınıfsız */
+.kp-cip { display: inline-flex; align-items: baseline; gap: 6px; }
+.kp-cip-say { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--kp-d, var(--kp-metin-3)); }
+
+/* Süzgeç çubuğu: üst satırda çipler ve arama (genişte yan yana, darda alt alta), ayrıntılı alanlar kapalı panelde, etkin süzgeçler
+   kaldırılır etiketlerle. Beş alanlı açık form telefonda ilk ekranı kaplayıp kayıtları katın altına itiyordu */
+.kp-suzgec-cubuk { display: grid; gap: 12px; }
+.kp-suzgec-ust { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.kp-suzgec-ara { display: flex; align-items: center; gap: 8px; flex: 1 1 320px; }
+.kp-suzgec-ara > :first-child { flex: 1; min-width: 0; }
+.kp-suzgec-ac { flex: none; display: inline-flex; align-items: center; gap: 6px; }
+.kp-suzgec-ac[aria-expanded="true"] { background: var(--kp-yuzey-2); color: var(--kp-metin); }
+.kp-suzgec-panel { padding-top: 12px; border-top: 1px solid var(--kp-cizgi); }
+.kp-suzgec-panel[hidden] { display: none; }
+.kp-suzgec-ozet { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding-top: 10px; border-top: 1px solid var(--kp-cizgi); font-size: var(--kp-boy-2); }
+.kp-etkin {
+    position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 8px; border: 1px solid var(--kp-kenar);
+    border-radius: var(--kp-r-2); background: var(--kp-yuzey-2); color: var(--kp-metin); font: inherit; cursor: pointer;
+}
+.kp-etkin > i { font-style: normal; font-size: var(--kp-boy-4); line-height: 1; color: var(--kp-metin-3); }
+@media (hover: hover) and (pointer: fine) { .kp-etkin:hover > i { color: var(--kp-metin); } }
+@media (pointer: coarse) {
+    .kp-etkin::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; }
+}
+@media (width < 43.8125em) { .kp-suzgec-ara { flex-basis: 100%; } }

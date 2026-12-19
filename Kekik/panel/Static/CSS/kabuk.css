@@ -30,7 +30,7 @@
 .kp-sekme-akis {
     display: flex; flex: 1; min-width: 0; gap: 2px; padding: 4px; overflow-x: auto; scrollbar-width: none;
 }
-/* Yatay kayan kutunun taşan kenarı (kabuk.js tasmaIzle): sekme şeridi ve ürünün kayan içeriği aynı maskeyi kullanır */
+/* Kayan kutunun taşan kenarı (tasma.js tasmaIzle): sekme şeridi, ürünün kayan içeriği ve palet listesi aynı maskeyi kullanır */
 :is(.kp-sekme-akis, .kp-yatay-solma) {
     --kp-sol: 0px; --kp-sag: 0px;
     mask-image: linear-gradient(90deg, transparent, #000 var(--kp-sol), #000 calc(100% - var(--kp-sag)), transparent);
@@ -40,6 +40,12 @@
 /* Sekme şeridinin taşan kenarında ince gölge: solma yalnız kesik sekmenin harfi görünürse okunur; şerit uca dayanınca kesik sekmenin
    yalnız iç boşluğu kalabiliyor (390'da 0–12 px) ve solma boşluğun üstüne düşüp ipucu kayboluyordu. Gölge çerçevenin içinde, sekme
    genişliğinden bağımsız */
+.kp-dikey-solma {
+    --kp-ust: 0px; --kp-alt: 0px;
+    mask-image: linear-gradient(180deg, transparent, #000 var(--kp-ust), #000 calc(100% - var(--kp-alt)), transparent);
+}
+.kp-dikey-solma.kp-ust-tasma { --kp-ust: 24px; }
+.kp-dikey-solma.kp-alt-tasma { --kp-alt: 32px; }
 .kp-sekmeler { --kp-sol-golge: transparent; --kp-sag-golge: transparent; position: relative; }
 .kp-sekmeler:has(> .kp-sol-tasma) { --kp-sol-golge: var(--kp-kaydirma-golge); }
 .kp-sekmeler:has(> .kp-sag-tasma) { --kp-sag-golge: var(--kp-kaydirma-golge); }

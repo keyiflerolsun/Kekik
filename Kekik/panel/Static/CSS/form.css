@@ -7,7 +7,9 @@
 .kp-form-satir { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 72px), 1fr)); gap: 12px; }
 /* Alan grubu (fieldset): tarayıcının çerçeve ve dolgusu yok, disabled ile içindeki denetimler birlikte kapanır */
 fieldset.kp-form-satir { border: 0; padding: 0; margin: 0; min-width: 0; }
-.kp-alan { display: grid; gap: 6px; min-width: 0; align-content: start; }
+/* Sütun alanın genişliğinde: örtük auto sütun içerideki bölünmez sözcüğe (Markdown düzenleyicide uzun bağlantı, kod satırı) açılıyor,
+   telefonda sayfayı 720 px'e genişletiyordu */
+.kp-alan { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; align-content: start; }
 .kp-etiket { font-size: var(--kp-boy-3); font-weight: 600; color: var(--kp-metin); }
 .kp-etiket small { margin-left: 4px; font-weight: 400; color: var(--kp-metin-3); }
 .kp-yardim, .kp-alan-hata { margin: 0; font-size: var(--kp-boy-2); }
@@ -50,6 +52,7 @@ select.kp-girdi {
 .kp-secenek:has(small) { align-items: flex-start; }
 .kp-secenek:has(small) > input { margin-top: 2px; }
 .kp-secenek small { display: block; font-size: var(--kp-boy-2); color: var(--kp-metin-3); }
+.kp-secenek-yalin { display: inline-flex; gap: 0; min-height: 0; vertical-align: middle; }
 .kp-secenek:has(:disabled) { opacity: 0.55; cursor: not-allowed; }
 :is(.kp-kutu, .kp-anahtar) { appearance: none; flex: none; margin: 0; cursor: inherit; transition: background var(--kp-gecis), border-color var(--kp-gecis); }
 .kp-kutu {
@@ -59,13 +62,18 @@ select.kp-girdi {
 .kp-kutu::before { content: ""; width: 9px; height: 5px; margin-top: -2px; border: solid var(--kp-zemin); border-width: 0 0 2px 2px; rotate: -45deg; opacity: 0; }
 .kp-kutu:checked { border-color: var(--kp-vurgu); background: var(--kp-vurgu); }
 .kp-kutu:checked::before { opacity: 1; }
-.kp-anahtar { position: relative; width: 32px; height: 18px; border: 0; border-radius: var(--kp-r-5); background: var(--kp-iz-parlak); }
-.kp-anahtar::before {
-    content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--kp-top);
-    box-shadow: 0 1px 2px hsl(0 0% 0% / 0.25); transition: transform var(--kp-gecis);
+/* Kapalı anahtar çerçeveli, topuzu gri; açık anahtar dolu, topuzu beyaz: kapalı hâl açıkta açık gri izde beyaz topuzla zor seçiliyor,
+   koyuda beyaz topuzla açık gibi okunuyordu. Çerçeve ve topuz --kp-metin-3 (iki temada zemine 5:1 üstü) */
+.kp-anahtar {
+    position: relative; width: 32px; height: 18px; border: 0; border-radius: var(--kp-r-5); background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--kp-metin-3);
 }
-.kp-anahtar:checked { background: var(--kp-vurgu); }
-.kp-anahtar:checked::before { transform: translateX(14px); }
+.kp-anahtar::before {
+    content: ""; position: absolute; top: 4px; left: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--kp-metin-3);
+    transition: transform var(--kp-gecis), background var(--kp-gecis);
+}
+.kp-anahtar:checked { background: var(--kp-vurgu); box-shadow: none; }
+.kp-anahtar:checked::before { top: 3px; left: 3px; width: 12px; height: 12px; background: var(--kp-top); box-shadow: 0 1px 2px hsl(0 0% 0% / 0.25); transform: translateX(14px); }
 @media (pointer: coarse) {
     .kp-secenek::after { content: ""; position: absolute; inset: 50% 0 auto; height: max(100%, 44px); translate: 0 -50%; }
 }

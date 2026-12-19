@@ -2,6 +2,9 @@
 // === Biçim: HTML kaçışı, göreli süre, tarih, sayı, bayt, durum sınıfı, grafik sayısı ve çizim modeli kaydı ===
 
 export const kacir = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&" : "&amp;", "<" : "&lt;", ">" : "&gt;", '"' : "&quot;", "'" : "&#39;" })[c]);
+// Kaçırılmış yol: yalnız bölü işaretinden sonra kırılır, parça ortasından değil ("/api/v1/b·tk"). Baştaki bölü kırılım yeri değildir:
+// "/sitemap.xml" satır sonunda yetim "/" bırakıyordu
+export const yolKir = (s) => kacir(s).replace(/(?<=.)\//g, "/<wbr>");
 
 // "10 Ara 14:45": gün ve ay adıyla, sayı ayracı yok (10/12 ay-gün sırası okunmaz)
 export const gunBicim    = new Intl.DateTimeFormat("tr-TR", { day : "numeric", month : "short" });

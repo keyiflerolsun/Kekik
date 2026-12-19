@@ -16,6 +16,12 @@
     .kp-sik-hucre .kp-isim { white-space: normal; overflow-wrap: anywhere; }
 }
 
+/* 360 altında kimlik satırı kırılmaz, düğmeler küçülür: uzun ürün adı (150 px) ve üç 40 px düğme 320'de sığmıyor, başlık üç
+   satıra iniyordu. 36 px ve 8 px aralıkta 44 px dokunma katmanları komşusuna binmeden değer */
+@media (width < 22.5em) {
+    .kp-ust-eylem :is(.kp-ust-dugme, .kp-palet-ac) { min-width: 36px; min-height: 36px; }
+}
+
 /* Dokunmatikte sekme görünür boyunu korur, dokunma alanı görünmez katmanla 44 px yüksekliğe açılır (sekme 31 px). Kayan şerit
    katmanı kendi kutusunda kırptığı için şerit dikeyde 3 px açılır; görünen çerçeve ve zemin ::before'da eski boyunda (41 px) kalır,
    eksi pay başın yerleşimini korur. Yatay çerçeve kalkar, katman dolgu kutusunun kenarına oturur: taşma gizliyken dolgu kutusunun

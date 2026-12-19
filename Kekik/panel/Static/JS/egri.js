@@ -95,6 +95,15 @@ function egriImlec(kap, e) {
     satir.dataset.imlec = `${(iz.uzun ? gunBicim : saatBicim).format(new Date(t * 1000))} · ${birimli(olcuSayi(d), iz.birim)}`;
 }
 
+// Satır içi eğilim: listedeki satırın günlük serisi eksensiz, kendi en düşük ve en yüksek değerine ölçekli küçük çizgi (48 × 14).
+// Nötr renkte; sinif (kp-kritik) yalnız sapan satırda. Yan yana pay çubukları birbirine yakın satırlarda ayırt edilmiyordu
+export function egilim(degerler, { sinif = "" } = {}) {
+    if (degerler.length < 2) return "";
+    const en    = Math.min(...degerler), boy = Math.max(...degerler) - en || 1;
+    const nokta = degerler.map((d, i) => `${((i / (degerler.length - 1)) * 46 + 1).toFixed(1)},${(13 - ((d - en) / boy) * 12).toFixed(1)}`).join(" ");
+    return `<svg class="kp-egilim${sinif ? ` ${sinif}` : ""}" viewBox="0 0 48 14" aria-hidden="true"><polyline points="${nokta}"/></svg>`;
+}
+
 // Belgede bir kez: imleçli eğrilerin olayları belgeye bağlanır, yeniden çizilen eğri yeniden bağlanmaz
 export function egriBaglan() {
     const kap = (e) => e.target?.closest?.(".kp-egri-imlecli");

@@ -22,7 +22,6 @@
     margin: 2px 0 12px; padding: 10px 12px; border-radius: var(--kp-r-3);
     background: color-mix(in srgb, var(--kp-d) 5%, var(--kp-zemin));
     border: 1px solid color-mix(in srgb, var(--kp-d) 18%, var(--kp-cizgi));
-    border-left: 2px solid var(--kp-dd);
     font-size: var(--kp-boy-2);
 }
 .kp-sorun-meta { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 14px; margin: 0; }

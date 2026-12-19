@@ -15,6 +15,9 @@
    yerleşim oluşuyordu. Kartın eylem düğmesi bilgi değildir: eylem satırı kuralıyla başlığın sağında kalır, alta inip tek düğmelik
    satır açmaz */
 @media (width < 43.8125em) { .kp-kart-bas .kp-sag:not(:has(> button:only-child)) { flex-basis: 100%; margin-left: 0; } }
+/* Not ve birincil eylem birlikteyse eylem satırı kuralı: not solda, birincil sağda (darda alt satıra inince de) */
+.kp-kart-bas .kp-sag:has(> .kp-birincil) { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; }
+.kp-kart-bas .kp-sag > .kp-birincil { margin-left: auto; }
 /* Başlık metnindeki sapma ("15/19 çevrim içi") durum renginde: sınıf yalnız --kp-d koyar, metin rengi buradan */
 .kp-kart-bas .kp-sag :is(.kp-uyari, .kp-kritik) { color: var(--kp-d); }
 .kp-yer-tutucu { grid-column: span 12; color: var(--kp-metin-2); text-align: center; padding: 48px; }

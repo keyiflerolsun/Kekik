@@ -23,12 +23,14 @@ function kaldir(el) {
 }
 
 // sinif: kp-iyi, kp-uyari, kp-kritik, kp-gri; sure ms (kritik 8 sn, öbürleri 4 sn). Kapatan işlevi döner
-export function bildir(metin, { sinif = "kp-iyi", sure = sinif === "kp-kritik" ? 8000 : 4000 } = {}) {
+// eylem: [metin, işlev] bildirimde düğme (Geri al); tıklanınca işlev çağrılır ve bildirim kalkar. Eylemli bildirim okura düşünme
+// payı bırakır: 8 sn
+export function bildir(metin, { sinif = "kp-iyi", eylem = null, sure = sinif === "kp-kritik" || eylem ? 8000 : 4000 } = {}) {
     if (!kap) kapKur();
     const el = document.createElement("div");
     el.className = `kp-bildirim ${sinif}`;
     if (sinif === "kp-kritik") el.setAttribute("role", "alert");
-    el.innerHTML = `<span class="kp-nokta"></span><span class="kp-bildirim-metin">${kacir(metin)}</span><button type="button" class="kp-bildirim-kapat" aria-label="Bildirimi kapat">×</button>`;
+    el.innerHTML = `<span class="kp-nokta"></span><span class="kp-bildirim-metin">${kacir(metin)}</span>${eylem ? `<button type="button" class="kp-bildirim-eylem">${kacir(eylem[0])}</button>` : ""}<button type="button" class="kp-bildirim-kapat" aria-label="Bildirimi kapat">×</button>`;
     // İmleç ve odak ayrı ayrı bekletir: ikisi de çekilmeden süre işlemez
     let kalan = sure, bas = 0, zaman = 0, bekleten = 0;
     const basla = () => {
@@ -45,7 +47,13 @@ export function bildir(metin, { sinif = "kp-iyi", sure = sinif === "kp-kritik" ?
     el.addEventListener("mouseleave", basla);
     el.addEventListener("focusin", dur);
     el.addEventListener("focusout", (e) => { if (!el.contains(e.relatedTarget)) basla(); });
-    el.querySelector("button").addEventListener("click", () => kaldir(el));
+    el.querySelector(".kp-bildirim-kapat").addEventListener("click", () => kaldir(el));
+    // Eylem bir kez koşar: bildirim kalkarken ikinci tık (çift tık, çıkış geçişi sürerken) işlemi yinelemez
+    el.querySelector(".kp-bildirim-eylem")?.addEventListener("click", (e) => {
+        e.currentTarget.disabled = true;
+        kaldir(el);
+        eylem[1]();
+    }, { once : true });
     // Bölge ilk kez kurulduysa satır bir kare sonra girer: canlı bölgeye eklenen ilk içerik de okunur
     requestAnimationFrame(() => {
         kap.append(el);

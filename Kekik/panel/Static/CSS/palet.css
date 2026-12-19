@@ -34,7 +34,7 @@
 .kp-palet-liste { overflow-y: auto; padding: 6px 8px 10px; scrollbar-width: thin; }
 .kp-palet-grup .kp-alt-baslik { margin: 10px 10px 4px; }
 .kp-palet-satir { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 10px; border-radius: var(--kp-r-3); cursor: pointer; }
-.kp-palet-satir[aria-selected="true"] { background: var(--kp-yuzey-2); box-shadow: inset 2px 0 0 var(--kp-vurgu); }
+.kp-palet-satir[aria-selected="true"] { background: var(--kp-yuzey-2); box-shadow: var(--kp-secim); }
 .kp-palet-isim { display: grid; min-width: 0; }
 .kp-palet-isim b { font-weight: 600; font-size: var(--kp-boy-3); overflow-wrap: anywhere; }
 /* Alt yazı tek satır: sığmayan kuyruk üç noktayla düşer, sayı ile birimi ayrı satıra kırılmaz */

@@ -79,6 +79,9 @@
 /* Temadan bağımsız ölçüler */
 :root {
     --kp-odak:  var(--kp-vurgu);
+    /* Seçili satır ve hücrenin çerçevesi: dört kenarda ince vurgu, zeminle birlikte üzerine gelmeden ayrılır. Yalnız sol kenardaki
+       renkli çizgi satır başında durum işareti gibi okunuyordu */
+    --kp-secim: inset 0 0 0 1px color-mix(in srgb, var(--kp-vurgu) 55%, transparent);
     --kp-r-1: 4px; --kp-r-2: 6px; --kp-r-3: 10px; --kp-r-4: 16px; --kp-r-5: 22px;
     --kp-bosluk: 14px;
     /* Yazı boyu ölçeği: bileşen boyu yalnız buradan seçer. Her bileşen kendi boyunu yazınca bir sayfada 14 ayrı boy (10–28) ve 11 px

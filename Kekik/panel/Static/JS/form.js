@@ -32,8 +32,9 @@ export function alan({ id, etiket, tur = "text", deger = "", ozellik = {}, yardi
 }
 
 // Onay kutusu ya da anahtar (anahtar: role="switch"); aciklama etiketin altında
-export const secenek = ({ id, etiket, aciklama : not = "", secili = false, anahtar = false, ozellik = {} }) =>
-    `<label class="kp-secenek" for="${id}"><input type="checkbox" id="${id}" name="${id}" class="${anahtar ? "kp-anahtar" : "kp-kutu"}"${anahtar ? ` role="switch"` : ""}${secili ? " checked" : ""}${oznitelik(ozellik)}><span>${kacir(etiket)}${not ? `<small>${kacir(not)}</small>` : ""}</span></label>`;
+// gizli: etiket yalnız ekran okuyucuya (tablo satırındaki anahtar: satırın adı yanında yazılı); dokunma alanı yine 44 px
+export const secenek = ({ id, etiket, aciklama : not = "", secili = false, anahtar = false, gizli = false, ozellik = {} }) =>
+    `<label class="kp-secenek${gizli ? " kp-secenek-yalin" : ""}" for="${id}"><input type="checkbox" id="${id}" name="${id}" class="${anahtar ? "kp-anahtar" : "kp-kutu"}"${anahtar ? ` role="switch"` : ""}${secili ? " checked" : ""}${oznitelik(ozellik)}><span${gizli ? ' class="kp-gorunmez"' : ""}>${kacir(etiket)}${not ? `<small>${kacir(not)}</small>` : ""}</span></label>`;
 
 // Formun üstündeki ileti; sinif durum sınıfı (kp-kritik, kp-iyi, kp-uyari). Kritik ileti role="alert"
 export const formIletisi = (metin, sinif = "kp-kritik") =>

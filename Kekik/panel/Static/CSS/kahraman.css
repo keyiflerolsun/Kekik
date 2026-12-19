@@ -5,7 +5,7 @@
 .kp-kahraman { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 26px 28px; }
 .kp-kahraman:has(> .kp-kahraman-sag) { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; }
 .kp-kahraman-sol { display: flex; align-items: center; gap: 26px; min-width: 0; }
-.kp-kahraman-metin { min-width: 0; }
+.kp-kahraman-metin { flex: 1; min-width: 0; }
 /* Sayı ve sözü bölünmez ("1 kritik"): çağıran renkli parçayı kp-renkli ile verir */
 .kp-kahraman-baslik { font-size: var(--kp-boy-7); font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; text-wrap: balance; }
 .kp-kahraman-baslik .kp-renkli { white-space: nowrap; }
@@ -33,6 +33,8 @@
 .kp-bolumler { display: grid; list-style: none; margin: 0; padding: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; container-type: inline-size; }
 .kp-bolum { min-width: 0; border-top: 1px solid var(--kp-cizgi); }
 .kp-bolum:nth-child(-n + 2) { border-top: 0; }
+/* Tek konu satırın tamamını alır: iki sütunun solunda yarım kalıp değeri ortada bırakmaz */
+.kp-bolum:only-child { grid-column: 1 / -1; }
 .kp-bolum-ic {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 10px; width: calc(100% + 16px); margin: 0 -8px;
     padding: 7px 8px; border-radius: var(--kp-r-2); color: inherit; text-align: left; text-decoration: none; transition: background var(--kp-gecis);
@@ -45,6 +47,8 @@
 .kp-bolum-deger { font-size: var(--kp-boy-4); font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kp-bolum-deger small { margin-left: 6px; font-size: var(--kp-boy-2); font-weight: 500; color: var(--kp-metin-3); }
 .kp-bolum-deger.kp-bolum-olculuyor { font-size: var(--kp-boy-2); font-weight: 500; color: var(--kp-metin-3); }
+/* Alt satır: durum taşımayan ayrıntı (uç listesi, kimlik kırılımı), sönük ve kesilmeden kırılır */
+.kp-bolum-alt { grid-column: 1 / -1; font-size: var(--kp-boy-2); color: var(--kp-metin-3); overflow-wrap: anywhere; }
 .kp-bolum-neden { grid-column: 1 / -1; overflow: hidden; font-size: var(--kp-boy-2); color: var(--kp-d); text-overflow: ellipsis; white-space: nowrap; }
 
 /* Tablet: özet halkanın altına iner, ayraç üstte */

@@ -37,17 +37,15 @@
 /* Ad kesilmez: uzun ad satır kırar. Başlık açılışta odak alır (ekran okuyucu okur); halka yalnız denetimlerde */
 .kp-c-kimlik h2 { min-width: 0; font-size: var(--kp-boy-6); font-weight: 800; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .kp-c-kimlik h2:focus { outline: none; }
-.kp-c-kimlik .kp-rozet { flex-shrink: 0; white-space: nowrap; }
+.kp-c-kimlik > .kp-durum { flex-shrink: 0; font-size: var(--kp-boy-3); }
 .kp-c-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 6px; font-size: var(--kp-boy-3); color: var(--kp-metin-2); }
 .kp-c-eylem { display: flex; gap: 6px; margin-left: auto; }
-/* Akış kopukken baştaki durum son bilinendir: renk korunur (uyarı uyarıdır), nabız durur, rozet "son bilinen" der; çipte
+/* Akış kopukken baştaki durum son bilinendir: renk korunur (uyarı uyarıdır), nabız durur, durum yazısı "son bilinen" der; çipte
    kopukluk ve verinin yaşı (ürün yazar) */
 .kp-c-kopuk { display: none; align-items: center; gap: 6px; width: fit-content; margin-top: 10px; padding: 5px 10px; border-radius: var(--kp-r-2); background: color-mix(in srgb, var(--kp-kritik) 14%, transparent); color: var(--kp-metin); font-size: var(--kp-boy-2); }
 .kp-kopuk .kp-c-kopuk:not(:empty) { display: flex; }
-.kp-kopuk .kp-c-kimlik :is(.kp-nokta, .kp-rozet) { animation: none; box-shadow: none; }
-.kp-kopuk .kp-c-kimlik .kp-rozet { gap: 0; }
-.kp-kopuk .kp-c-kimlik .kp-rozet > .kp-nokta { order: -2; margin-right: 6px; }
-.kp-kopuk .kp-c-kimlik .kp-rozet::after { content: "son bilinen:"; order: -1; margin-right: 0.3em; }
+.kp-kopuk .kp-c-kimlik > .kp-nokta { animation: none; box-shadow: none; }
+.kp-kopuk .kp-c-kimlik > .kp-durum::before { content: "son bilinen:"; margin-right: 0.3em; }
 
 /* Gövde sütun: ürün bir bölüme artan yüksekliği verebilir (günlük ekranı doldurur), öbürleri içerik boyunda */
 .kp-c-govde { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 24px 28px; display: flex; flex-direction: column; }

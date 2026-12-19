@@ -23,3 +23,8 @@
     margin-left: 6px; padding: 1px 6px; border-radius: var(--kp-r-1); font-size: var(--kp-boy-1); font-weight: 600; white-space: nowrap;
     color: var(--kp-d, var(--kp-kritik)); background: color-mix(in srgb, var(--kp-d, var(--kp-kritik)) 14%, transparent);
 }
+/* Satır içi durum: nokta ve kısa metin (200, 404, 350 ms). İyi ve gri sessizdir (metin okunur renkte): elli satırın elli yeşil rozeti
+   üç gerçek hatayı boğuyordu; uyarı ve kritik metni durum renginde ve kalın */
+.kp-durum { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--kp-metin-2); }
+.kp-durum > .kp-nokta { width: 6px; height: 6px; }
+.kp-durum:is(.kp-uyari, .kp-kritik) { color: var(--kp-d); font-weight: 700; }

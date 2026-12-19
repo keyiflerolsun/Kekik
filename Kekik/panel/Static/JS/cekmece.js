@@ -79,15 +79,16 @@ export function cekmeceKabugu(kok, { kapat }) {
 export const cekmeceDugmesi = ({ etiket, ic, ozellik = "" }) =>
     `<button type="button" class="kp-simge-dugme" aria-label="${kacir(etiket)}" title="${kacir(etiket)}" ${ozellik}>${ic}</button>`;
 
-// Baş: kırıntı (iz, HTML) ve sağda gezinti/kapat düğmeleri (gez, HTML); durum noktası, ad ve durum rozeti (durum: { sinif, yazi,
-// nabiz }); altında tür/çalışma süresi (alt) ve eylemler (eylem, HTML: kp-birincil ya da kp-ikincil, simge + yazı). alt yoksa
+// Baş: kırıntı (iz, HTML) ve sağda gezinti/kapat düğmeleri (gez, HTML); durum noktası, ad ve adın yanında durum yazısı (durum: { sinif,
+// yazi, nabiz }). Yazı satır içi durum dilinde (kp-durum: iyi sessiz, uyarı ve kritik renkli): noktalı rozet baştaki noktayla aynı
+// durumu ikinci kez işaretliyordu; altında tür/çalışma süresi (alt) ve eylemler (eylem, HTML: kp-birincil ya da kp-ikincil, simge + yazı). alt yoksa
 // eylem ad satırının sağında, telefonda gezinti düğmelerinin yanında simge düğmesi (tek düğme kendi satırında kör boşluk
 // bırakıyordu). Kopukluk çipi boş
 // gelir, ürün akış koptuğunda doldurur
 export const cekmeceBasi = ({ id = "cekmece", iz = "", gez = "", durum = null, baslik, alt = "", eylem = "" }) => `<header class="kp-c-bas">
     <span class="kp-c-tutamak" aria-hidden="true"></span>
     <div class="kp-c-ust">${iz ? `<nav class="kp-c-iz" aria-label="Konum">${iz}</nav>` : ""}<div class="kp-c-gez">${gez}</div></div>
-    <div class="kp-c-kimlik">${durum ? `<span class="kp-nokta ${durum.sinif}${durum.nabiz ? " kp-nabiz" : ""}"></span>` : ""}<h2 id="${id}-baslik" tabindex="-1" data-odak="baslik">${kacir(baslik)}</h2>${durum?.yazi ? `<span class="kp-rozet ${durum.sinif}"><span class="kp-nokta"></span>${kacir(durum.yazi)}</span>` : ""}</div>
+    <div class="kp-c-kimlik">${durum ? `<span class="kp-nokta ${durum.sinif}${durum.nabiz ? " kp-nabiz" : ""}"></span>` : ""}<h2 id="${id}-baslik" tabindex="-1" data-odak="baslik">${kacir(baslik)}</h2>${durum?.yazi ? `<span class="kp-durum ${durum.sinif}">${kacir(durum.yazi)}</span>` : ""}</div>
     ${eylem && !alt ? `<div class="kp-c-eylem kp-c-eylem-bas">${eylem}</div>` : ""}
     ${alt ? `<div class="kp-c-alt"><span>${kacir(alt)}</span>${eylem ? `<div class="kp-c-eylem">${eylem}</div>` : ""}</div>` : ""}
     <div class="kp-c-kopuk" role="status"></div>

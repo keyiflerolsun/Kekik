@@ -11,6 +11,10 @@
 .kp-satir-ad small { color: var(--kp-metin-2); }
 /* Noktalı listede noktasız satır (sabit sürüm) noktanın yerini boş bırakır: adlar tek sütunda başlar (8 px nokta + 8 px aralık) */
 .kp-satirlar:has(.kp-nokta) > li > .kp-satir-ad:not(:has(> .kp-nokta)) { padding-left: 16px; }
+/* satirlar() öğesinin noktası (kp-asili): asılı girinti, nokta sol oluğa çıkar; ad kırılınca alt satır adın hizasında, nokta tek
+   başına satırda kalmaz. Ürünün kendi esnek ad satırları (gap'li) bu kuralın dışında */
+.kp-satir-ad.kp-asili { padding-left: 16px; }
+.kp-satir-ad.kp-asili > .kp-nokta { display: inline-block; margin: 0 8px 0 -16px; vertical-align: 0.05em; }
 /* Değerin seviyesi: hücrenin kendisinde ya da içindeki parçada */
 .kp-satir-sag:is(.kp-uyari, .kp-kritik, .kp-gri), .kp-satir-sag :is(.kp-uyari, .kp-kritik, .kp-gri) { color: var(--kp-d); }
 
@@ -47,7 +51,7 @@
 /* Dağılım şeridi: yığılmış parçalar 2 px aralıkla, durumlu parça kendi renginde, nötr parça soluk metin tonunda */
 .kp-dagilim { margin-bottom: 12px; }
 .kp-dagilim-serit { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; }
-.kp-dagilim-serit > i { min-width: 3px; background: var(--kp-dd); }
+.kp-dagilim-serit > i { min-width: 6px; background: var(--kp-dd); }
 .kp-dagilim-notr { --kp-d: color-mix(in srgb, var(--kp-metin-3) 45%, transparent); --kp-dd: var(--kp-d); }
 .kp-dagilim-aciklama { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: var(--kp-boy-2); color: var(--kp-metin-2); font-variant-numeric: tabular-nums; }
 .kp-dagilim-aciklama > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
@@ -85,8 +89,8 @@
 }
 .kp-sik-hucre .kp-isim { min-width: 0; overflow-wrap: anywhere; }
 .kp-sik-hucre small { flex: none; font-size: var(--kp-boy-1); color: var(--kp-metin-3); margin-left: auto; }
-/* Üzerine gelme zemin, odak halka (içe), seçim zemin + vurgu kenarı: turuncu kenar yalnız seçimi söyler */
+/* Üzerine gelme zemin, odak halka (içe), seçim zemin + vurgu çerçevesi (--kp-secim): turuncu çerçeve yalnız seçimi söyler */
 .kp-sik-hucre:is(a, [tabindex]):focus-visible, .kp-sik-hucre.kp-secili { background: var(--kp-yuzey-2); }
 @media (hover: hover) and (pointer: fine) { .kp-sik-hucre:is(a, [tabindex]):hover { background: var(--kp-yuzey-2); } }
 .kp-sik-hucre:focus-visible { outline-offset: -2px; }
-.kp-sik-hucre.kp-secili { box-shadow: inset 2px 0 0 var(--kp-vurgu); }
+.kp-sik-hucre.kp-secili { box-shadow: var(--kp-secim); }

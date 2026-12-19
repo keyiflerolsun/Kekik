@@ -39,3 +39,5 @@
 .kp-soluk { color: var(--kp-metin-2); }
 .kp-cok-soluk { color: var(--kp-metin-3); }
 .kp-blok { display: block; }
+/* Kimlik yazısı: uç yolu, IP, anahtar öneki eşit genişlikli harfle, kesilmeden kırılır (üç noktalı ad hangi uç olduğunu saklıyordu) */
+.kp-kod { font-family: var(--kp-mono); font-size: 0.92em; overflow-wrap: anywhere; }
