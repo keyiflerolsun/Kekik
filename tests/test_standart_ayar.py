@@ -89,10 +89,13 @@ class Ayar(TestCase):
 
     def test_tokendan_tureyen_renk_ham_degil(self):
         css = "Public/Static/CSS/a.css"
-        with depo({css : "a { color: oklch(from var(--a) max(l, 0.68) c h); }\n"}) as kok:
-            self.assertEqual(bulgu(kok, 'frontend = "Public"'), {})
-            yaz(kok, css, "a { color: oklch(0.6 0.1 40); }\n")
-            self.assertEqual(bulgu(kok, 'frontend = "Public"'), {"css-raw-color" : {css}})
+        with depo({css : ""}) as kok:
+            for renk in ("oklch(from var(--a) max(l, 0.68) c h)", "rgba(var(--rgb-a), 0.4)"):
+                yaz(kok, css, f"a {{ color: {renk}; }}\n")
+                self.assertEqual(bulgu(kok, 'frontend = "Public"'), {}, renk)
+            for renk in ("oklch(0.6 0.1 40)", "rgba(20, 20, 28, 0.4)", "linear-gradient(rgba(var(--rgb-a), 0.4), rgba(20, 20, 28, 0.4))"):
+                yaz(kok, css, f"a {{ color: {renk}; }}\n")
+                self.assertEqual(bulgu(kok, 'frontend = "Public"'), {"css-raw-color" : {css}}, renk)
 
     def test_olcegi_ve_sozlugu_olmayan_projede_ham_deger_aranmaz(self):
         satirlar = ('frontend = "Public"', 'tokens = "Public/tokens.css"')

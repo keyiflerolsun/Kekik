@@ -8,8 +8,8 @@ import re
 
 COMMENT    = re.compile(r"/\*.*?\*/", re.S)
 DECLARED   = re.compile(r"(?<=[{;])\s*(-{0,2}[a-zA-Z][\w-]*)\s*:\s*([^;{}]*)")
-# Token'dan türeyen renk (`oklch(from var(--x) …)`) ham değildir.
-RAW_COLOUR = re.compile(r"#[0-9a-fA-F]{3,8}\b|\b(rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\((?!\s*from\s+var\()")
+# Token'dan türeyen renk (`oklch(from var(--x) …)`, `rgba(var(--rgb-x), 0.4)`) ham değildir.
+RAW_COLOUR = re.compile(r"#[0-9a-fA-F]{3,8}\b|\b(rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\((?!\s*(?:from\s+)?var\()")
 RAW_SIZE   = re.compile(r"\d+(\.\d+)?(px|rem)")
 # 0–2 px çizgi ve kenar payı serbest; `1.5px` gibi ondalık da 2 px altıdır.
 RAW_SPACE  = re.compile(r"(?<![\d.])([3-9]|[1-9]\d+)px\b")
