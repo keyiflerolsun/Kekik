@@ -1,0 +1,226 @@
+# Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
+
+from Kekik.konsol import konsol
+from Kekik.panel  import ALIAS, STATIC
+from pathlib      import Path
+from tempfile     import TemporaryDirectory
+from .rapor       import report, shipped_rows, relocate
+from .kaynak      import MINIFIED, PACKAGE, VENDOR, JS_IMPORT, CSS_IMPORT, sources, local_imports, entries
+import errno, json, re, subprocess, shutil
+
+# ═══════════════════════════════════════════════════════════════════════════
+# esbuild tabanlı minify & bundle
+# JS  : gerçek ESM bundling, ortak parçalara bölme + identifier mangling
+# CSS : @import inline + minify
+# Node/npm gerekmez — esbuild statik Go binary'si (PATH'te olmalı).
+# Kaynak kökün (Public/ ya da Web/) altında her aile <Aile>/Static/{JS,CSS} düzenindedir.
+# ═══════════════════════════════════════════════════════════════════════════
+
+ESBUILD = shutil.which("esbuild") or "esbuild"
+# Panel kiti (Kekik.panel) her derlemede `kekik-panel/...` adıyla içe aktarılır: ürün kitin kurulu yolunu bilmez. package.json
+# "imports" (#ad) CSS @import'ta çözülmüyor (esbuild 0.28.2), takma ad ikisinde de çözülür.
+PANEL   = f"--alias:{ALIAS}={STATIC}"
+# esbuild'in içerik özetli yazı tipi adı (--asset-names=[name]-[hash]).
+FONT    = re.compile(r".+-[A-Z0-9]{8}\.woff2$")
+
+
+def default_root() -> Path:
+    """Kaynak kök: Web/ varsa o, yoksa Public/."""
+    return Path("Web" if Path("Web").is_dir() else "Public")
+
+
+def _esbuild(args: list[str]) -> tuple[bool, str]:
+    try:
+        result = subprocess.run([ESBUILD, *args], capture_output=True, text=True, timeout=60)
+        return result.returncode == 0, (result.stderr or result.stdout).strip()
+    except FileNotFoundError:
+        return False, "esbuild bulunamadı (PATH'e kurulu değil)"
+    except Exception as e:
+        return False, str(e)
+
+
+def bundle_css(css_file: Path, metafile: Path) -> tuple[Path, set[Path]]:
+    """Giriş CSS'i yanına: yerel @import'u varsa `<ad>.bundle.min.css`, yoksa `<ad>.min.css`. Önce geçici adla yazılır, sonra yerine
+    geçer: süren istek yarım dosya almaz. Paketsiz CSS sayfayı biçimsiz bırakır: başarısızlık istisnadır. Dönüş: paket ve yanına
+    kopyalanan yazı tipleri."""
+    suffix   = ".bundle.min.css" if CSS_IMPORT.search(css_file.read_text("utf-8")) else ".min.css"
+    out_path = css_file.with_name(f"{css_file.stem}{suffix}")
+    fresh    = out_path.with_name(f".{out_path.name}.yeni")
+    ok, err  = _esbuild([
+        str(css_file),
+        "--bundle",
+        "--minify",
+        "--loader:.css=css",
+        PANEL,
+        # Yazı tipi (url) paketin yanına içerik özetli adla kopyalanır (Inter-ABCD1234.woff2).
+        "--loader:.woff2=file",
+        "--asset-names=[name]-[hash]",
+        f"--outfile={fresh}",
+        f"--metafile={metafile}"
+    ])
+    if not ok:
+        fresh.unlink(missing_ok=True)
+        konsol.log("CSS paketi derlenemedi", {"dosya" : str(css_file), "hata" : err}, "hata")
+        raise RuntimeError(f"CSS paketi derlenemedi: {css_file}: {err}")
+    fresh.replace(out_path)
+    relocate(metafile, fresh, out_path)
+    fonts = {
+        out_path.parent / output["relative"]
+        for output in json.loads(metafile.read_text("utf-8"))["outputs"].values()
+        if output["relative"].endswith(".woff2")
+    }
+    konsol.log("CSS paketi", {"dosya" : str(out_path)})
+    return out_path, fonts
+
+
+def module_preloads(meta: dict) -> dict:
+    """Modül girişi başına ortak parçalar (statik import'un kapanışı; dinamik import tembel kalır): sayfa `<head>`'inde modulepreload
+    olur. Parçalar girişin import'u çözülünce istenir; ana iş parçacığı meşgulken zincir uzar."""
+    outputs = {Path(path).name : output for path, output in meta["outputs"].items() if path.endswith(".js")}
+    def closure(name, seen):
+        for item in outputs[name].get("imports", ()):
+            chunk = Path(item["path"]).name
+            if item["kind"] == "import-statement" and chunk not in seen:
+                seen.append(chunk)
+                closure(chunk, seen)
+        return seen
+    return {name : closure(name, []) for name, output in outputs.items() if output.get("entryPoint")}
+
+
+def swap_dir(fresh: Path, out_dir: Path, stale: Path):
+    """`fresh` klasörü `out_dir`'in yerine geçer; eskisi önce `stale` adına çekilir, yeni yerleşince silinir (değişim anı tek ad
+    değişikliği). `out_dir` Docker imajının alt katmanındaysa overlayfs klasörü yeniden adlandıramaz (EXDEV): o zaman eskisi silinir,
+    değişim iki adım olur. Bu yalnız imaj katmanındaki klasörde olur (imaj derlemesi, açılıştaki derleme); bind mount'ta değişim tek
+    adımdır."""
+    if out_dir.exists():
+        try:
+            out_dir.rename(stale)
+        except OSError as hata:
+            if hata.errno != errno.EXDEV:
+                raise
+            shutil.rmtree(out_dir)
+    fresh.rename(out_dir)
+    shutil.rmtree(stale, ignore_errors=True)
+
+
+def bundle_js(pages: list[Path], out_dir: Path, metafile: Path, outbase: Path | None = None, classic: Path | None = None, preloads: str | None = None):
+    """Sayfa betikleri `out_dir`'e: giriş `<ad>.min.js` (`outbase` verilirse ona göre yoluyla), ortak modüller `ortak-<özet>.min.js`;
+    sayfada her modülün tek örneği olur. `classic`: ilk çizimden önce koşması gereken (modül olamayan) betik, aynı klasöre IIFE. Derleme
+    yanındaki geçici klasöre yazılır (aynı dosya sistemi), yalnız tamamı başarılıysa eski klasörün yerine geçer: yarım derleme sayfayı
+    betiksiz bırakmaz, önceki paket yerinde kalır. Başarısızlık istisnadır; yarıda kesilmiş derlemenin geçici klasörleri sonraki
+    derlemenin başında silinir. `preloads` verilirse giriş → ortak parça listesi o adla klasöre yazılır."""
+    fresh, stale = out_dir.with_name(f".{out_dir.name}.yeni"), out_dir.with_name(f".{out_dir.name}.eski")
+    for leftover in (fresh, stale):
+        shutil.rmtree(leftover, ignore_errors=True)
+    ok, err = _esbuild([
+        *map(str, pages),
+        "--bundle",
+        "--minify",
+        "--splitting",
+        "--format=esm",
+        PANEL,
+        f"--outdir={fresh}",
+        *([f"--outbase={outbase}", "--entry-names=[dir]/[name].min"] if outbase else ["--entry-names=[name].min"]),
+        "--chunk-names=ortak-[hash].min",
+        f"--metafile={metafile}"
+    ])
+    modules = json.loads(metafile.read_text("utf-8")) if ok else {}
+    if ok and classic:
+        classic_meta = metafile.with_name(f"{metafile.stem}.klasik.json")
+        ok, err      = _esbuild([
+            str(classic),
+            "--bundle",
+            "--minify",
+            "--format=iife",
+            PANEL,
+            f"--outfile={fresh / classic.stem}.min.js",
+            f"--metafile={classic_meta}"
+        ])
+        if ok:
+            extra = json.loads(classic_meta.read_text("utf-8"))
+            metafile.write_text(json.dumps({key : modules[key] | extra[key] for key in ("inputs", "outputs")}), "utf-8")
+    if not ok:
+        shutil.rmtree(fresh, ignore_errors=True)
+        konsol.log("JS paketi derlenemedi, önceki paket yerinde", {"klasör" : str(out_dir), "hata" : err}, "hata")
+        raise RuntimeError(f"JS paketi derlenemedi: {out_dir}: {err}")
+    relocate(metafile, fresh, out_dir)
+    if preloads:
+        (fresh / preloads).write_text(json.dumps(module_preloads(modules)), "utf-8")
+    swap_dir(fresh, out_dir, stale)
+    konsol.log("JS paketi", {"klasör" : str(out_dir), "dosya sayısı" : sum(1 for _ in out_dir.rglob("*.min.js"))})
+
+
+def remove_stale(root: Path, keep: set[Path]) -> list[Path]:
+    """Bu derlemenin üretmediği `.min.js`/`.min.css`'ler ve özetli yazı tipleri silinir: eski çıktılar statik sunucudan bayat kod
+    olarak dönmeye devam ederdi. `vendor/` hazır kütüphanedir, derlenmez ve silinmez."""
+    stale = [
+        path for path in root.glob("*/Static/**/*")
+        if (path.name.endswith(MINIFIED) or FONT.match(path.name)) and VENDOR not in path.parts and path not in keep and path.is_file()
+    ]
+    for path in stale:
+        path.unlink()
+    return stale
+
+
+def write_version(version_file: Path, files: list[Path]) -> int:
+    """Çıktıların en yeni değişim zamanı; dosyaya bütün olarak yazılır (geçici dosya + yer değiştirme): açılan işçi yarım dosya görmez."""
+    version = int(max((file.stat().st_mtime for file in files), default=0))
+    fresh   = version_file.with_name(f".{version_file.name}.yeni")
+    fresh.write_text(str(version), "utf-8")
+    fresh.replace(version_file)
+    return version
+
+
+def build_assets(
+    root          : Path | None = None,
+    js_entries    : list[str] | None = None,
+    js_out        : str | None = None,
+    classic_entry : str | None = None,
+    preloads      : str | None = None,
+    version_file  : str | None = None,
+    shipped       : list[str] | None = None,
+) -> list[dict]:
+    """Kaynak kökü derler. Yollar (`js_entries`, `js_out`, `classic_entry`, `version_file`, `shipped`) köke göredir.
+
+    - `js_entries` yoksa her ailenin girişleri import grafiğinden çıkar, çıktı `<Aile>/Static/JS/paket/<yol>/<ad>.min.js`. Liste
+      verilirse bütün girişler tek derlemede `js_out`'a (`<ad>.min.js`) iner; `classic_entry` ve `preloads` bu kipte geçerlidir.
+    - CSS girişi: hiçbir CSS'in @import etmediği kaynak.
+    - Sürüm (`?v=`) `version_file`'a (varsayılan `paket.surum`) yazılır: `shipped` verilirse o dosya ve klasörlerin, verilmezse bütün
+      çıktıların en yeni değişim zamanı. Bütün çıktılar yerine geçtikten sonra yazılır; işçi açılışta okur (asset_version).
+    Dönüş: rapor satırları."""
+    root = Path(root) if root else default_root()
+    if (classic_entry or preloads) and not js_entries:
+        raise ValueError("classic_entry ve preloads yalnız js_entries listesiyle kullanılır")
+    if js_entries and not js_out:
+        raise ValueError("js_entries verilince js_out gerekir")
+    rows, keep = [], set()
+    with TemporaryDirectory() as meta_dir:
+        meta_dir = Path(meta_dir)
+        for index, static in enumerate(sorted(root.glob("*/Static"))):
+            for css_file in entries(sources(static / "CSS", ".css"), CSS_IMPORT):
+                metafile          = meta_dir / f"{index}-{css_file.stem}.css.json"
+                out_path, fonts   = bundle_css(css_file, metafile)
+                rows             += shipped_rows(metafile, out_path.parent)
+                keep             |= fonts
+            if not js_entries and (pages := entries(sources(static / "JS", ".js"), JS_IMPORT)):
+                metafile = meta_dir / f"{index}.js.json"
+                out_dir  = static / "JS" / PACKAGE
+                bundle_js(pages, out_dir, metafile, outbase=static / "JS")
+                rows    += shipped_rows(metafile, out_dir)
+        if js_entries:
+            pages = [root / entry for entry in js_entries]
+            for page in pages:
+                local_imports(page, JS_IMPORT)
+            metafile = meta_dir / "paket.json"
+            out_dir  = root / js_out
+            bundle_js(pages, out_dir, metafile, classic=root / classic_entry if classic_entry else None, preloads=preloads)
+            rows    += shipped_rows(metafile, out_dir)
+    for path in remove_stale(root, keep | {row["file"] for row in rows}):
+        konsol.log("Bayat çıktı silindi", {"dosya" : str(path)}, "uyari")
+    report(rows)
+    if shipped:
+        files = [file for path in (root / item for item in shipped) for file in (path.iterdir() if path.is_dir() else (path,)) if file.is_file()]
+    else:
+        files = [row["file"] for row in rows]
+    konsol.log("Paket sürümü", {"sürüm" : str(write_version(root / (version_file or "paket.surum"), files))})
+    return rows
