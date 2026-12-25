@@ -42,7 +42,6 @@
                        0 10px 30px -18px light-dark(hsl(30 10% 20% / 0.3), #000);
     --kp-sekme-golge:  inset 0 0 0 1px light-dark(hsl(0 0% 0% / 0.05), hsl(0 0% 100% / 0.05)),
                        0 2px 8px light-dark(hsl(30 10% 20% / 0.12), transparent), 0 2px 10px light-dark(transparent, #0006);
-    --kp-kaydirma-golge: light-dark(hsl(30 10% 20% / 0.16), hsl(0 0% 0% / 0.6));
     --kp-kart-isik:    light-dark(hsl(0 0% 100% / 0.4), hsl(0 0% 100% / 0.02));
     --kp-uzerinde:     light-dark(hsl(0 0% 0% / 0.03), hsl(0 0% 100% / 0.025));
     /* Girdi koyuda kartın içinde gömük (zemin tonu), açıkta beyaz: gri zeminli girdi beyaz kartta pasif gibi okunur. Anahtarın topu açık */

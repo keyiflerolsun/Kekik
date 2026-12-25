@@ -76,6 +76,53 @@ for (const klavye of [false, true]) dinle.focusin.forEach((is) => is({ target : 
 console.log(JSON.stringify(istenen));
 """
 
+# Sekme şeridinin sahtesi: sekmenin yeri metin genişliği, iç boşluk ve 2 px aralıktan hesaplanır, kayma uçlarda sınırlanır. Her genişlikte
+# şeridin başında ve sonunda solan kenarın okunan bandına (6-22 px) düşen metin yazılır; `sabit`te boşluk hep 12 px kalırsa aynı ölçüm
+SERIT = """
+globalThis.addEventListener     = () => {};
+globalThis.document             = { querySelectorAll : () => [], addEventListener() {} };
+globalThis.ResizeObserver       = class { observe() {} disconnect() {} };
+globalThis.requestAnimationFrame = (is) => is();
+const { sekmeSeridi } = await import("%s");
+const METIN = %s;
+const olc = (en, etkin, sabit) => {
+    let pay = 12, kayma = 0;
+    const boy   = () => METIN.reduce((t, w) => t + w + 2 * pay + 2, 6);
+    const serit = {
+        dataset : {}, classList : { toggle() {} }, addEventListener() {}, clientWidth : en,
+        style   : { setProperty : (_, deger) => { if (!sabit) pay = parseInt(deger); } },
+        get scrollWidth() { return Math.max(en, boy()); },
+        get scrollLeft() { return kayma; },
+        set scrollLeft(yer) { kayma = Math.min(Math.max(yer, 0), this.scrollWidth - en); },
+        getBoundingClientRect : () => ({ left : 0, right : en }),
+        querySelector : () => serit.children[etkin],
+    };
+    serit.children = METIN.map((w, i) => ({
+        getAttribute : () => `/${i}`,
+        getBoundingClientRect() {
+            const left = 4 - kayma + METIN.slice(0, i).reduce((t, o) => t + o + 2 * pay + 2, 0);
+            return { left, right : left + w + 2 * pay };
+        },
+    }));
+    sekmeSeridi(serit);
+    const bant = (yer, bas, son) => {
+        serit.scrollLeft = yer;
+        return serit.children.map((s) => s.getBoundingClientRect())
+            .reduce((t, r) => t + Math.max(0, Math.min(r.right - pay, son) - Math.max(r.left + pay, bas)), 0);
+    };
+    return { pay, tasar : boy() > en, enAz : Math.min(bant(0, en - 22, en - 6), bant(9999, 6, 22)) };
+};
+const telefon = [];
+for (let en = 292; en <= 402; en++) {
+    const sayfa = [...METIN.keys()].map((etkin) => olc(en, etkin, false));
+    telefon.push({ pay : new Set(sayfa.map((o) => o.pay)).size, enAz : sayfa[0].enAz, sabit : olc(en, 0, true).enAz });
+}
+console.log(JSON.stringify({
+    genis : olc(900, 0, false), dar : olc(590, 0, false), paySayisi : Math.max(...telefon.map((o) => o.pay)),
+    enAz  : Math.min(...telefon.map((o) => o.enAz)), sabit : Math.min(...telefon.map((o) => o.sabit)),
+}));
+"""
+
 
 def node(script):
     return json.loads(subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True, timeout=30).stdout)
@@ -120,6 +167,15 @@ class Stil(unittest.TestCase):
     def test_kayan_kutu_yalniz_klavye_odagini_gorunume_kaydirir(self):
         "Fare ya da dokunuşla odaklanan öğede kutu kaymaz; yeniden çağrılan izleme ikinci dinleyici eklemez."
         self.assertEqual(node(TASMA % (STATIC / "JS/tasma.js").as_uri()), [{"block" : "nearest", "inline" : "nearest"}])
+
+    def test_serit_ic_boslugu_sigani_ya_da_harfi_solani_secer(self):
+        "Sığan şeritte en geniş boşluk kalır; taşan şeritte solan kenar sekmelerin arasındaki boşluğa düşmez."
+        z = node(SERIT % ((STATIC / "JS/kabuk.js").as_uri(), [32, 82, 64, 33, 48, 98, 12, 36]))
+        self.assertEqual((z["genis"]["pay"], z["genis"]["tasar"]), (12, False))
+        self.assertEqual((z["dar"]["pay"], z["dar"]["tasar"]), (10, False))
+        self.assertEqual(z["paySayisi"], 1, "boşluk etkin sekmeye bağlı değil")
+        self.assertEqual(z["sabit"], 0)
+        self.assertGreaterEqual(z["enAz"], 1, z)
 
     def test_alt_yazisiz_palet_satiri_ve_arama_kabi(self):
         "Alt yazısı olmayan öğe boş ikinci satır yazmaz; süzgeç çubuğunun araması dokunma katmanını taşıyan etiketin içindedir."

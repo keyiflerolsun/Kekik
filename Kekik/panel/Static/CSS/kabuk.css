@@ -37,32 +37,23 @@
 .kp-sekme-akis {
     display: flex; flex: 1; min-width: 0; gap: 2px; padding: 4px; overflow-x: auto; scrollbar-width: none;
 }
-/* Kayan kutunun taşan kenarı (tasma.js tasmaIzle): sekme şeridi, ürünün kayan içeriği ve palet listesi aynı maskeyi kullanır */
-:is(.kp-sekme-akis, .kp-yatay-solma) {
-    --kp-sol: 0px; --kp-sag: 0px;
-    /* Odaklanan öğe solan kenarın altında kalmaz (tasma.js) */
-    scroll-padding-inline: 36px;
-    mask-image: linear-gradient(90deg, transparent, #000 var(--kp-sol), #000 calc(100% - var(--kp-sag)), transparent);
+/* Kayan kutunun taşan kenarı (tasma.js tasmaIzle): tek ipucu içeriğin yumuşak eğriyle solmasıdır, kenara gölge ya da renk binmez.
+   Maske kutunun kendi çerçevesini ve zeminini de siler: ikisi dış kapta durur, maske içteki kayan kutudadır */
+:is(.kp-sekme-akis, .kp-yatay-solma, .kp-dikey-solma) {
+    --kp-solma: 28px; --kp-bas: 0px; --kp-son: 0px; --kp-solma-yon: 90deg;
+    mask-image: linear-gradient(var(--kp-solma-yon),
+        transparent, rgb(0 0 0 / 0.05) calc(var(--kp-bas) * 0.12), rgb(0 0 0 / 0.22) calc(var(--kp-bas) * 0.3), rgb(0 0 0 / 0.5) calc(var(--kp-bas) * 0.5),
+        rgb(0 0 0 / 0.78) calc(var(--kp-bas) * 0.7), rgb(0 0 0 / 0.95) calc(var(--kp-bas) * 0.88), #000 var(--kp-bas),
+        #000 calc(100% - var(--kp-son)), rgb(0 0 0 / 0.95) calc(100% - var(--kp-son) * 0.88), rgb(0 0 0 / 0.78) calc(100% - var(--kp-son) * 0.7),
+        rgb(0 0 0 / 0.5) calc(100% - var(--kp-son) * 0.5), rgb(0 0 0 / 0.22) calc(100% - var(--kp-son) * 0.3), rgb(0 0 0 / 0.05) calc(100% - var(--kp-son) * 0.12),
+        transparent);
 }
-:is(.kp-sekme-akis, .kp-yatay-solma).kp-sol-tasma { --kp-sol: 36px; }
-:is(.kp-sekme-akis, .kp-yatay-solma).kp-sag-tasma { --kp-sag: 36px; }
-/* Sekme şeridinin taşan kenarında ince gölge: solma yalnız kesik sekmenin harfi görünürse okunur; şerit uca dayanınca kesik sekmenin
-   yalnız iç boşluğu kalabiliyor (390'da 0–12 px) ve solma boşluğun üstüne düşüp ipucu kayboluyordu. Gölge çerçevenin içinde, sekme
-   genişliğinden bağımsız */
-.kp-dikey-solma {
-    --kp-ust: 0px; --kp-alt: 0px;
-    mask-image: linear-gradient(180deg, transparent, #000 var(--kp-ust), #000 calc(100% - var(--kp-alt)), transparent);
-}
-.kp-dikey-solma.kp-ust-tasma { --kp-ust: 24px; }
-.kp-dikey-solma.kp-alt-tasma { --kp-alt: 32px; }
-.kp-sekmeler { --kp-sol-golge: transparent; --kp-sag-golge: transparent; position: relative; }
-.kp-sekmeler:has(> .kp-sol-tasma) { --kp-sol-golge: var(--kp-kaydirma-golge); }
-.kp-sekmeler:has(> .kp-sag-tasma) { --kp-sag-golge: var(--kp-kaydirma-golge); }
-.kp-sekmeler::after {
-    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit;
-    background: linear-gradient(90deg, var(--kp-sol-golge), transparent 12px), linear-gradient(270deg, var(--kp-sag-golge), transparent 12px);
-}
-.kp-sekme { display: flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: var(--kp-r-2); color: var(--kp-metin-2); font-weight: 600; font-size: var(--kp-boy-3); white-space: nowrap; transition: color var(--kp-gecis), background var(--kp-gecis); }
+/* Odaklanan öğe solan kenarın altında kalmaz (tasma.js) */
+:is(.kp-sekme-akis, .kp-yatay-solma) { scroll-padding-inline: var(--kp-solma); }
+.kp-dikey-solma { --kp-solma-yon: 180deg; }
+:is(.kp-sekme-akis, .kp-yatay-solma).kp-sol-tasma, .kp-dikey-solma.kp-ust-tasma { --kp-bas: var(--kp-solma); }
+:is(.kp-sekme-akis, .kp-yatay-solma).kp-sag-tasma, .kp-dikey-solma.kp-alt-tasma { --kp-son: var(--kp-solma); }
+.kp-sekme { display: flex; align-items: center; gap: 7px; padding: 6px var(--kp-sekme-pay, 12px); border-radius: var(--kp-r-2); color: var(--kp-metin-2); font-weight: 600; font-size: var(--kp-boy-3); white-space: nowrap; transition: color var(--kp-gecis), background var(--kp-gecis); }
 @media (hover: hover) and (pointer: fine) { .kp-sekme:hover { color: var(--kp-metin); } }
 .kp-sekme kbd { font-size: var(--kp-boy-1); font-weight: 500; color: var(--kp-metin-3); }
 .kp-sekme[aria-current="page"] { background: var(--kp-yuzey-2); color: var(--kp-metin); box-shadow: var(--kp-sekme-golge); }

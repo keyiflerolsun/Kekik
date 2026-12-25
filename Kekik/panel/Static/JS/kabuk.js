@@ -16,18 +16,46 @@ const ortala = (serit) => {
     if (!etkin) return;
     const [s, e] = [serit.getBoundingClientRect(), etkin.getBoundingClientRect()];
     // Etkin sekme şeridin ortasında: kenara yaslanınca yanındaki sekme maskede yarım harfle kesik okunuyordu ("We|", "enel");
-    // ortada iki yanı da görünür, kenar maskesi (kabuk.css, 36 px) etkin sekmeye değmez. Tarayıcı kaymayı uçlarda sınırlar
+    // ortada iki yanı da görünür, kenar maskesi (kabuk.css, 28 px) etkin sekmeye değmez. Tarayıcı kaymayı uçlarda sınırlar
     serit.scrollLeft += (e.left + e.right) / 2 - (s.left + s.right) / 2;
 };
-const seritler = new WeakMap();
+// Sekmenin iç boşluğu şeride göre seçilir, etkin sekmeye bağlı değildir: sayfa değişince sekmeler oynamaz. Sığan en geniş boşluk kalır,
+// şerit kaymaz. Sığmıyorsa solma yalnız üzerinde harf varsa okunur (kenar iki sekmenin arasına düşünce şerit bitmiş görünür): şeridin
+// başında ve sonunda solan kenara en çok metin düşüren boşluk alınır, eşitlikte 12 px'e yakın olan
+const SIGAN = [12, 11, 10, 9, 8];
+const KESEN = [12, 11, 13, 10, 14, 9, 15, 8, 16];
+const solan = (serit, pay) => {
+    const sol     = serit.getBoundingClientRect().left - serit.scrollLeft;
+    const metin   = [...serit.children].map((sekme) => sekme.getBoundingClientRect()).map((r) => [r.left - sol + pay, r.right - sol - pay]);
+    const ortusen = (bas, son) => metin.reduce((toplam, [a, b]) => toplam + Math.max(0, Math.min(b, son) - Math.max(a, bas)), 0);
+    const [en, kayan] = [serit.clientWidth, serit.scrollWidth - serit.clientWidth];
+    return Math.min(ortusen(en - 22, en - 6), ortusen(kayan + 6, kayan + 22));
+};
+const boslukSec = (serit) => {
+    const payVer = (pay) => serit.style.setProperty("--kp-sekme-pay", `${pay}px`);
+    for (const pay of SIGAN) {
+        payVer(pay);
+        if (serit.scrollWidth <= serit.clientWidth) return;
+    }
+    let iyi = [-1, KESEN[0]];
+    for (const pay of KESEN) {
+        payVer(pay);
+        const metin = solan(serit, pay);
+        if (metin > iyi[0]) iyi = [metin, pay];
+    }
+    payVer(iyi[1]);
+};
+const yerlestir = (serit) => { boslukSec(serit); ortala(serit); };
+const seritler  = new WeakMap();
 export function sekmeSeridi(serit) {
     let durum = seritler.get(serit);
     if (!durum) {
         durum = { elle : false, etkin : null };
-        durum.izle = new ResizeObserver(() => {
-            if (!durum.elle) ortala(serit);
+        // Boşluk sekmenin boyunu değiştirir: gözlem turunun içinde değişirse tarayıcı "ResizeObserver loop" hatası yazar
+        durum.izle = new ResizeObserver(() => requestAnimationFrame(() => {
+            if (!durum.elle) yerlestir(serit);
             tasmaIzle(serit);
-        });
+        }));
         for (const olay of ["pointerdown", "wheel", "keydown"]) serit.addEventListener(olay, () => { durum.elle = true; }, { passive : true });
         seritler.set(serit, durum);
     }
@@ -35,10 +63,11 @@ export function sekmeSeridi(serit) {
     if (durum.etkin !== ad) {
         durum.etkin = ad;
         durum.elle  = false;
-        ortala(serit);
+        yerlestir(serit);
     }
     // Yeniden çizimde eski sekmeler gözlemde kalmasın: önce bütün gözlem bırakılır, yalnız güncel sekmeler izlenir
     durum.izle.disconnect();
+    durum.izle.observe(serit);
     for (const sekme of serit.children) durum.izle.observe(sekme);
     tasmaIzle(serit);
 }
