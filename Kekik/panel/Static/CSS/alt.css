@@ -11,7 +11,6 @@
 :is(.kp-alt, .kp-alt-olcu, .kp-alt-sorun) > * {
     display: flex; align-items: center; gap: 8px; padding: 0 13px; border-right: 1px solid var(--kp-cizgi); white-space: nowrap;
 }
-.kp-alt .kp-alt-sag { margin-left: auto; border-right: 0; border-left: 1px solid var(--kp-cizgi); }
 .kp-alt > .kp-alt-marka {
     font: var(--kp-boy-2) var(--kp-mono); letter-spacing: 0.1em; color: var(--kp-alt-zemin); background: var(--kp-vurgu); border: 0;
     padding-right: 22px; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
