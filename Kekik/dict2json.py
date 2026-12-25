@@ -16,7 +16,7 @@ def dict2json(sozluk:dict, liste_key:str, dosya_adi:str) -> bool:
     --------
     ```
     dict2json(
-        sozluk    = {
+        sozluk = {
             'id'            : 1,
             'kullanici_adi' : "@keyiflerolsun",
             'ad_soyad'      : "Ömer Faruk Sancak"
@@ -30,29 +30,18 @@ def dict2json(sozluk:dict, liste_key:str, dosya_adi:str) -> bool:
     -----
         >>> bool
     """
+    veriler = []
     if os.path.isfile(dosya_adi):
         with open(dosya_adi, encoding="utf-8") as gelen_json:
-            gelen_veri    = json.load(gelen_json)
-            gelen_kisiler = [kisi[liste_key] for kisi in gelen_veri]
+            veriler = json.load(gelen_json)
 
-        if sozluk[liste_key] not in gelen_kisiler:
-            gelen_veri.append(sozluk)
-            gelen_essiz = [dict(sozluk) for sozluk in {tuple(liste_ici.items()) for liste_ici in gelen_veri}]
-            gelen_a_z   = sorted(gelen_essiz, key=lambda sozluk: sozluk[liste_key])
+        if sozluk[liste_key] in [kisi[liste_key] for kisi in veriler]:
+            return False
 
-            with open(dosya_adi, mode="w", encoding="utf-8") as dosya:
-                dosya.write(json.dumps(gelen_a_z, indent=2, ensure_ascii=False, sort_keys=False))
+    essiz = [dict(ogeler) for ogeler in {tuple(kisi.items()) for kisi in [*veriler, sozluk]}]
+    # Metin dosya açılmadan önce hazırlanır: JSON'a çevrilemeyen değerde eski kayıtlar silinmez
+    metin = json.dumps(sorted(essiz, key=lambda kisi: kisi[liste_key]), indent=2, ensure_ascii=False)
+    with open(dosya_adi, mode="w", encoding="utf-8") as dosya:
+        dosya.write(metin)
 
-            return True
-
-        return False
-
-    else:
-        with open(dosya_adi, mode="w", encoding="utf-8") as dosya:
-            liste = [sozluk]
-            essiz = [dict(sozluk) for sozluk in {tuple(liste_ici.items()) for liste_ici in liste}]
-            a_z   = sorted(essiz, key=lambda sozluk: sozluk[liste_key])
-
-            dosya.write(json.dumps(a_z, indent=2, ensure_ascii=False, sort_keys=False))
-
-            return True
+    return True

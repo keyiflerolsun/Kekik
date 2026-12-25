@@ -1,18 +1,14 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
 from tabulate import tabulate
-from typing   import List, Dict
 
-def list2html(title:str, tablo_veri:List[Dict], header:str="", aciklama:str="", footer:str="", pdf_sayfa:str="A4", sayfalama:bool=True) -> str:
-    tablo_html = tabulate(tablo_veri, headers="keys", tablefmt="html")
-
-    css = """<style>
+CSS        = """<style>
         th, td {
             text-align: center !important;
         }
     </style>"""
 
-    javascript = """<script>
+JAVASCRIPT = """<script>
             $("table").addClass("table table-dark table-sm table-bordered table-hover table-striped");
             $("thead").addClass("table-secondary");
             $(document).ready(function() {
@@ -20,19 +16,19 @@ def list2html(title:str, tablo_veri:List[Dict], header:str="", aciklama:str="", 
                     dom: 'Bfrtip',
                     paging: false,
                     language: {
-                        "emptyTable": "Tabloda veri yok",
-                        "lengthMenu": "Sayfa başına _MENU_ kaydı görüntüle",
-                        "zeroRecords": "Hiçbir eşleşen kayıt bulunamadı",
+                        "emptyTable"  : "Tabloda veri yok",
+                        "lengthMenu"  : "Sayfa başına _MENU_ kaydı görüntüle",
+                        "zeroRecords" : "Hiçbir eşleşen kayıt bulunamadı",
                         // "info": "_TOTAL_ girişten _START_ - _END_ arası gösteriliyor",
-                        "info": "_TOTAL_ Kayıt Mevcut",
-                        "infoEmpty": "Kayıt yok",
-                        "infoFiltered": "(Toplam _MAX_ kayıttan filtrelenmiştir)",
-                        "search": "Ara:",
-                        "paginate": {
-                            "first":      "İlk",
-                            "last":       "Son",
-                            "next":       "İleri",
-                            "previous":   "Geri"
+                        "info"         : "_TOTAL_ Kayıt Mevcut",
+                        "infoEmpty"    : "Kayıt yok",
+                        "infoFiltered" : "(Toplam _MAX_ kayıttan filtrelenmiştir)",
+                        "search"       : "Ara:",
+                        "paginate"     : {
+                            "first"        : "İlk",
+                            "last"         : "Son",
+                            "next"         : "İleri",
+                            "previous"     : "Geri"
                         },
                     },
                     columnDefs: [
@@ -59,9 +55,9 @@ def list2html(title:str, tablo_veri:List[Dict], header:str="", aciklama:str="", 
                 $(":button").removeClass("dt-button");
                 $(":button").addClass("btn btn-secondary")
             });
-        </script>""".replace("pageSize:'A4'", f"pageSize:'{pdf_sayfa}'").replace("paging: false", f"paging: {str(sayfalama).lower()}")
+        </script>"""
 
-    return f"""<!doctype html>
+SAYFA      = """<!doctype html>
 <html lang="tr" data-bs-theme="dark">
 
 <head>
@@ -90,10 +86,10 @@ def list2html(title:str, tablo_veri:List[Dict], header:str="", aciklama:str="", 
     <div class="container">
         <div class="card">
             <div class="card-header">
-                <i class="fa fa-info" aria-hidden="true"></i> | {header or title}
+                <i class="fa fa-info" aria-hidden="true"></i> | {header}
             </div>
             <div class="card-body">
-                <h3 class="d-flex justify-content-around">{aciklama or title}</h3>
+                <h3 class="d-flex justify-content-around">{aciklama}</h3>
                 <hr>
                 <div class="table-responsive-sm">
 
@@ -102,7 +98,7 @@ def list2html(title:str, tablo_veri:List[Dict], header:str="", aciklama:str="", 
                 </div>
             </div>
             <div class="card-footer text-muted">
-                <i class="fa fa-bed" aria-hidden="true"></i> | {footer or title}
+                <i class="fa fa-bed" aria-hidden="true"></i> | {footer}
             </div>
         </div>
     </div>
@@ -145,3 +141,17 @@ def list2html(title:str, tablo_veri:List[Dict], header:str="", aciklama:str="", 
 ! -->
 </body>
 </html>"""
+
+
+def list2html(title:str, tablo_veri:list[dict], header:str="", aciklama:str="", footer:str="", pdf_sayfa:str="A4", sayfalama:bool=True) -> str:
+    tablo_html = tabulate(tablo_veri, headers="keys", tablefmt="html")
+    javascript = JAVASCRIPT.replace("pageSize:'A4'", f"pageSize:'{pdf_sayfa}'").replace("paging: false", f"paging: {str(sayfalama).lower()}")
+    return SAYFA.format(
+        title      = title,
+        css        = CSS,
+        header     = header or title,
+        aciklama   = aciklama or title,
+        tablo_html = tablo_html,
+        footer     = footer or title,
+        javascript = javascript
+    )

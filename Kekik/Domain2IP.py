@@ -1,8 +1,12 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
+
 # ! https://github.com/Eralde/keenetic-dark-theme-extension/blob/master/app/scripts/uiExtension/routesToolbar/routes-tools.service.js
 
-from Kekik.cli import konsol
-from httpx     import Client, HTTPError
+from rich.console import Console
+from httpx        import Client, HTTPError
+
+# Kütüphane modülü kendi konsoluyla yazar: Kekik.konsol içe aktarılınca uygulamanın istisna kancasını kurar.
+konsol = Console(log_path=False)
 
 class Domain2IP:
     def __init__(self, domain: str):

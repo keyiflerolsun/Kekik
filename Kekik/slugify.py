@@ -1,3 +1,5 @@
+# Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
+
 # https://github.com/django/django/blob/main/django/utils/text.py#L386-#L399
 
 import re, unicodedata
@@ -12,6 +14,7 @@ def slugify(deger:str, unicode_izin=False) -> str:
     if unicode_izin:
         deger = unicodedata.normalize("NFKC", deger)
     else:
-        deger = unicodedata.normalize("NFKD", deger).encode("ascii", "ignore").decode("ascii")
+        # "ı"nın ayrışımı yoktur, ASCII'ye çevrilirken silinirdi ("Işık" → "isk")
+        deger = unicodedata.normalize("NFKD", deger.replace("ı", "i")).encode("ascii", "ignore").decode("ascii")
     deger = re.sub(r"[^\w\s-]", "", deger.lower())
     return re.sub(r"[-\s]+", "-", deger).strip("-_")
