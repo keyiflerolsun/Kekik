@@ -9,14 +9,14 @@ from rich.cells          import cell_len
 
 ADLAR = {
     "Türkçe"        : "Çağrı Işıkgöl",
-    "tam sığan"     : "Yirmi Harflik Bir Ad",
-    "uzun"          : "Sütuna Sığmayan Uzun Bir Ad",
+    "tam sığan"     : "Yirmi Yedi Harfli Tam Ad 27",
+    "uzun"          : "Sütuna Hiç Sığmayan Çok Uzun Bir Ad",
     "emoji"         : "🚀 Yıldız 🚀",
     "ZWJ"           : "Aile 👨‍👩‍👧‍👦",
-    "sınırda ZWJ"   : "On Altı Harfli A 👨‍👩‍👧‍👦👨‍👩‍👧‍👦",
+    "sınırda ZWJ"   : "Yirmi Üç Harflik Bir Ad 👨‍👩‍👧‍👦👨‍👩‍👧‍👦",
     "ten rengi"     : "Selam 👋🏽",
     "CJK"           : "山田 太郎",
-    "sınırda geniş" : "a" + "山" * 12,
+    "sınırda geniş" : "a" + "山" * 16,
     "boş"           : "",
 }
 
@@ -30,8 +30,8 @@ class OlaySatiriTesti(TestCase):
 
     def test_uzun_ad_kirpilir(self):
         satir = olay_satiri("💬 PRIVATE", 9, ADLAR["uzun"], "/start").plain
-        self.assertIn("Sütuna Sığmayan Uzu… /start", satir)
-        self.assertIn("Yirmi Harflik Bir Ad /start", olay_satiri("💬 PRIVATE", 9, ADLAR["tam sığan"], "/start").plain)
+        self.assertIn("Sütuna Hiç Sığmayan Çok Uz… /start", satir)
+        self.assertIn("Yirmi Yedi Harfli Tam Ad 27 /start", olay_satiri("💬 PRIVATE", 9, ADLAR["tam sığan"], "/start").plain)
         self.assertNotIn("\u200d…", olay_satiri("💬 PRIVATE", 9, ADLAR["sınırda ZWJ"], "/start").plain)
 
     def test_tur_rengi(self):
