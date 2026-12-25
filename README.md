@@ -1,6 +1,7 @@
 # <img src="https://www.akashtrehan.com/assets/images/emoji/terminal.png" height="32" align="absmiddle"> Kekik
 
 [![Boyut](https://img.shields.io/github/repo-size/keyiflerolsun/Kekik?logo=git&logoColor=white&label=Boyut)](#)
+[![Görüntülenme](https://komarev.com/ghpvc/?username=keyiflerolsun-Kekik&label=Görüntülenme&color=007ec6&style=flat)](#)
 <a href="https://KekikAkademi.org/Kahve" target="_blank"><img src="https://img.shields.io/badge/☕️-Kahve Ismarla-ffdd00" title="☕️ Kahve Ismarla" style="padding-left:5px;"></a>
 
 [![PyPI](https://img.shields.io/pypi/v/Kekik?logo=pypi&logoColor=white&label=PyPI)](https://pypi.org/project/Kekik)
