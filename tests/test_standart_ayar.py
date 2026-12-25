@@ -97,6 +97,21 @@ class Ayar(TestCase):
                 yaz(kok, css, f"a {{ color: {renk}; }}\n")
                 self.assertEqual(bulgu(kok, 'frontend = "Public"'), {"css-raw-color" : {css}}, renk)
 
+    def test_kokteki_ozel_degisken_renk_tanimidir(self):
+        css = "Public/Static/CSS/a.css"
+        with depo({css : ""}) as kok:
+            for kural in (
+                ":root { --x: #abc }", ':root[data-theme="dark"], :root:not([data-theme]) { --x: #abc; --y: rgb(1 2 3) }',
+                '@import "b.css"; @media print { :root { --x: #abc; } }',
+            ):
+                yaz(kok, css, kural)
+                self.assertEqual(bulgu(kok, 'frontend = "Public"'), {}, kural)
+            for kural in (
+                "a { --x: #abc }", ":root { color: #abc }", ":root { --x: #abc; color: #abc }", ":root, a { --x: #abc }", ":root a { --x: #abc }",
+            ):
+                yaz(kok, css, kural)
+                self.assertEqual(bulgu(kok, 'frontend = "Public"'), {"css-raw-color" : {css}}, kural)
+
     def test_olcegi_ve_sozlugu_olmayan_projede_ham_deger_aranmaz(self):
         satirlar = ('frontend = "Public"', 'tokens = "Public/tokens.css"')
         with depo({

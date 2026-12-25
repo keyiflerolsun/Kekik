@@ -27,6 +27,9 @@ MIX        = re.compile(r"color-mix\((?:[^()]|\([^()]*\))*\)")
 # En içteki kural bloğu: seçici ve bildirimleri (iç içe @media'nın kendisi değil, içindeki kural).
 RULE_BLOCK = re.compile(r"([^{}]+)\{([^{}]*)\}")
 LOCAL_VAR  = re.compile(r"(--[\w-]+)\s*:")
+# Kök seçici: yalnız `:root` ve tema varyantı (`:root[data-theme="dark"]`, `:root:not([data-theme])`); listede başka seçici varsa kök sayılmaz.
+ROOT       = re.compile(r":root(\[[^\]]*\]|:not\(\[[^\]]*\]\))*")
+ROOT_TOKEN = re.compile(r"--[\w-]+\s*:[^;]*(;|$)")
 REPEATED   = 3
 # Ton ölçeğinin karışım token'ları (rol token'ı değil: --thumb-hover gibi rol değeri tesadüfen eşit karışımı sahiplenmez).
 TONE_MIX   = re.compile(r"--[a-z-]+-(wash|tint)-\d+|--mask-\d+")
@@ -99,8 +102,23 @@ def violating(rule, skipped=frozenset()):
     return {path for path in sheets() if path not in skipped and any(rule(name, value) for name, value in declarations(path))}
 
 
+def without_root_tokens(css):
+    """Kökteki özel değişken rengin tanımıdır, ham renk değil: `:root` kurallarının `--ad: değer` bildirimleri düşer, öteki bildirimleri kalır."""
+    def bare(rule):
+        parts = rule[1].rsplit(";", 1)[-1].split(",")
+        body  = ROOT_TOKEN.sub("", rule[2]) if all(ROOT.fullmatch(part.strip()) for part in parts) else rule[2]
+        return f"{rule[1]}{{{body}}}"
+
+    return RULE_BLOCK.sub(bare, css)
+
+
 def raw_colours():
-    return violating(lambda name, value: RAW_COLOUR.search(value), {tokens(), *prints()})
+    skipped = {tokens(), *prints()}
+    return {
+        path
+        for path in sheets()
+        if path not in skipped and any(RAW_COLOUR.search(value) for _, value in DECLARED.findall(without_root_tokens(plain(path))))
+    }
 
 
 def importants():
