@@ -1,10 +1,20 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-from telethon                       import Button
+from telethon                       import Button, events
 from telethon.errors                import UserNotParticipantError
 from telethon.tl.functions.channels import GetParticipantRequest
+from telethon.tl.types              import InlineQueryPeerTypeBotPM, InlineQueryPeerTypeBroadcast, InlineQueryPeerTypeChat, InlineQueryPeerTypeMegagroup, InlineQueryPeerTypePM, InlineQueryPeerTypeSameBotPM
 from Kekik.konsol                   import konsol
 import re
+
+ARAMA_YERI = {
+    InlineQueryPeerTypeSameBotPM : "PRIVATE",
+    InlineQueryPeerTypePM        : "KİŞİ",
+    InlineQueryPeerTypeBotPM     : "BOT",
+    InlineQueryPeerTypeChat      : "GRUP",
+    InlineQueryPeerTypeMegagroup : "GRUP",
+    InlineQueryPeerTypeBroadcast : "KANAL",
+}
 
 
 def tam_ad(entity) -> str:
@@ -49,7 +59,10 @@ async def kullanici_bilgi(event) -> tuple[int, str | None, str, object]:
 
 
 async def sohbet_adi(event) -> str:
-    """Olayın geldiği sohbet: özelde PRIVATE, grup ve kanalda @kullanıcıadı ya da başlık."""
+    """Olayın geldiği sohbet: özelde PRIVATE, grup ve kanalda @kullanıcıadı ya da başlık. Satır içi aramada Telegram yalnız sohbetin
+    türünü bildirir: PRIVATE botla, KİŞİ başka biriyle, BOT başka botla olan özel sohbettir; tür gelmezse INLINE."""
+    if isinstance(event, events.InlineQuery.Event):
+        return ARAMA_YERI.get(type(event.query.peer_type), "INLINE")
     if getattr(event, "is_private", True):
         return "PRIVATE"
     try:

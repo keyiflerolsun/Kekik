@@ -69,7 +69,7 @@ class Gunluk:
         """Üye tablosu ve konsol; LOG_ID'ye gidecek ileti ile aslı iletilecek mesajı döner."""
         inline                          = isinstance(event, events.InlineQuery.Event)
         uye_id, uye_nick, uye_adi, kisi = await kullanici_bilgi(event)
-        sohbet                          = "INLINE" if inline else await sohbet_adi(event)
+        sohbet                          = await sohbet_adi(event)
 
         if not inline and kisi is not None and not getattr(kisi, "bot", False) and not getattr(kisi, "is_self", False):
             try:

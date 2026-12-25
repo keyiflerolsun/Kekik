@@ -5,6 +5,7 @@
 from unittest                import main
 from unittest.mock           import AsyncMock, MagicMock, patch
 from telethon                import events
+from telethon.tl             import types
 from types                   import SimpleNamespace
 from functools               import partial
 from time                    import monotonic
@@ -135,7 +136,19 @@ class GunlukTesti(BotKurulumu):
         olay.get_sender = AsyncMock(return_value=SimpleNamespace(id=9, username="kisi", first_name="Kişi", last_name=None, bot=False, is_self=False))
         olay.get_chat   = AsyncMock(return_value=None)
         olay.client     = MagicMock(send_message=AsyncMock())
-        await bot.log_yolla(olay)
+        for tur, sohbet in (
+            (types.InlineQueryPeerTypeSameBotPM(), "PRIVATE"),
+            (types.InlineQueryPeerTypePM(), "KİŞİ"),
+            (types.InlineQueryPeerTypeBotPM(), "BOT"),
+            (types.InlineQueryPeerTypeChat(), "GRUP"),
+            (types.InlineQueryPeerTypeMegagroup(), "GRUP"),
+            (types.InlineQueryPeerTypeBroadcast(), "KANAL"),
+            (None, "INLINE"),
+        ):
+            with self.subTest(sohbet), patch("Kekik.telegram.gunluk.konsol.log") as yaz:
+                olay.query = SimpleNamespace(peer_type=tur)
+                await bot.log_yolla(olay)
+                self.assertEqual(yaz.call_args.args, ("🔍 kitap", {"kişi" : "@kisi", "id" : "9", "sohbet" : sohbet}))
         bot.db.ekle.assert_not_awaited()
         olay.client.send_message.assert_not_awaited()
 

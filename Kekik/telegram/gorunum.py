@@ -96,7 +96,7 @@ def olay_satiri(sohbet: str, uye_id, kisi: str, metin: str) -> Text:
     satırıyla aynı anlamdadır: hesap altın, kimlik bakır; grup, özel sohbetten rengiyle ayrılır."""
     return Text.assemble(
         ("» ", f"bold {BLUE}"),
-        (_sutun(sohbet, 12), {"PRIVATE" : PURPLE, "INLINE" : BLUE}.get(sohbet, ORANGE)),
+        (_sutun(sohbet, 12), PURPLE if sohbet == "PRIVATE" else ORANGE),
         " ",
         (_sutun(uye_id, 11), COPPER),
         " ",
