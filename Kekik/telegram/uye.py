@@ -18,6 +18,8 @@ ARAMA_YERI = {
     InlineQueryPeerTypeBroadcast : KANAL,
 }
 
+TUR_ADLARI = {ad for _, ad in (OZEL, KISI, BOT, GRUP, KANAL, ("🔍", "INLINE"))}
+
 
 def tam_ad(entity) -> str:
     """Kullanıcı/sohbet entity'sinden 'Ad Soyad' (veya başlık) üretir."""

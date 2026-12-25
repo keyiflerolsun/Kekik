@@ -5,6 +5,7 @@
 from Kekik.konsol        import konsol
 from Kekik.konsol.gunluk import BLUE, COMMENT, COPPER, CORAL, CYAN, GOLD, GREEN, MINT, ORANGE, PURPLE, RED, YELLOW
 from .girdi              import MEDYA
+from .uye                import TUR_ADLARI
 from rich                import box
 from rich.console        import Group
 from rich.cells          import cell_len, set_cell_size
@@ -92,15 +93,17 @@ def _renkli(metin: str) -> Text:
 
 
 def olay_satiri(sohbet: str, uye_id, kisi: str, metin: str) -> Text:
-    """Terminalde olay satırı tablo gibi hizalı: sabit genişlikli sohbet, id ve kişi önde, uzunluğu değişen mesaj en sonda. Renkler istek
-    satırıyla aynı anlamdadır: hesap altın, kimlik bakır; grup, özel sohbetten rengiyle ayrılır."""
+    """Terminalde olay satırı tablo gibi hizalı: sohbet türünün simgesi, id ve kişi sabit genişlikte önde, uzunluğu değişen mesaj ile
+    grubun ya da kanalın adı sonda. Renkler istek satırıyla aynı anlamdadır: hesap altın, kimlik bakır."""
+    simge, _, ad = sohbet.partition(" ")
     return Text.assemble(
         ("» ", f"bold {BLUE}"),
-        (_sutun(sohbet, 23), PURPLE if sohbet.endswith(" PRIVATE") else ORANGE),
-        " ",
+        _sutun(simge, 2),
+        "  ",
         (_sutun(uye_id, 11), COPPER),
         " ",
-        (_sutun(kisi, 27), f"bold {GOLD}"),
-        " ",
+        (_sutun(kisi, 17), f"bold {GOLD}"),
+        "  ",
         _renkli(metin),
+        (f"  · {ad}" if ad and ad not in TUR_ADLARI else "", ORANGE),
     )
