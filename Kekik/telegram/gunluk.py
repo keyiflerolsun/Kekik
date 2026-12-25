@@ -1,0 +1,108 @@
+# Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
+
+"""Bota gelen olayların günlüğü: terminalde tek satır, LOG_ID'de bir ileti ve medyanın aslı."""
+
+from telethon     import events
+from Kekik.konsol import konsol
+from .girdi       import ILETILEN, SIMGELER, iletilen_kaynak, medya_metni, olay_metni
+from .gorunum     import olay_satiri
+from .konum       import konum_adresi
+from .uye         import kullanici_bilgi, mansiyon, sohbet_adi
+from collections  import deque
+import asyncio
+
+METIN_SINIRI = 3500  # Telegram iletisi en çok 4096 karakterdir; kalanı kişi, sohbet ve kaynak satırlarına yeter.
+
+
+class Gunluk:
+    """`Bot`'un günlüğü. Her kayıt ya hemen terminale ya da arka plan görevine gider; hiçbiri üyenin yanıtını bekletmez."""
+
+    def __init__(self, girdi_gunlugu: bool):
+        self._girdi     = girdi_gunlugu
+        self._yazilan   = deque(maxlen=512)  # son mesajlar ve albümler: aynı mesajı eklenti de yollarsa ikinci kayıt olmaz
+        self._gunlukler = set()  # süren kayıtlar; başvurusu tutulmayan görev yarıda silinebilir
+
+    def _girdileri_bagla(self) -> None:
+        """Eklentilerden önce bağlanır: uzun süren ya da düşen eklenti kaydı geciktirmez."""
+        if self._girdi:
+            for olay in (events.NewMessage, events.MessageEdited):
+                self.client.add_event_handler(self.log_yolla, olay(incoming=True, func=self._girdi_mi))
+
+    def _girdi_mi(self, event) -> bool:
+        """Üyenin özelden yolladığı mesaj. Botun kendi satır içi sonucu girdi değildir, sorgusu zaten yazılmıştır. Düzenlemede ilerleyen canlı
+        konum (saniyeler arayla gelir) ve metni değiştirmeyen iç güncelleme (tepki gibi) yazılmaz."""
+        mesaj = event.message
+        if not event.is_private or str(mesaj.via_bot_id) == self.ayar.bot_token.split(":")[0]:
+            return False
+        return not (isinstance(event, events.MessageEdited.Event) and (mesaj.edit_hide or mesaj.geo))
+
+    def _ilk_mi(self, *anahtar) -> bool:
+        if anahtar in self._yazilan:
+            return False
+        self._yazilan.append(anahtar)
+        return True
+
+    def _arkada(self, kayit) -> None:
+        gorev = asyncio.create_task(kayit)
+        self._gunlukler.add(gorev)
+        gorev.add_done_callback(self._gunlukler.discard)
+
+    async def log_yolla(self, event) -> None:
+        """Olayı konsola ve LOG_ID'ye yazar, gönderen insan ise üye tablosuna işler; medyanın aslı da LOG_ID'ye iletilir. Inline sorgu her
+        tuşta gelir: yalnız konsola yazılır, üye tablosu ve LOG_ID'ye gitmez. LOG_ID iletisi arka planda gider, üyenin yanıtı onu
+        beklemez; konumun adresi dışarıdan sorulduğu için konumda bütün kayıt arka plandadır."""
+        mesaj = getattr(event, "message", None) if isinstance(event, events.NewMessage.Event) else None
+        if self._girdi and mesaj and not self._ilk_mi(event.chat_id, mesaj.id, mesaj.edit_date):
+            return
+        if mesaj and mesaj.geo:
+            self._arkada(self._konumu_yaz(event, mesaj))
+        elif ileti := await self._yaz(event, olay_metni(event), mesaj):
+            self._arkada(self._gunluge_ilet(event.client, *ileti))
+
+    async def _konumu_yaz(self, event, mesaj) -> None:
+        adres = await konum_adresi(mesaj.geo.lat, mesaj.geo.long) if hasattr(mesaj.geo, "lat") else None
+        # Ayrı görev açılmaz: kapanış yalnız o an süren kayıtları bekler.
+        if ileti := await self._yaz(event, " · ".join(filter(None, (olay_metni(event), adres and str(adres)))), mesaj):
+            await self._gunluge_ilet(event.client, *ileti)
+
+    async def _yaz(self, event, metin: str, mesaj) -> tuple | None:
+        """Üye tablosu ve konsol; LOG_ID'ye gidecek ileti ile aslı iletilecek mesajı döner."""
+        inline                          = isinstance(event, events.InlineQuery.Event)
+        uye_id, uye_nick, uye_adi, kisi = await kullanici_bilgi(event)
+        sohbet                          = "INLINE" if inline else await sohbet_adi(event)
+
+        if not inline and kisi is not None and not getattr(kisi, "bot", False) and not getattr(kisi, "is_self", False):
+            try:
+                await self.db.ekle(uye_id, uye_nick, uye_adi)
+            except Exception as hata:
+                konsol.log("Üye kaydedilemedi", {"id" : str(uye_id), "hata" : f"{type(hata).__name__}: {hata}"}, "uyari")
+
+        kisi_adi = uye_nick or uye_adi
+        kaynak   = iletilen_kaynak(mesaj)
+        satir    = f"{ILETILEN} {kaynak} · {metin}" if kaynak else metin
+        konsol.log(satir, {"kişi" : kisi_adi, "id" : str(uye_id), "sohbet" : sohbet}, prepared=olay_satiri(sohbet, uye_id, kisi_adi, satir))
+        if inline or not self.ayar.log_id:
+            return None
+
+        medya = mesaj if medya_metni(mesaj) else None
+        # Albüm mesaj mesaj gelir: terminalde her parça bir satır, LOG_ID'de tek ileti ve parçaların aslı (Telegram gruba dakikada ~20 ileti alır).
+        if self._girdi and medya and medya.grouped_id and not self._ilk_mi("albüm", medya.grouped_id):
+            return None, medya
+        # Etiket yerine tek simge: hepsi aynı genişlikte olduğundan değerler alt alta hizalı başlar.
+        simge, _, icerik = metin.partition(" ")
+        if simge not in SIMGELER:
+            simge, icerik = "📝", metin
+        if len(icerik) > METIN_SINIRI:  # Sığmayan yazının tamamı, mesajın aslı iletilerek gider.
+            icerik, medya = f"{icerik[:METIN_SINIRI]}…", mesaj
+        nereden = f"\n{ILETILEN} {kaynak}" if kaynak else ""
+        return f"👤 {mansiyon(kisi) if kisi else uye_adi}\n🆔 `{uye_id}`\n💬 {sohbet}{nereden}\n{simge} `{icerik}`", medya
+
+    async def _gunluge_ilet(self, istemci, metin: str | None, medya=None) -> None:
+        """LOG_ID iletisi ve medyalı mesajın aslı."""
+        try:
+            if metin:
+                await istemci.send_message(self.ayar.log_id, metin)
+            if medya:
+                await istemci.forward_messages(self.ayar.log_id, medya)
+        except Exception as hata:
+            konsol.log("Günlük iletisi gönderilemedi", {"hata" : f"{type(hata).__name__}: {hata}"}, "uyari")
