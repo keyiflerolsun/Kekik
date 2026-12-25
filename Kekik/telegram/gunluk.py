@@ -95,7 +95,7 @@ class Gunluk:
         if len(icerik) > METIN_SINIRI:  # Sığmayan yazının tamamı, mesajın aslı iletilerek gider.
             icerik, medya = f"{icerik[:METIN_SINIRI]}…", mesaj
         nereden = f"\n{ILETILEN} {kaynak}" if kaynak else ""
-        return f"👤 {mansiyon(kisi) if kisi else uye_adi}\n🆔 `{uye_id}`\n💬 {sohbet}{nereden}\n{simge} `{icerik}`", medya
+        return f"👤 {mansiyon(kisi) if kisi else uye_adi}\n🆔 `{uye_id}`\n{sohbet}{nereden}\n{simge} `{icerik}`", medya
 
     async def _gunluge_ilet(self, istemci, metin: str | None, medya=None) -> None:
         """LOG_ID iletisi ve medyalı mesajın aslı."""

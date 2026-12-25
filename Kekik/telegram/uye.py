@@ -7,13 +7,15 @@ from telethon.tl.types              import InlineQueryPeerTypeBotPM, InlineQuery
 from Kekik.konsol                   import konsol
 import re
 
+OZEL, KISI, BOT, GRUP, KANAL = ("💬", "PRIVATE"), ("👤", "KİŞİ"), ("🤖", "BOT"), ("👥", "GRUP"), ("📢", "KANAL")
+
 ARAMA_YERI = {
-    InlineQueryPeerTypeSameBotPM : "PRIVATE",
-    InlineQueryPeerTypePM        : "KİŞİ",
-    InlineQueryPeerTypeBotPM     : "BOT",
-    InlineQueryPeerTypeChat      : "GRUP",
-    InlineQueryPeerTypeMegagroup : "GRUP",
-    InlineQueryPeerTypeBroadcast : "KANAL",
+    InlineQueryPeerTypeSameBotPM : OZEL,
+    InlineQueryPeerTypePM        : KISI,
+    InlineQueryPeerTypeBotPM     : BOT,
+    InlineQueryPeerTypeChat      : GRUP,
+    InlineQueryPeerTypeMegagroup : GRUP,
+    InlineQueryPeerTypeBroadcast : KANAL,
 }
 
 
@@ -59,17 +61,18 @@ async def kullanici_bilgi(event) -> tuple[int, str | None, str, object]:
 
 
 async def sohbet_adi(event) -> str:
-    """Olayın geldiği sohbet: özelde PRIVATE, grup ve kanalda @kullanıcıadı ya da başlık. Satır içi aramada Telegram yalnız sohbetin
-    türünü bildirir: PRIVATE botla, KİŞİ başka biriyle, BOT başka botla olan özel sohbettir; tür gelmezse INLINE."""
+    """Olayın geldiği sohbet: türünün simgesi ve @kullanıcıadı, yoksa başlığı (`👥 @grup`, `📢 Kanal`, özelde `💬 PRIVATE`). Satır içi
+    aramada Telegram sohbetin yalnız türünü bildirir; simgenin yanına türün adı yazılır."""
     if isinstance(event, events.InlineQuery.Event):
-        return ARAMA_YERI.get(type(event.query.peer_type), "INLINE")
+        return " ".join(ARAMA_YERI.get(type(event.query.peer_type), ("🔍", "INLINE")))
     if getattr(event, "is_private", True):
-        return "PRIVATE"
+        return " ".join(OZEL)
     try:
         sohbet = await event.get_chat()
     except Exception:
         sohbet = None
-    return nick_ver(sohbet) or getattr(sohbet, "title", None) or "GRUP"
+    simge, tur = KANAL if getattr(sohbet, "broadcast", False) else GRUP
+    return f"{simge} {nick_ver(sohbet) or getattr(sohbet, 'title', None) or tur}"
 
 
 async def kanal_uyesi_mi(client, kanal: str, kisi_id: int) -> bool:

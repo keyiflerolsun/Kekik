@@ -23,16 +23,16 @@ ADLAR = {
 
 class OlaySatiriTesti(TestCase):
     def test_mesaj_hep_ayni_hucrede_baslar(self):
-        beklenen = cell_len(olay_satiri("PRIVATE", 9, "Ad", "").plain)
+        beklenen = cell_len(olay_satiri("💬 PRIVATE", 9, "Ad", "").plain)
         for ad, kisi in ADLAR.items():
             with self.subTest(ad):
-                self.assertEqual(cell_len(olay_satiri("PRIVATE", 9, kisi, "/start").plain.removesuffix("/start")), beklenen)
+                self.assertEqual(cell_len(olay_satiri("💬 PRIVATE", 9, kisi, "/start").plain.removesuffix("/start")), beklenen)
 
     def test_uzun_ad_kirpilir(self):
-        satir = olay_satiri("PRIVATE", 9, ADLAR["uzun"], "/start").plain
+        satir = olay_satiri("💬 PRIVATE", 9, ADLAR["uzun"], "/start").plain
         self.assertIn("Sütuna Sığmayan Uzu… /start", satir)
-        self.assertIn("Yirmi Harflik Bir Ad /start", olay_satiri("PRIVATE", 9, ADLAR["tam sığan"], "/start").plain)
-        self.assertNotIn("\u200d…", olay_satiri("PRIVATE", 9, ADLAR["sınırda ZWJ"], "/start").plain)
+        self.assertIn("Yirmi Harflik Bir Ad /start", olay_satiri("💬 PRIVATE", 9, ADLAR["tam sığan"], "/start").plain)
+        self.assertNotIn("\u200d…", olay_satiri("💬 PRIVATE", 9, ADLAR["sınırda ZWJ"], "/start").plain)
 
     def test_tur_rengi(self):
         """Komut değerinden, düğme komuttan rengiyle ayrılır; satırın metni değişmez."""
@@ -43,8 +43,8 @@ class OlaySatiriTesti(TestCase):
             ("... tamam", [("... tamam", "bold")]), ("!!!", [("!!!", "bold")]),
         ):
             with self.subTest(metin):
-                satir = olay_satiri("PRIVATE", 9, "Ad", metin)
-                bas   = cell_len(olay_satiri("PRIVATE", 9, "Ad", "").plain)
+                satir = olay_satiri("💬 PRIVATE", 9, "Ad", metin)
+                bas   = len(olay_satiri("💬 PRIVATE", 9, "Ad", "").plain)
                 self.assertEqual([(satir.plain[p.start : p.end], str(p.style)) for p in satir.spans if p.start >= bas and p.end > p.start], renkler)
 
 

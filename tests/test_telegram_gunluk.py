@@ -43,17 +43,19 @@ class GunlukTesti(BotKurulumu):
         olay.data       = b"urun:12"
         olay.is_private = False
         for chat, sohbet in (
-            (RuntimeError("erişim yok"), "GRUP"),
-            (None, "GRUP"),
-            (SimpleNamespace(username="ornek_grup", title="Örnek"), "@ornek_grup"),
-            (SimpleNamespace(username=None, title="Örnek"), "Örnek"),
-            (SimpleNamespace(username=None, title=None), "GRUP"),
+            (RuntimeError("erişim yok"), "👥 GRUP"),
+            (None, "👥 GRUP"),
+            (SimpleNamespace(username="ornek_grup", title="Örnek"), "👥 @ornek_grup"),
+            (SimpleNamespace(username=None, title="Örnek"), "👥 Örnek"),
+            (SimpleNamespace(username="ornek_kanal", title="Örnek", broadcast=True), "📢 @ornek_kanal"),
+            (SimpleNamespace(username=None, title="Örnek", broadcast=True), "📢 Örnek"),
+            (SimpleNamespace(username=None, title=None), "👥 GRUP"),
         ):
             with self.subTest(sohbet):
                 olay.get_chat = AsyncMock(side_effect=[chat])
                 await bot.log_yolla(olay)
                 await asyncio.wait(bot._gunlukler)
-                self.assertEqual(olay.client.send_message.await_args.args[1], f"👤 @kisi\n🆔 `9`\n💬 {sohbet}\n🔘 `urun:12`")
+                self.assertEqual(olay.client.send_message.await_args.args[1], f"👤 @kisi\n🆔 `9`\n{sohbet}\n🔘 `urun:12`")
 
     def _calisan_bot(self, kapat):
         """Bağlantısı sahte bot: `kapat` çalışırken beklenir, dönünce bot kapanır."""
@@ -137,13 +139,13 @@ class GunlukTesti(BotKurulumu):
         olay.get_chat   = AsyncMock(return_value=None)
         olay.client     = MagicMock(send_message=AsyncMock())
         for tur, sohbet in (
-            (types.InlineQueryPeerTypeSameBotPM(), "PRIVATE"),
-            (types.InlineQueryPeerTypePM(), "KİŞİ"),
-            (types.InlineQueryPeerTypeBotPM(), "BOT"),
-            (types.InlineQueryPeerTypeChat(), "GRUP"),
-            (types.InlineQueryPeerTypeMegagroup(), "GRUP"),
-            (types.InlineQueryPeerTypeBroadcast(), "KANAL"),
-            (None, "INLINE"),
+            (types.InlineQueryPeerTypeSameBotPM(), "💬 PRIVATE"),
+            (types.InlineQueryPeerTypePM(), "👤 KİŞİ"),
+            (types.InlineQueryPeerTypeBotPM(), "🤖 BOT"),
+            (types.InlineQueryPeerTypeChat(), "👥 GRUP"),
+            (types.InlineQueryPeerTypeMegagroup(), "👥 GRUP"),
+            (types.InlineQueryPeerTypeBroadcast(), "📢 KANAL"),
+            (None, "🔍 INLINE"),
         ):
             with self.subTest(sohbet), patch("Kekik.telegram.gunluk.konsol.log") as yaz:
                 olay.query = SimpleNamespace(peer_type=tur)
