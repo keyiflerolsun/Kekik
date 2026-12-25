@@ -21,6 +21,7 @@ import { kart } from "kekik-panel/JS/bilesen.js";
 
 `kekik-panel` adını `Kekik.paket` derlemede çözer.
 
+<!-- {% raw %} -->
 ```jinja
 {% from "kekik_panel/bilesen.html.j2" import kart, satirlar %}
 
@@ -28,6 +29,7 @@ import { kart } from "kekik-panel/JS/bilesen.js";
   {{ satirlar([{"ad" : "Örnek", "sag" : "12"}]) }}
 {% endcall %}
 ```
+<!-- {% endraw %} -->
 
 ## Makrolar
 
