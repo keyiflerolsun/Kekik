@@ -1,4 +1,4 @@
-# ! Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
+# Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
 import re
 
@@ -21,11 +21,6 @@ class Packer:
             r"\}\('(.*)',\s*(\d+),\s*(\d+),\s*'(.*?)'\.split\('\|'\)",
             re.IGNORECASE | re.MULTILINE | re.DOTALL
         ),
-        # Daha gevşek pattern
-        re.compile(
-            r"\}\s*\(\s*['\"](.*?)['\"],\s*(\d+),\s*(\d+),\s*['\"](.+?)['\"]\.split\(['\"]\\?\|['\"]\)",
-            re.IGNORECASE | re.MULTILINE | re.DOTALL
-        ),
         # Eval formatı
         re.compile(
             r"eval\(function\(p,a,c,k,e,(?:r|d|)\)\{.*?return p\}(.*?\.split\('\|'\))",
@@ -33,11 +28,8 @@ class Packer:
         )
     ]
 
-    # Kelime değiştirme deseni
-    REPLACE_PATTERN = re.compile(
-        r"\b\w+\b",
-        re.IGNORECASE | re.MULTILINE
-    )
+    # Kelime değiştirme deseni: JS paketleyicisinin `\w`'si ASCII'dir, "ü1ç" içindeki `1` ayrı bir koddur
+    REPLACE_PATTERN = re.compile(r"\b\w+\b", re.ASCII)
 
     # Alfabeler
     ALPHABET = {
@@ -69,18 +61,6 @@ class Packer:
                     break
 
         if not match:
-            # Son çare: daha serbest bir string arama 
-            if "'.split('|')" in source or '".split("|")' in source:
-                # Manuel olarak parçalama işlemi yap
-                try:
-                    # Basit bir yaklaşım, çoğu vakada çalışır
-                    parts = re.findall(r"\((['\"](.*?)['\"],\s*(\d+),\s*(\d+),\s*['\"](.*?)['\"]\.split", source)
-                    if parts:
-                        payload, radix, count, symtab = parts[0][1:]
-                        return payload, symtab.split("|"), int(radix), int(count)
-                except Exception:
-                    pass
-
             raise ValueError("Invalid P.A.C.K.E.R. source format. Pattern not found.")
 
         # Eval formatını işle
@@ -125,7 +105,7 @@ class Packer:
             selector = 52
 
         # Alfabeden karakter-indeks sözlüğü oluştur
-        char_dict = {char: idx for idx, char in enumerate(Packer.ALPHABET[selector])}
+        char_dict = {char : idx for idx, char in enumerate(Packer.ALPHABET[selector])}
 
         # Değeri dönüştür
         result = 0
@@ -134,7 +114,7 @@ class Packer:
             result += digit * (base ** index)
 
         return result
-    
+
     @staticmethod
     def lookup_symbol(match: re.Match, symtab: list[str], radix: int) -> str:
         """Sembolleri arar ve yerine koyar."""
@@ -169,7 +149,7 @@ class Packer:
 
             # Kelimeleri değiştir ve sonucu döndür
             return Packer.REPLACE_PATTERN.sub(
-                lambda match: Packer.lookup_symbol(match, symtab, radix), 
+                lambda match: Packer.lookup_symbol(match, symtab, radix),
                 payload
             )
         except Exception as e:
@@ -188,7 +168,7 @@ class Packer:
             if pattern.search(source):
                 return True
 
-        # Yaygın belirteçleri kontrol et
+        # Yaygın token'ları kontrol et
         indicators = [
             ".split('|')",
             '.split("|")',
