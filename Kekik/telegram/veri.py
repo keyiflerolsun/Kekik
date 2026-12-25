@@ -28,6 +28,13 @@ class UyeDB:
         """{uye_id: {uye_nick, uye_adi, komut_say}}; üye yoksa boş sözlük."""
         raise NotImplementedError
 
+    async def ileti_ekle(self, yetkili: int, ileti_id: int, uye_id: int) -> None:
+        """Yetkiliye giden kopyanın hangi üyeden geldiği."""
+        raise NotImplementedError
+
+    async def ileten_ver(self, yetkili: int, ileti_id: int) -> int | None:
+        raise NotImplementedError
+
     async def kullanici_idleri(self) -> list[int]:
         return list(await self.tum_uyeler())
 
@@ -97,6 +104,13 @@ class TinyUyeDB(UyeDB):
     async def tum_uyeler(self) -> dict[int, dict]:
         return {kayit["uye_id"] : _uye_satiri(kayit) for kayit in self.db.search(self.sorgu.uye_id.exists())}
 
+    async def ileti_ekle(self, yetkili: int, ileti_id: int, uye_id: int) -> None:
+        self.db.table("iletiler").insert({"yetkili" : yetkili, "ileti_id" : ileti_id, "uye_id" : uye_id})
+
+    async def ileten_ver(self, yetkili: int, ileti_id: int) -> int | None:
+        kayit = self.db.table("iletiler").get((self.sorgu.yetkili == yetkili) & (self.sorgu.ileti_id == ileti_id))
+        return kayit["uye_id"] if kayit else None
+
 
 class MongoUyeDB(UyeDB):
     """`Telegram` veritabanında botun adıyla koleksiyon. Eski kayıtlarda uye_id metin olabilir: sorgu iki türü de arar.
@@ -107,6 +121,7 @@ class MongoUyeDB(UyeDB):
     def __init__(self, uri: str, koleksiyon: str, veritabani: str = "Telegram"):
         self.client                  = AsyncMongoClient(uri)
         self.collection : Collection = self.client[veritabani][koleksiyon]
+        self.iletiler   : Collection = self.client[veritabani][f"{koleksiyon}_iletiler"]
 
     @cached_property
     def _ekleme(self) -> asyncio.Lock:
@@ -135,3 +150,10 @@ class MongoUyeDB(UyeDB):
     async def tum_uyeler(self) -> dict[int, dict]:
         kayitlar = await self.collection.find({"uye_id" : {"$exists" : True}}, {"_id" : 0}).to_list(length=None)
         return {kayit["uye_id"] : _uye_satiri(kayit) for kayit in kayitlar}
+
+    async def ileti_ekle(self, yetkili: int, ileti_id: int, uye_id: int) -> None:
+        await self.iletiler.insert_one({"yetkili" : yetkili, "ileti_id" : ileti_id, "uye_id" : uye_id})
+
+    async def ileten_ver(self, yetkili: int, ileti_id: int) -> int | None:
+        kayit = await self.iletiler.find_one({"yetkili" : yetkili, "ileti_id" : ileti_id}, {"_id" : 0})
+        return kayit["uye_id"] if kayit else None

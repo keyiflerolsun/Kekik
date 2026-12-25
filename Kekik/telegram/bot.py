@@ -8,6 +8,7 @@ from .ayar               import Ayar, kullanici_adi
 from .bekci              import takilma_bekcisi
 from .gorunum            import acilis
 from .gunluk             import Gunluk
+from .iletim             import Iletim
 from .komut              import Komutlar
 from .uye                import kanal_uyesi_mi
 from .veri               import UyeDB, TinyUyeDB, MongoUyeDB
@@ -21,7 +22,7 @@ KAPANIS_BEKLEME = 4
 GUNLUK_BEKLEME  = 4
 
 
-class Bot(Komutlar, Gunluk):
+class Bot(Komutlar, Gunluk, Iletim):
     """Bir Telegram botu: ayar, istemci, üye veritabanı ve eklentiler. Botun `Robot/__init__.py`'si `bot = Bot()` kurar,
     eklentiler `from Robot import bot` ile alır; `basla.py` yalnız `bot.calistir()` çağırır.
 
