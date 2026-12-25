@@ -27,7 +27,7 @@ SURELI     = ("video_note", "voice", "video", "audio")
 DUZENLEME  = "✏️"
 ILETILEN   = "↪️"
 BILINMEYEN = "📦"
-SIMGELER   = {"🔘", DUZENLEME, BILINMEYEN} | {simge for simge, _ in MEDYA.values()}  # LOG_ID iletisinde 📝 yerine geçenler
+SIMGELER   = {"🔘", "🔍", DUZENLEME, BILINMEYEN} | {simge for simge, _ in MEDYA.values()}  # LOG_ID iletisinde 📝 yerine geçenler
 
 
 def _ayrinti(mesaj, tur: str) -> str:

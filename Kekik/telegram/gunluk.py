@@ -9,9 +9,11 @@ from .gorunum     import olay_satiri
 from .konum       import konum_adresi
 from .uye         import kullanici_bilgi, mansiyon, sohbet_adi
 from collections  import deque
+from contextlib   import suppress
 import asyncio
 
-METIN_SINIRI = 3500  # Telegram iletisi en çok 4096 karakterdir; kalanı kişi, sohbet ve kaynak satırlarına yeter.
+METIN_SINIRI  = 3500  # Telegram iletisi en çok 4096 karakterdir; kalanı kişi, sohbet ve kaynak satırlarına yeter.
+ARAMA_BEKLEME = 5  # Satır içi arama her tuşta gelir; üye bu kadar saniye durunca yazdığı son hâli LOG_ID'ye gider.
 
 
 class Gunluk:
@@ -21,6 +23,8 @@ class Gunluk:
         self._girdi     = girdi_gunlugu
         self._yazilan   = deque(maxlen=512)  # son mesajlar ve albümler: aynı mesajı eklenti de yollarsa ikinci kayıt olmaz
         self._gunlukler = set()  # süren kayıtlar; başvurusu tutulmayan görev yarıda silinebilir
+        self._aramalar  = {}  # üye → yazmayı bırakmasını bekleyen arama kaydı
+        self._kapaniyor = asyncio.Event()
 
     def _girdileri_bagla(self) -> None:
         """Eklentilerden önce bağlanır: uzun süren ya da düşen eklenti kaydı geciktirmez."""
@@ -42,14 +46,15 @@ class Gunluk:
         self._yazilan.append(anahtar)
         return True
 
-    def _arkada(self, kayit) -> None:
+    def _arkada(self, kayit) -> asyncio.Task:
         gorev = asyncio.create_task(kayit)
         self._gunlukler.add(gorev)
         gorev.add_done_callback(self._gunlukler.discard)
+        return gorev
 
     async def log_yolla(self, event) -> None:
         """Olayı konsola ve LOG_ID'ye yazar, gönderen insan ise üye tablosuna işler; medyanın aslı da LOG_ID'ye iletilir. Inline sorgu her
-        tuşta gelir: yalnız konsola yazılır, üye tablosu ve LOG_ID'ye gitmez. LOG_ID iletisi arka planda gider, üyenin yanıtı onu
+        tuşta gelir: konsola hepsi, LOG_ID'ye yalnız son hâli yazılır, üye tablosuna işlenmez. LOG_ID iletisi arka planda gider, üyenin yanıtı onu
         beklemez; konumun adresi dışarıdan sorulduğu için konumda bütün kayıt arka plandadır."""
         mesaj = getattr(event, "message", None) if isinstance(event, events.NewMessage.Event) else None
         if self._girdi and mesaj and not self._ilk_mi(event.chat_id, mesaj.id, mesaj.edit_date):
@@ -57,7 +62,25 @@ class Gunluk:
         if mesaj and mesaj.geo:
             self._arkada(self._konumu_yaz(event, mesaj))
         elif ileti := await self._yaz(event, olay_metni(event), mesaj):
-            self._arkada(self._gunluge_ilet(event.client, *ileti))
+            if isinstance(event, events.InlineQuery.Event):
+                self._aramayi_beklet(event, *ileti)
+            else:
+                self._arkada(self._gunluge_ilet(event.client, *ileti))
+
+    def _aramayi_beklet(self, event, *ileti) -> None:
+        """Üyenin yeni sorgusu bekleyen öncekinin yerine geçer. Boş sorgu ve sonuçların devamı (`offset`) yeni arama değildir."""
+        if not event.text.strip() or event.offset:
+            return
+        if onceki := self._aramalar.get(event.sender_id):
+            onceki.cancel()
+        self._aramalar[event.sender_id] = self._arkada(self._aramayi_ilet(event, *ileti))
+
+    async def _aramayi_ilet(self, event, *ileti) -> None:
+        with suppress(TimeoutError):
+            async with asyncio.timeout(ARAMA_BEKLEME):
+                await self._kapaniyor.wait()
+        del self._aramalar[event.sender_id]
+        await self._gunluge_ilet(event.client, *ileti)
 
     async def _konumu_yaz(self, event, mesaj) -> None:
         adres = await konum_adresi(mesaj.geo.lat, mesaj.geo.long) if hasattr(mesaj.geo, "lat") else None
@@ -81,7 +104,7 @@ class Gunluk:
         kaynak   = iletilen_kaynak(mesaj)
         satir    = f"{ILETILEN} {kaynak} · {metin}" if kaynak else metin
         konsol.log(satir, {"kişi" : kisi_adi, "id" : str(uye_id), "sohbet" : sohbet}, prepared=olay_satiri(sohbet, uye_id, kisi_adi, satir))
-        if inline or not self.ayar.log_id:
+        if not self.ayar.log_id:
             return None
 
         medya = mesaj if medya_metni(mesaj) else None

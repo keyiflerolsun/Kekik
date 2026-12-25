@@ -148,6 +148,7 @@ class Bot(Komutlar, Gunluk, Iletim):
 
     async def _kopar(self) -> None:
         """Bekleyen günlük iletilerini gönderip bağlantıyı kapatır; süresinde gitmeyen iletiden vazgeçilir."""
+        self._kapaniyor.set()
         if self._gunlukler:
             _, kalan = await asyncio.wait(self._gunlukler, timeout=GUNLUK_BEKLEME)
             if kalan:

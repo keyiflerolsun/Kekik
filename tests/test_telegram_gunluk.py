@@ -7,6 +7,7 @@ from unittest.mock           import AsyncMock, MagicMock, patch
 from telethon                import events
 from telethon.tl             import types
 from types                   import SimpleNamespace
+from dataclasses             import replace
 from functools               import partial
 from time                    import monotonic
 from tests.test_telegram_bot import BotKurulumu, mesaj
@@ -132,12 +133,16 @@ class GunlukTesti(BotKurulumu):
         self.assertEqual([cagri.args[1] for cagri in yaz.call_args_list if cagri.args[0] == "Günlük iletileri gönderilemeden kapandı"], [{"kalan" : 1}])
         self.assertEqual((sira, bot._gunlukler), (["kopar"], set()))
 
-    async def test_inline_yalniz_konsola(self):
-        bot             = self.bot()
-        olay            = MagicMock(spec=events.InlineQuery.Event, text="kitap", sender_id=9, is_private=True)
-        olay.get_sender = AsyncMock(return_value=SimpleNamespace(id=9, username="kisi", first_name="Kişi", last_name=None, bot=False, is_self=False))
+    def _arama(self, metin="kitap", uye=9, tur=None, offset=""):
+        olay            = MagicMock(spec=events.InlineQuery.Event, text=metin, offset=offset, sender_id=uye, is_private=True)
+        olay.query      = SimpleNamespace(peer_type=tur)
+        olay.get_sender = AsyncMock(return_value=SimpleNamespace(id=uye, username="kisi", first_name="Kişi", last_name=None, bot=False, is_self=False))
         olay.get_chat   = AsyncMock(return_value=None)
-        olay.client     = MagicMock(send_message=AsyncMock())
+        olay.client     = self.istemci
+        return olay
+
+    async def test_inline_sohbet_turu(self):
+        bot, self.istemci = self.bot(), MagicMock(send_message=AsyncMock())
         for tur, sohbet in (
             (types.InlineQueryPeerTypeSameBotPM(), "💬 PRIVATE"),
             (types.InlineQueryPeerTypePM(), "👤 KİŞİ"),
@@ -148,11 +153,48 @@ class GunlukTesti(BotKurulumu):
             (None, "🔍 INLINE"),
         ):
             with self.subTest(sohbet), patch("Kekik.telegram.gunluk.konsol.log") as yaz:
-                olay.query = SimpleNamespace(peer_type=tur)
-                await bot.log_yolla(olay)
+                await bot.log_yolla(self._arama(tur=tur))
                 self.assertEqual(yaz.call_args.args, ("🔍 kitap", {"kişi" : "@kisi", "id" : "9", "sohbet" : sohbet}))
         bot.db.ekle.assert_not_awaited()
-        olay.client.send_message.assert_not_awaited()
+
+    async def test_inline_son_hali_gider(self):
+        """Her tuş konsola, üyenin durduğunda kalan son hâli LOG_ID'ye yazılır; üyeler birbirinin aramasını silmez."""
+        bot, self.istemci = self.bot(), MagicMock(send_message=AsyncMock())
+        grup              = types.InlineQueryPeerTypeMegagroup()
+        with patch("Kekik.telegram.gunluk.ARAMA_BEKLEME", .05), patch("Kekik.telegram.gunluk.konsol.log") as yaz:
+            for olay in (
+                self._arama(""), self._arama("ki"), self._arama("masa", uye=8), self._arama("kitap", tur=grup),
+                self._arama("kitap", offset="50"), self._arama(" ")
+            ):
+                await bot.log_yolla(olay)
+            self.istemci.send_message.assert_not_awaited()
+            await asyncio.wait(bot._gunlukler)
+            await bot.log_yolla(self._arama("defter"))
+            await asyncio.wait(bot._gunlukler)
+        self.assertEqual(yaz.call_count, 7)
+        self.assertEqual([cagri.args[1] for cagri in self.istemci.send_message.await_args_list], [
+            "👤 @kisi\n🆔 `8`\n🔍 INLINE\n🔍 `masa`",
+            "👤 @kisi\n🆔 `9`\n👥 GRUP\n🔍 `kitap`",
+            "👤 @kisi\n🆔 `9`\n🔍 INLINE\n🔍 `defter`",
+        ])
+        self.assertEqual((bot._aramalar, bot._gunlukler), ({}, set()))
+
+    async def test_inline_log_kanali_yoksa_beklemez(self):
+        bot, self.istemci = self.bot(), MagicMock(send_message=AsyncMock())
+        bot.ayar          = replace(bot.ayar, log_id=None)
+        await bot.log_yolla(self._arama())
+        self.assertEqual((bot._aramalar, bot._gunlukler), ({}, set()))
+
+    async def test_kapanista_bekleyen_arama_gider(self):
+        async def kapat(bot, sira):
+            await bot.log_yolla(self._arama())
+
+        bot, sira    = self._calisan_bot(kapat)
+        self.istemci = MagicMock(send_message=AsyncMock(side_effect=lambda *_: sira.append("günlük")))
+        basla        = monotonic()
+        await bot._calis()
+        self.assertLess(monotonic() - basla, 1)
+        self.assertEqual(sira, ["günlük", "kopar"])
 
 
 if __name__ == "__main__":
