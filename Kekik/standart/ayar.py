@@ -1,0 +1,88 @@
+# Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
+
+"""Proje ayarı: depo kökündeki `standart.toml`. Ayar yalnız depoya özgü yolu ve gerekçeli içerik istisnasını taşır; eşikler kit
+sabitidir. Dosyası olmayan depo tek projedir (kök), frontend'i yoktur.
+
+    team_traces = ["\\bOTURUM-\\d+"]                  # projenin kendi iz kalıpları (yorum izi), bütün projelerde
+    [[project]]
+    root        = "Uygulama"                          # depo köküne göre; yoksa "."
+    frontend    = "Public"                            # CSS, JS ve şablon kökü (proje köküne göre)
+    tokens      = "Paket.alt:Static/CSS/tokens.css"   # proje yolu ya da kurulu paketin dosyası
+    kit         = "Paket.alt"                         # tüketilen bileşen paketi; `tokens` paketten geliyorsa yazılmaz
+    breakpoints = "Public/Static/JS/kirilim.js"       # `BREAKPOINTS` dizisi
+    min_max_width = true                              # aralık sözdizimini tanımayan tarayıcı desteklenir: yalnız `min-width`, `max-width`
+    api_doc     = "KULLANIM.md"                       # yayımlanan kütüphanenin API belgesi: adı geçen işlev kullanılır
+    consumers   = ["Uygulama"]                        # bu projeyi içe aktaran kardeş projeler: oradaki kullanım sayılır
+    template_texts = true                             # metin sözlüğü yok, görünen metin şablonda yazılır
+    page_listeners = true                             # dinleyici sayfayla ölür (sayfa yerinde değişmez): `signal` aranmaz
+
+Bilinmeyen anahtar hata verir: yanlış yazılmış ayar sessizce varsayılana düşmez."""
+
+from importlib.util import find_spec
+from pathlib        import Path
+import tomllib
+
+FILE     = "standart.toml"
+DEFAULTS = {
+    "root"            : ".",
+    "frontend"        : None,
+    "extra_templates" : [],
+    "tokens"          : None,
+    "kit"             : None,
+    "print_styles"    : [],
+    "breakpoints"     : None,
+    "min_max_width"   : False,
+    "internal_layers" : [],
+    "boundary"        : [],
+    "transport"       : [],
+    "heavy"           : [],
+    "calendar"        : [],
+    "allowed_classes" : {},
+    "allowed_sets"    : {},
+    "api_doc"         : None,
+    "consumers"       : [],
+    "page_listeners"  : False,
+    "template_texts"  : False,
+}
+RESOLVED = ("tokens", "breakpoints")
+
+
+def package_root(package):
+    """Kurulu paketin dizini."""
+    spec = find_spec(package)
+    if spec is None or not spec.submodule_search_locations:
+        raise ValueError(f"{FILE}: paket bulunamadı: {package}")
+    return Path(next(iter(spec.submodule_search_locations)))
+
+
+def package_of(value):
+    """`Paket.alt:yol` değerinin paketi; proje köküne göre yolda ve boş değerde None."""
+    return value.partition(":")[0] if value and ":" in value else None
+
+
+def resolve(value):
+    """`Paket.alt:yol` kurulu paketin dosyasıdır (mutlak yol); öteki değer proje köküne göre yoldur."""
+    package = package_of(value)
+    return str(package_root(package) / value.partition(":")[2]) if package else value
+
+
+def projects(repo):
+    """Deponun projeleri: `(proje kökü, ayar)`; ayar `team_traces` alanını da taşır."""
+    repo = Path(repo)
+    data = tomllib.loads((repo / FILE).read_text("utf-8")) if (repo / FILE).is_file() else {}
+    if unknown := set(data) - {"team_traces", "project"}:
+        raise ValueError(f"{FILE}: bilinmeyen anahtar: {', '.join(sorted(unknown))}")
+    found = []
+    for entry in data.get("project", [{}]):
+        if unknown := set(entry) - set(DEFAULTS):
+            raise ValueError(f"{FILE}: bilinmeyen proje anahtarı: {', '.join(sorted(unknown))}")
+        merged = {**DEFAULTS, **entry, "team_traces" : data.get("team_traces", [])}
+        # Kitin JS'i ve şablonu ürün CSS'inin sınıfını yazabilir. Token'ları kurulu paketten alan proje o paketin kitini tüketir; kendi
+        # token'ıyla çizen proje kiti adıyla söyler
+        kit           = merged["kit"] or package_of(merged["tokens"])
+        merged["kit"] = package_root(kit) if kit else None
+        merged.update({key : resolve(merged[key]) for key in RESOLVED})
+        # Kardeşler kendiliğinden sayılmaz: aynı adlı dosyaları olan uygulamalar birbirinin ölü kodunu gizlerdi
+        merged["consumers"] = [repo / consumer for consumer in merged["consumers"]]
+        found.append((repo / merged["root"], merged))
+    return found

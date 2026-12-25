@@ -1,0 +1,5 @@
+# Kod standardının proje ayarı (Kekik.standart).
+
+[[project]]
+# Yayımlanan kütüphanenin API belgesi: işlevi depo dışındaki kullanıcı çağırır.
+api_doc = "KULLANIM.md"
