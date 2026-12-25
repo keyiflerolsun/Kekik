@@ -1,0 +1,75 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Token: zemin #2B2A29 ailesi, vurgu #EF7F1A (Kekik). Vurgu marka ve etkileşimde; seri (sıcak nötr) grafik çizgisinde, sütununda ve pay
+   çubuğunda: turuncu seri koyuda uyarı sarısıyla karışıyordu. Durum rengi (iyi, uyarı, kritik) yalnız durumu taşır, uyarı sarısı vurgu
+   turuncusundan ayrı (açık temada da; bütün yüzeylerde kontrast ≥4,5).
+   Ürünün ezebileceği değişkenler kimliğidir: --kp-vurgu (marka rengi), --kp-yazi ve --kp-mono (yazı ailesi; ürün kendi gömülü fontunu
+   @font-face ile verir). Boyut ölçeği, ağırlık ve eşit genişlikli rakam kitte sabittir. */
+
+/* Her renk iki değerlidir: light-dark(açık, koyu). Kök kendi `color-scheme`'ini yazmaz, sayfanınkini (`<meta name="color-scheme">`)
+   okur: "dark light" bildiren sayfa betiksiz de sistemin temasını izler, yalnız "dark" bildiren koyu kalır. Betikli sayfada
+   `data-tema` seçimi sayfanınkini ezer. Açıkta metin ve durum renkleri beyaz ve ikinci yüzeyde WCAG AA (küçük metin ≥ 4,5); vurgu
+   metinde okunsun diye koyulaşır, uyarı amberdir (ton 40°): zeytin (52°) yeşilden ayrılmıyordu. İkinci yüzey nötrdür: bej, beyaz kart
+   içinde ayrı renk okunuyordu */
+:root {
+    --kp-zemin:        light-dark(#f5f3f0, #151413);
+    --kp-zemin-isik:   light-dark(hsl(28 87% 52% / 0.06), hsl(28 87% 52% / 0.08));
+    --kp-yuzey:        light-dark(#ffffff, #1e1d1b);
+    --kp-yuzey-2:      light-dark(#f4f3f1, #272523);
+    --kp-yuzey-ust:    light-dark(#faf9f7, #1b1a18);
+    --kp-yuzey-katman: light-dark(hsl(30 20% 99% / 0.96), hsl(30 6% 11% / 0.96));
+    --kp-kenar:        light-dark(#e2ddd6, #2f2c29);
+    /* Çubuk ve halkanın boş izi saydam: kart, kutu ve seçili satır zemininin hepsinde seçilir (opak yüzey seçili satırda kayboluyordu) */
+    --kp-iz:           light-dark(hsl(30 15% 10% / 0.08), hsl(30 15% 100% / 0.1));
+    --kp-iz-parlak:    light-dark(hsl(30 15% 10% / 0.14), hsl(30 15% 100% / 0.16));
+    --kp-cizgi:        light-dark(hsl(0 0% 0% / 0.06), hsl(0 0% 100% / 0.05));
+    --kp-ust-zemin:    light-dark(hsl(30 20% 99% / 0.8), hsl(30 4% 8% / 0.8));
+    --kp-alt-zemin:    light-dark(#f0ede9, #1b1917);
+    --kp-alt-metin:    light-dark(#5c554d, #a8a097);
+    --kp-metin:        light-dark(#1d1b19, #efeae3);
+    --kp-metin-2:      light-dark(#5c554d, #a39b91);
+    --kp-metin-3:      light-dark(#6b645b, #968e84);
+    --kp-vurgu:        light-dark(#a14d05, #EF7F1A);
+    --kp-seri:         light-dark(#4a443d, #d8cfc3);
+    --kp-iyi:          light-dark(#046c4e, #34d399);
+    /* Metin dolgunun tonunda (hardal), 4,5:1 için koyulaşır (beyaza 5,8:1, alt çubuğa 5,0:1); zeytin #766500 dolguyla iki ayrı sarı
+       okunuyordu. Nokta, çubuk ve çizgi açık hardal tonu okur (beyaza 3,3:1) */
+    --kp-uyari:        light-dark(#855e00, #fbbf24);
+    --kp-uyari-dolgu:  light-dark(#b88300, #fbbf24);
+    --kp-kritik:       light-dark(#c81e1e, #f87171);
+    /* Işığın ve gölgenin ölçüsü de temaya göre değişir: öbür temanın katmanı saydamdır */
+    --kp-golge:        0 1px 0 light-dark(transparent, hsl(0 0% 100% / 0.03)) inset, 0 1px 2px light-dark(hsl(30 10% 20% / 0.06), transparent),
+                       0 10px 30px -18px light-dark(hsl(30 10% 20% / 0.3), #000);
+    --kp-sekme-golge:  inset 0 0 0 1px light-dark(hsl(0 0% 0% / 0.05), hsl(0 0% 100% / 0.05)),
+                       0 2px 8px light-dark(hsl(30 10% 20% / 0.12), transparent), 0 2px 10px light-dark(transparent, #0006);
+    --kp-kaydirma-golge: light-dark(hsl(30 10% 20% / 0.16), hsl(0 0% 0% / 0.6));
+    --kp-kart-isik:    light-dark(hsl(0 0% 100% / 0.4), hsl(0 0% 100% / 0.02));
+    --kp-uzerinde:     light-dark(hsl(0 0% 0% / 0.03), hsl(0 0% 100% / 0.025));
+    /* Girdi koyuda kartın içinde gömük (zemin tonu), açıkta beyaz: gri zeminli girdi beyaz kartta pasif gibi okunur. Anahtarın topu açık */
+    --kp-girdi-zemin:  light-dark(#ffffff, #151413);
+    --kp-top:          light-dark(#ffffff, #efeae3);
+}
+[data-tema="koyu"] { color-scheme: dark; }
+[data-tema="acik"] { color-scheme: light; }
+
+/* Temadan bağımsız ölçüler */
+:root {
+    --kp-odak:  var(--kp-vurgu);
+    /* Seçili satır ve hücrenin çerçevesi: dört kenarda ince vurgu, zeminle birlikte üzerine gelmeden ayrılır. Yalnız sol kenardaki
+       renkli çizgi satır başında durum işareti gibi okunuyordu */
+    --kp-secim-kenar: color-mix(in srgb, var(--kp-vurgu) 55%, transparent);
+    --kp-secim: inset 0 0 0 1px var(--kp-secim-kenar);
+    --kp-r-1: 4px; --kp-r-2: 6px; --kp-r-3: 10px; --kp-r-4: 16px; --kp-r-5: 22px;
+    --kp-bosluk: 14px;
+    /* Yan yana liste, sorun ve tablo sütunlarının arası: alt alta duran kartlarda aynı */
+    --kp-sutun-ara: 28px;
+    /* Yazı boyu ölçeği: bileşen boyu yalnız buradan seçer. Her bileşen kendi boyunu yazınca bir sayfada 14 ayrı boy (10–28) ve 11 px
+       altı okunmaz etiketler oluşuyordu; taban 11 px */
+    --kp-boy-1: 12px; --kp-boy-2: 12px; --kp-boy-3: 13px; --kp-boy-4: 15px; --kp-boy-5: 18px; --kp-boy-6: 22px; --kp-boy-7: 28px;
+    --kp-alt-yukseklik: 28px;
+    /* İçerik eni 1920'ye kadar 1680 px, üstünde ekranın %86'sı (en çok 2240): sabit 1680 px 2560'ta iki yanda ~440 px boş bırakıyordu */
+    --kp-ana-en: clamp(1680px, 86vw, 2240px);
+    --kp-gecis: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    --kp-yazi: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --kp-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}

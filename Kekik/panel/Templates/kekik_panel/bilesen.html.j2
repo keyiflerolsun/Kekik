@@ -1,0 +1,84 @@
+{#- Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. -#}
+{#- Bileşen makroları: Static/JS/bilesen.js ile aynı HTML. Metin alanları otomatik kaçışlanır; HTML alanları (sag, orta, bas, hücre)
+    Markup olarak verilir, düz metin verilirse kaçışlanır. Pay çubuğu dışında satır içi stil yazılmaz: `style-src 'self'`
+    veren ve betiksiz sayfada da aynı çizilir. -#}
+
+{#- Seviye → durum sınıfı (bicim.js sinif); bilinmeyen seviye gri -#}
+{%- set SINIF = {"ok" : "kp-iyi", "iyi" : "kp-iyi", "uyari" : "kp-uyari", "kritik" : "kp-kritik"} -%}
+
+{%- macro sayi(n) -%}{{ "{:,}".format(n) | replace(",", ".") }}{%- endmacro -%}
+
+{#- " · " ayracı sonraki birime bağlanır: darda satır sonunda yetim "·" kalmaz -#}
+{%- macro ayracli(html) -%}{{ html | replace(" · ", " ·\u00a0") }}{%- endmacro -%}
+
+{%- macro kart(baslik, sag="", sinif="") -%}
+<section class="kp-kart{{ ' ' ~ sinif if sinif }}"><div class="kp-kart-bas"><h2>{{ baslik }}</h2>{% if sag %}<span class="kp-sag">{{ ayracli(sag) }}</span>{% endif %}</div>{{ caller() if caller }}</section>
+{%- endmacro -%}
+
+{#- Yolun bölü işaretinden sonra kırılması (bicim.js yolKir): baştaki bölü kırılım yeri değildir -#}
+{%- macro yol_kir(yol) -%}
+{%- set y = yol | string -%}{{ y[:1] }}{{ y[1:] | e | replace("/", "/<wbr>" | safe) }}
+{%- endmacro -%}
+
+{#- Öğe { ad, sag, sinif, pay, nokta, kod, alt, bas, orta }: alanlar bilesen.js satirlar ile aynı -#}
+{%- macro satir_adi(o) -%}
+{%- set metin %}{% if o.kod %}<span class="kp-kod">{{ yol_kir(o.ad) }}</span>{% else %}{{ o.ad }}{% endif %}{% if o.alt %}<small class="kp-satir-alt">{{ o.alt }}</small>{% endif %}{% endset -%}
+{%- set nokta %}{% if o.nokta %}<span class="kp-nokta {{ o.nokta }}"></span>{% endif %}{% endset -%}
+{%- if o.bas %}<span class="kp-satir-ad kp-basli"><span class="kp-satir-bas">{{ o.bas }}</span><span>{{ metin }}</span></span>
+{%- elif o.nokta and o.alt %}<span class="kp-satir-ad kp-noktali">{{ nokta }}<span>{{ metin }}</span></span>
+{%- else %}<span class="kp-satir-ad{{ ' kp-asili' if o.nokta }}">{{ nokta }}{{ metin }}</span>{% endif -%}
+{%- endmacro -%}
+
+{%- macro satir_sag(o) -%}
+<span class="kp-satir-sag{{ ' ' ~ o.sinif if o.sinif }}">{{ o.sag if o.sag is not none }}</span>
+{%- endmacro -%}
+
+{%- macro satirlar(ogeler, esner=false, sinif="") -%}
+<ul class="kp-satirlar{{ ' ' ~ sinif if sinif }}"{% if esner %} data-satir-esner{% endif %}>{% for o in ogeler %}<li class="kp-satir"{% if o.pay is defined and o.pay is not none %} data-pay style="--pay:{{ '%.1f' % ([o.pay, 100]|min) }}%"{% endif %}>{{ satir_adi(o) }}{% if o.orta is defined and o.orta is not none %}<span class="kp-satir-orta">{{ o.orta }}</span>{% endif %}{{ satir_sag(o) }}</li>{% endfor %}</ul>
+{%- endmacro -%}
+
+{#- Listenin dışında tek bağlantı satırı: ok, açılır satırın işaretinin yerinde -#}
+{%- macro bag_satir(o, adres) -%}
+<a class="kp-satir kp-satir-bag" href="{{ adres }}">{{ satir_adi(o) }}{{ satir_sag(o) }}<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+{%- endmacro -%}
+
+{#- Açılır satır; içerik caller(). Alt metinli ya da satır başı yuvalı adda açma oku en sağda (sorun satırındaki gibi), yalın adda adın
+    önünde. İçerikteki kimlikli öğeye giden bağlantı kapalı grubu betiksiz açar -#}
+{%- macro grup_satir(o, acik=false, sinif="") -%}
+{%- set ok %}<span class="kp-grup-ok"></span>{% endset -%}
+<details class="kp-grup-satir{{ ' ' ~ sinif if sinif }}"{% if acik %} open{% endif %}><summary class="kp-satir">
+{%- if o.bas or o.alt %}{{ satir_adi(o) }}{% else %}<span class="kp-satir-ad">{% if o.nokta %}<span class="kp-nokta {{ o.nokta }}"></span>{% endif %}{{ ok }}{{ o.ad }}</span>{% endif -%}
+{%- if o.sag %}{{ satir_sag(o) }}{% endif %}{% if o.bas or o.alt %}{{ ok }}{% endif %}</summary>{{ caller() if caller }}</details>
+{%- endmacro -%}
+
+{%- macro sik_izgara(hucreler, sinif="") -%}
+<div class="kp-sik-izgara{{ ' ' ~ sinif if sinif }}">{% for h in hucreler %}{{ h }}{% endfor %}</div>
+{%- endmacro -%}
+
+{#- Sık ızgaranın hücresi { ad, nokta, kod, sag } -#}
+{%- macro sik_hucre(o) -%}
+<div class="kp-sik-hucre"><span class="kp-nokta {{ o.nokta }}"></span><span class="kp-isim{{ ' kp-kod' if o.kod }}">{{ o.ad }}</span>{% if o.sag %}<small>{{ o.sag }}</small>{% endif %}</div>
+{%- endmacro -%}
+
+{%- macro sutun_sinifi(s) -%}
+{%- set adlar = (["kp-sayi"] if s.sayi else []) + (["kp-eylem"] if s.eylem else []) + (["kp-genis"] if s.genis else []) -%}
+{%- if adlar %} class="{{ adlar | join(' ') }}"{% endif -%}
+{%- endmacro -%}
+
+{#- siki, ikili ve boş alt hücre: bilesen.js tablo ile aynı; en çok 12 sütun -#}
+{%- macro tablo(sutunlar, satirlar, bos="Kayıt yok", siki=false, ikili=false) -%}
+{%- if not satirlar -%}<p class="kp-bos">{{ bos }}</p>{%- else -%}
+{%- set bas %}{% for s in sutunlar %}<th scope="col"{{ sutun_sinifi(s) }}>{{ s.ad }}</th>{% endfor %}{% endset -%}
+<div class="kp-tablo-kap" data-sutun="{{ sutunlar | length }}"><table class="kp-tablo{{ ' kp-tablo-siki' if siki }}{{ ' kp-tablo-ikili' if ikili }}"><thead><tr>{{ bas }}</tr>{% if ikili %}<tr class="kp-es" aria-hidden="true">{{ bas }}</tr>{% endif %}</thead><tbody>
+{%- for r in satirlar %}<tr>{% for h in r %}{% set s = sutunlar[loop.index0] %}<td{{ sutun_sinifi(s) }}{% if s.alt %} data-alt{% endif %}{% if not loop.first and not s.eylem and s.ad and s.etiket is not false %} data-etiket="{{ s.ad }}"{% endif %}{% if s.alt and h | string in ["", "—"] %} data-bos{% endif %}>{% if loop.first %}<div class="kp-tablo-ad">{{ ayracli(h) }}</div>{% else %}{{ ayracli(h) }}{% endif %}</td>{% endfor %}</tr>{% endfor -%}
+</tbody></table></div>
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro iskelet_satirlar(n=5) -%}
+<div class="kp-isk-satirlar" aria-busy="true" aria-label="Yükleniyor">{% for i in range(n) %}<div class="kp-isk-satir"><i class="kp-isk-parca"></i><b class="kp-isk-parca"></b><em class="kp-isk-parca"></em></div>{% endfor %}</div>
+{%- endmacro -%}
+
+{%- macro iskelet_kart(baslik, sinif="", n=4) -%}
+<section class="kp-kart{{ ' ' ~ sinif if sinif }}" aria-busy="true"><div class="kp-kart-bas"><h2>{{ baslik }}</h2><span class="kp-sag">yükleniyor</span></div>{{ iskelet_satirlar(n) }}</section>
+{%- endmacro -%}

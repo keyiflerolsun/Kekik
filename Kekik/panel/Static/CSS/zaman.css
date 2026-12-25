@@ -1,0 +1,86 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Zaman grafiği: her seri kendi şeridinde, ortak zaman ekseni ve imleç. Seri çizgisi her zaman seri renginde (--kp-seri); durum
+   rengi yalnız eşiği aşan parçada, tepe noktasında ve sorunlu serinin değerinde. Sağlıklı eşikli seri yeşil çizilince kardeş
+   grafikler aynı girdide farklı renk alıyordu (tek CT grafiğinde üç yeşil, üç nötr). Veri yokken gri */
+.kp-zg { margin: 0; outline: none; border-radius: var(--kp-r-2); container-type: inline-size; }
+.kp-zg:focus-visible { outline: 2px solid var(--kp-odak); outline-offset: 4px; }
+.kp-zg-serit { --kp-d: var(--kp-seri); --kp-dd: var(--kp-seri); }
+.kp-zg-serit.kp-gri { --kp-d: var(--kp-metin-3); --kp-dd: var(--kp-metin-3); }
+.kp-zg-serit + .kp-zg-serit { margin-top: 8px; }
+/* Dar ekranda değer ve fark tam kalır, "en yüksek" sığmazsa alt satıra iner */
+.kp-zg-bas { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; font-size: var(--kp-boy-2); color: var(--kp-metin-2); font-variant-numeric: tabular-nums; }
+.kp-zg-bas > span { flex: none; }
+.kp-zg-bas strong { flex: none; font-size: var(--kp-boy-4); color: var(--kp-metin); }
+/* Durum rengi adıyla: şerit --kp-d'yi seri rengine çevirir, sorunlu serinin değeri nötr kalıyordu */
+.kp-zg-serit.kp-uyari .kp-zg-bas strong { color: var(--kp-uyari); }
+.kp-zg-serit.kp-kritik .kp-zg-bas strong { color: var(--kp-kritik); }
+.kp-zg-bas small { white-space: nowrap; color: var(--kp-metin-3); font-size: var(--kp-boy-2); }
+.kp-zg-bas .kp-zg-tepe-yazi { margin-left: auto; flex: none; }
+/* Kendi satırına inen uzun tepe yazısı ("en yüksek · eşik · yavaş istek") satırdan geniş olunca ayraçtan sarar: 320'de 14 px taşıyordu */
+@container (max-width: 360px) { .kp-zg-bas .kp-zg-tepe-yazi { flex: 0 1 auto; min-width: 0; text-align: right; white-space: normal; } .kp-zg-bas .kp-zg-esik { white-space: nowrap; } }
+/* Dar grafikte aralık 6 px: "en yüksek" kısaltılmaz, 320'de 1 px için alt satıra iniyordu (Ağ sorgu) */
+@container (max-width: 360px) { .kp-zg-bas { column-gap: 6px; } }
+.kp-zg-alan { position: relative; height: var(--kp-zg-boy, 52px); margin-top: 3px; touch-action: pan-y; cursor: crosshair; }
+/* SVG kabın içinde mutlak: esneyen kapta yüksekliği SVG'nin en-boy oranı değil şerit belirler */
+.kp-zg-alan svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.kp-zg-izgara { stroke: var(--kp-kenar); stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
+.kp-zg-esik-cizgi { stroke: var(--kp-metin-3); stroke-opacity: 0.55; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.kp-zg-dolgu { fill: var(--kp-dd); fill-opacity: 0.1; stroke: none; }
+.kp-zg-cizgi { fill: none; stroke: var(--kp-dd); stroke-width: 1.8; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+/* Eşiğe ulaşan parça: seri sorunluysa kendi durum renginde, değilse uyarı */
+.kp-zg-serit { --kp-asim: var(--kp-uyari-dolgu); }
+.kp-zg-serit.kp-kritik { --kp-asim: var(--kp-kritik); }
+.kp-zg-asim { fill: none; stroke: var(--kp-asim); stroke-width: 1.8; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.kp-zg-tepe.kp-asim { background: var(--kp-asim); }
+.kp-zg-onceki { fill: none; stroke: var(--kp-metin-3); stroke-opacity: 0.6; stroke-width: 1.2; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+/* Eksen etiketleri çizimin solundaki olukta: çizimin içindeyken 40 px şeritte eğri "%0", "0" etiketlerinin üstünden geçiyordu.
+   Oluk en uzun kısa sayı ("700 bin", 12 px'te ~44 px) ve 6 px aralık kadar: dar olukta etiket kart dolgusuna taşıyordu; x ekseni de
+   oluktan sonra başlar, zaman etiketleri çizimle hizalı */
+.kp-zg { --kp-zg-oluk: 50px; }
+/* Sağda işaret payı: son noktadaki tepe ve imleç noktası (9 px) çizim alanının dışına yarım taşıyordu */
+.kp-zg:not(.kp-mini, .kp-iskelet) :is(.kp-zg-alan, .kp-zg-x) { margin-left: var(--kp-zg-oluk); margin-right: 5px; }
+/* Ölçeğin tabanı (--kp-boy-1): 10 px'te ondalık virgülün kuyruğu çizilmiyor, "0,6" nokta ile okunuyordu */
+.kp-zg-eksen { position: absolute; right: calc(100% + 6px); font: normal var(--kp-boy-1)/1 var(--kp-yazi); font-variant-numeric: tabular-nums; color: var(--kp-metin-3); white-space: nowrap; pointer-events: none; }
+.kp-zg-ust { top: 0; }
+.kp-zg-alt { bottom: 0; }
+/* Etiket çizgisine ortalanır, alanın dışına taşmaz: ölçeğin tepesindeki eşikte yarısı alanın üstüne çıkıp başlığa 3 px biniyordu */
+.kp-zg-esik-etiket { top: clamp(0px, calc(var(--kp-ey) - 0.5em), calc(100% - 1em)); pointer-events: auto; cursor: help; }
+.kp-zg-esik-etiket:is(.kp-uyari, .kp-kritik) { color: var(--kp-d); }
+.kp-zg-tepe { position: absolute; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: var(--kp-dd); box-shadow: 0 0 0 2px var(--kp-yuzey-2); pointer-events: none; }
+.kp-zg-imlec { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--kp-metin-2); pointer-events: none; }
+.kp-zg-nokta { position: absolute; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; border: 2px solid var(--kp-dd); background: var(--kp-yuzey-2); pointer-events: none; }
+.kp-zg-not { margin: 4px 0 0; font-size: var(--kp-boy-2); color: var(--kp-metin-3); }
+/* Grafikten (ya da boş grafik kutusundan) sonraki bölüm başlığı bitişik kalıyordu */
+:is(.kp-zg, .kp-zg-bos) + .kp-alt-baslik { margin-top: 14px; }
+.kp-zg-x { position: relative; height: 18px; margin-top: 6px; font-size: var(--kp-boy-1); font-variant-numeric: tabular-nums; color: var(--kp-metin-3); }
+.kp-zg-x span { position: absolute; top: 0; white-space: nowrap; }
+.kp-zg-x span:not(:first-child, .kp-son) { transform: translateX(-50%); }
+.kp-zg-x .kp-son { right: 0; }
+/* Verinin yaşı eksenin altında: yalnız seri bayatsa ya da akış kopuksa */
+.kp-zg-yas { display: none; margin: 4px 0 0; text-align: right; font-size: var(--kp-boy-1); color: var(--kp-uyari); }
+.kp-zg.kp-bayat .kp-zg-yas { display: block; }
+.kp-kopuk .kp-zg .kp-zg-yas { display: none; }
+.kp-zg-cip { position: absolute; top: -2px; transform: translateX(-50%); padding: 1px 7px; border: 1px solid var(--kp-kenar); border-radius: 999px; background: var(--kp-yuzey-2); color: var(--kp-metin); font-weight: 600; white-space: nowrap; }
+.kp-zg-canli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+/* Bayat seri (kaynak sustu): şeritler soluk, eksenin ucunda verinin yaşı. Kopuk akış kabukta soluklaşır (kabuk.css) */
+.kp-zg.kp-bayat .kp-zg-serit { opacity: 0.5; filter: saturate(0.4); }
+/* İskelet: gerçek yazı (şerit adı) kalır, değer yerinde tek kısa yer tutucu; eksen, eksen oluğu ve "en yüksek" veriyle
+   belirir (iskelette oluk kör girinti gibi duruyordu). Çizim alanı tam genişlik, gerçek boyunda düz tek ton yüzey, tabanında
+   ince çizgi (ortadaki çizgi bloğu iki üst üste çubuk gibi gösteriyordu); x ekseninin yeri boş durur */
+.kp-zg.kp-iskelet .kp-zg-alan { cursor: default; }
+.kp-iskelet .kp-zg-bas .kp-isk-parca { display: inline-block; vertical-align: -1px; }
+.kp-iskelet .kp-zg-isk-deger { width: 34px; height: 13px; border-radius: var(--kp-r-1); }
+.kp-zg-isk-alan { position: absolute; inset: 0; border-radius: var(--kp-r-1); }
+.kp-iskelet .kp-zg-alan::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--kp-kenar); animation: kp-isk-gorun 1ms 300ms both; }
+.kp-zg-tahmin { stroke: var(--kp-dd); stroke-opacity: 0.7; stroke-width: 1.5; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
+/* Eşik nötr; penceredeki bir değer eşiğe ulaştıysa kırmızı */
+.kp-zg-esik:is(.kp-uyari, .kp-kritik) { color: var(--kp-d); }
+.kp-zg-esik-cizgi:is(.kp-uyari, .kp-kritik) { stroke: var(--kp-dd); stroke-opacity: 1; }
+/* Boş, birikiyor, alınamadı: grafiğin yerinde sade metin */
+.kp-zg-bos { display: grid; place-items: center; min-height: 120px; color: var(--kp-metin-3); font-size: var(--kp-boy-3); text-align: center; }
+/* Mini kip: bilgi kartı ve önizleme; başlık, eksen ve imleç yok, son ölçüm noktası */
+.kp-zg.kp-mini .kp-zg-alan, .kp-zg-bos.kp-mini { height: 40px; min-height: 0; margin: 0; cursor: default; }
+.kp-zg-bos.kp-mini { font-size: var(--kp-boy-2); border-radius: var(--kp-r-2); }
+.kp-zg-ozet { display: block; margin-bottom: 4px; font-size: var(--kp-boy-2); color: var(--kp-metin-2); font-variant-numeric: tabular-nums; }
+.kp-zg-uc { position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--kp-dd); animation: kp-uc 2s infinite; }

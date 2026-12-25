@@ -1,0 +1,16 @@
+{#- Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. -#}
+{#- Alt durum çubuğunun bölmeleri (alt.css, alt.js): `kabuk`ın `alt`ına ya da `<footer class="kp-alt">` içine. `marka` kısa ad; `olcu` ve
+    `sorun` sunucuda çizen ürünün HTML'i, her doğrudan çocuk bir bölme, en önemlisi başta (sığmayınca sondan düşer). Betikle çizen ürün
+    ikisini boş bırakır. `an` sunucunun anı (`Kekik.panel.sunucu_ani()`): tarih ve saat ilk çizimde yazılı, bağlantı bölmesinin yeri ayrılmış
+    gelir; verilmezse ikisi ilk altBaglanti() çağrısına dek gizlidir. `veri` yalnız akışı olmayan sayfada: ekrandaki verinin anı (aynı
+    biçim), "Veri 12:35" yazılır; veri yoksa `false`, bağlantı bölmesi çizilmez. -#}
+
+{%- macro alt_bolmeler(marka, olcu="", sorun="", an=none, veri=none) -%}
+<span class="kp-alt-marka">{{ marka }}</span><span class="kp-alt-olcu">{{ olcu }}</span><span class="kp-alt-sorun">{{ sorun }}</span>
+{#- -#}<span class="kp-alt-zaman"{% if an %} data-an="{{ an.unix }}"{% else %} hidden{% endif %}>
+{#- -#}<span class="kp-alt-tarih">{{ an.tarih if an }}</span><span class="kp-alt-saat">{{ an.saat if an }}</span></span>
+{#- -#}<span class="kp-alt-baglanti"{% if not an or veri == false %} hidden{% endif %}><span class="kp-nokta kp-gri"{% if veri %} hidden{% endif %}></span><span>
+{#- -#}<span class="kp-alt-hal{% if an and veri is none %} kp-alt-bekler{% endif %}" role="status" aria-live="polite">
+{#- -#}{% if veri %}Veri {{ veri.saat[:5] }}{% elif an and veri is none %}canlı{% endif %}</span>
+{#- -#}<span class="kp-alt-yas"></span></span><button type="button" class="kp-alt-baglan" hidden>Şimdi bağlan</button></span>
+{%- endmacro -%}

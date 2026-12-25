@@ -1,0 +1,181 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Satır listesi: ad ve değer iki ortak sütunda; değer listenin en uzun değeri kadar ve hep listenin sağ kenarında biter. İki hücreli
+   satır listenin sütunlarını kendiliğinden alır (alt ızgara); çok hücreli satır bütün eni alır, düzenini ürün verir */
+.kp-satirlar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) max-content; }
+.kp-satirlar > * { grid-column: 1 / -1; min-width: 0; }
+.kp-satirlar > .kp-satir:where(:has(> :nth-child(2):last-child)) { display: grid; grid-template-columns: subgrid; column-gap: 0; }
+.kp-satirlar > .kp-satir:where(:has(> :nth-child(2):last-child)) > .kp-satir-sag { margin-left: 10px; text-align: right; }
+/* Geniş kapta ad ile değer arası açılan liste yan yana sütunlara bölünür (yerlesim.js listeKipi [data-sutun]); satırlar yukarıdan
+   aşağı akar. Tek sütunda 2560'ta aradaki boşluk 768 px'e çıkıyordu */
+.kp-satirlar[data-sutun] {
+    grid-template: repeat(var(--kp-sira), auto) / repeat(var(--kp-sutun), minmax(0, 1fr)); grid-auto-flow: column; column-gap: var(--kp-sutun-ara);
+}
+.kp-satirlar[data-sutun] > * { grid-column: auto; }
+.kp-satirlar[data-sutun] > .kp-satir:where(:has(> :nth-child(2):last-child)) { grid-template-columns: minmax(0, 1fr) max-content; }
+.kp-satirlar[data-sutun="alt"] > .kp-satir:where(:has(> :nth-child(2):last-child)) { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+.kp-satirlar[data-sutun="alt"] > .kp-satir > .kp-satir-sag { margin-left: 0; text-align: left; }
+.kp-satirlar[data-sutun="alt"]:has(> li > .kp-satir-ad > .kp-nokta) > .kp-satir > .kp-satir-sag { margin-left: 16px; }
+/* Eğilim taşıyan liste: ad en uzun adı kadar, kalan en eğriye gider (sabit 48 px eğri değerin yanında kalınca adla arası açılıyordu) */
+.kp-satirlar:has(> .kp-satir > .kp-satir-sag > .kp-egilim) { grid-template-columns: minmax(0, max-content) minmax(max-content, 1fr); }
+.kp-satir-sag:has(> .kp-egilim) { display: flex; align-items: center; gap: 10px; }
+.kp-satir-sag > .kp-egilim { flex: 1 1 48px; }
+.kp-satirlar + .kp-alt-baslik { margin-top: 10px; }
+/* --satir-ek: ürünün yerleşimi yan sütunla dip farkını satır dolgusuna dağıtabilir (listede verilir, satırlara iner) */
+.kp-satir { display: flex; align-items: center; gap: 10px; padding: calc(5px + var(--satir-ek, 0px) / 2) 0; font-size: var(--kp-boy-3); }
+/* Ad kimliktir, değerle aynı birincil tonda: ikincil ton ek bilgide (small), soluk ton yalnız veri yok ve kapalı öğede. Ad kesilmez,
+   sığmayınca alt satıra iner (tek uzun sözcük de bölünür): üç nokta tam adı ipucuna bırakıyordu, dokunmatikte ipucu yok */
+.kp-satir-ad { flex: 1; min-width: 0; color: var(--kp-metin); overflow-wrap: anywhere; }
+.kp-satir-ad small { color: var(--kp-metin-2); }
+/* Noktalı listede noktasız satır (sabit sürüm) noktanın yerini boş bırakır: adlar tek sütunda başlar (8 px nokta + 8 px aralık) */
+.kp-satirlar:has(> li > .kp-satir-ad > .kp-nokta) > li > .kp-satir-ad:not(:has(> .kp-nokta)) { padding-left: 16px; }
+/* satirlar() öğesinin noktası (kp-asili): asılı girinti, nokta sol oluğa çıkar; ad kırılınca alt satır adın hizasında, nokta tek
+   başına satırda kalmaz. Ürünün kendi esnek ad satırları (gap'li) bu kuralın dışında */
+.kp-satir-ad.kp-asili { padding-left: 16px; }
+.kp-satir-ad.kp-asili > .kp-nokta { display: inline-block; margin: 0 8px 0 -16px; vertical-align: 0.05em; }
+/* Satır başı yuvası (logo, avatar) ve alt metinli noktalı ad: metin kendi sütununda, alt metin adın altında */
+.kp-satir-ad:is(.kp-basli, .kp-noktali) { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; column-gap: 10px; }
+.kp-satir-ad.kp-noktali { grid-template-columns: 8px minmax(0, 1fr); }
+.kp-satir-bas { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--kp-r-2); overflow: hidden; background: var(--kp-yuzey-2); border: 1px solid var(--kp-kenar); }
+/* Beyaz zemin yalnız resimde (saydam logo koyuda kayboluyordu); simge ve harf metin renginde, temanın zemininde durur */
+.kp-satir-bas:has(img) { background: #fff; }
+.kp-satir-bas img { width: 100%; height: 100%; object-fit: contain; }
+.kp-satir-alt { display: block; margin-top: 1px; }
+.kp-satir-orta { color: var(--kp-metin-2); }
+.kp-satir-orta > b { color: var(--kp-metin); }
+/* Üç hücreli liste: ortadaki ölçü ve değer iki ortak sütunda */
+.kp-satirlar.kp-uc { grid-template-columns: minmax(0, 1fr) max-content max-content; }
+.kp-satirlar.kp-uc > .kp-satir { display: grid; grid-template-columns: subgrid; column-gap: 0; }
+.kp-satirlar.kp-uc > .kp-satir > :nth-child(n + 2) { margin-left: 18px; text-align: right; }
+.kp-satirlar.kp-ayracli > * + * { border-top: 1px solid var(--kp-cizgi); }
+.kp-satirlar.kp-ayracli > .kp-satir, .kp-satirlar.kp-ayracli > li > .kp-grup-satir > summary { padding-block: calc(7px + var(--satir-ek, 0px) / 2); }
+/* Bağlantı olan satır: ok, açılır satırın işaretinin yerinde; zemin ve odak halkasının payı da açılır satırdaki 6 px */
+.kp-satir-bag { margin-inline: -6px; padding-inline: 6px; border-radius: var(--kp-r-2); transition: background var(--kp-gecis); }
+.kp-satir-bag > i { width: 14px; text-align: center; color: var(--kp-metin-3); }
+@media (hover: hover) and (pointer: fine) { .kp-satir-bag:hover { background: var(--kp-uzerinde); } }
+
+/* Sütunlu liste (kabı kp-kap): alt alta duran kartlarda sütunlar aynı yerde başlar. Sütunlar içeriğe bakmadan eşittir, betik gerekmez;
+   değerlerin eni sütunun içinde çözülür (--kp-son-en: son hücrenin en az eni, ortadaki hücre her satırda aynı yerde biter).
+   kp-uzun orta ende iki sütundur; kp-cift yarım kartta da iki sütundur, üçe çıkmaz (dört satır 3 + 1 kalıyordu). Ayraçlı listede çizgi ikinci satırdan başlar */
+.kp-satirlar.kp-sutunlu { grid-template-columns: repeat(var(--kp-sutunlar, 1), minmax(0, 1fr)); column-gap: var(--kp-sutun-ara); }
+.kp-satirlar.kp-sutunlu > .kp-satir { grid-column: auto; grid-template-columns: minmax(0, 1fr) max-content; }
+.kp-satirlar.kp-sutunlu.kp-uc > .kp-satir { grid-template-columns: minmax(0, 1fr) max-content minmax(var(--kp-son-en, 0px), max-content); }
+@container (min-width: 560px) {
+    .kp-satirlar.kp-sutunlu.kp-cift { --kp-sutunlar: 2; }
+    .kp-satirlar.kp-sutunlu.kp-cift > :nth-child(2) { border-top: 0; }
+}
+@container (min-width: 600px) {
+    .kp-satirlar.kp-sutunlu.kp-uzun { --kp-sutunlar: 2; }
+    .kp-satirlar.kp-sutunlu.kp-uzun > :nth-child(2) { border-top: 0; }
+}
+@container (min-width: 960px) {
+    .kp-satirlar.kp-sutunlu:not(.kp-cift) { --kp-sutunlar: 3; }
+    .kp-satirlar.kp-sutunlu:not(.kp-cift) > :nth-child(-n + 3) { border-top: 0; }
+}
+/* Değerin seviyesi: hücrenin kendisinde ya da içindeki parçada */
+.kp-satir-sag:is(.kp-uyari, .kp-kritik, .kp-gri), .kp-satir-sag :is(.kp-uyari, .kp-kritik, .kp-gri) { color: var(--kp-d); }
+
+/* Pay satırı (bar list): değerin listedeki en büyüğe oranı ince çubukta. Ad hücresinin arkasındaki tam boy zemin metni bant içine
+   alıyordu (koyuda kahverengi duvar, açıkta bej blok). Çubuk seri tonunda, durum değildir; değerin seviyesi yalnız değerde.
+   Kipler satırın yapısından ve listenin sığmasından gelir, sayfa sınıfı yok:
+   - satır listesi: çubuk ad ile değerler arasında kendi ortak sütununda, kalan eni doldurur; bütün satırlarda aynı yerde başlar ve
+     biter, uzunluklar karşılaştırılır (adın içindeyken ada göre kayıyordu);
+   - liste adı tek satıra sığdıramıyorsa (yerlesim.js [data-pay-alt]): listenin bütün satırlarında çubuk satırın altında, tam genişlik;
+   - sık ızgara ve tablo: çubuk ilk değer hücresinde sayının altında. Adın altındaki çubuk altı çizili ad gibi okunuyordu, adın
+     yanındaki adı iki satıra kırıyordu ("Anayasa Mahkemesi") */
+.kp-satirlar:has(> [data-pay]) { grid-template-columns: minmax(0, max-content) minmax(24px, 1fr) max-content; }
+.kp-satirlar:has(> [data-pay] > :nth-child(3)) { grid-template-columns: minmax(0, max-content) minmax(24px, 1fr) max-content max-content; }
+.kp-satirlar:has(> [data-pay]) > .kp-satir { display: grid; grid-template-columns: subgrid; column-gap: 0; }
+.kp-satirlar:has(> [data-pay]) > .kp-satir > :nth-child(2) { grid-column: 3 / -1; }
+.kp-satirlar:has(> [data-pay]) > .kp-satir > :nth-child(2):not(:last-child) { grid-column: 3; }
+.kp-satirlar:has(> [data-pay]) > .kp-satir > :nth-child(n + 2) { margin-left: 10px; text-align: right; }
+.kp-satirlar:has(> [data-pay]) > .kp-satir:not([data-pay]) > .kp-satir-ad { grid-column: 1 / 3; }
+/* .kp-pay: çubuğu kendi hücresinde çizen ürün satırı (bicim.js payCubugu) */
+.kp-satirlar > [data-pay]::after, .kp-pay {
+    height: 4px; border-radius: var(--kp-r-1); background: linear-gradient(90deg, var(--kp-seri) var(--pay), var(--kp-iz) var(--pay));
+}
+.kp-satirlar > [data-pay]::after { content: ""; grid-area: 1 / 2; margin-left: 10px; }
+.kp-satirlar[data-pay-alt]:has(> [data-pay]) { grid-template-columns: minmax(0, 1fr) 0 max-content; }
+.kp-satirlar[data-pay-alt]:has(> [data-pay] > :nth-child(3)) { grid-template-columns: minmax(0, 1fr) 0 max-content max-content; }
+.kp-satirlar[data-pay-alt] > [data-pay] { row-gap: 5px; }
+.kp-satirlar[data-pay-alt] > [data-pay]::after { grid-area: 2 / 1 / auto / -1; height: 3px; margin-left: 0; }
+/* Çubuk sayının altında, hücrenin akışı dışında (satır dolgusunda): hücre uzayınca sayı adın ve yüzdenin taban çizgisinden
+   kalkıyordu. Bu kipte iz yok, yalnız dolu kısım: küçük değerli hücrelerin hepsinde gri iz sayıların altını çiziyordu (Meili
+   kaynaklarında 29 hücrenin çoğu <%0,1). 8 px'ten kısa çubuk hiç çizilmez: 3 px kalınlıkta 4 px'lik parça çizgi değil nokta
+   gibi okunuyordu. Çarpan eşiği geçende 8 px'i hücreden büyük yapar, çubuk kendi boyunda kalır */
+:not(.kp-satirlar) > [data-pay]:has(> :nth-child(3)) > :nth-child(2) { position: relative; }
+:not(.kp-satirlar) > [data-pay]:has(> :nth-child(3)) > :nth-child(2)::after {
+    content: ""; position: absolute; left: 0; bottom: -5px; height: 3px; border-radius: var(--kp-r-1); background: var(--kp-seri);
+    width: min(var(--pay), 999 * round(down, min(var(--pay), 8px), 8px));
+}
+
+/* Dağılım şeridi: yığılmış parçalar 2 px aralıkla, durumlu parça kendi renginde, nötr parça soluk metin tonunda */
+.kp-dagilim { margin-bottom: 12px; }
+.kp-dagilim-serit { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; }
+.kp-dagilim-serit > i { min-width: 6px; background: var(--kp-dd); }
+.kp-dagilim-notr { --kp-d: color-mix(in srgb, var(--kp-metin-3) 45%, transparent); --kp-dd: var(--kp-d); }
+.kp-dagilim-aciklama { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: var(--kp-boy-2); color: var(--kp-metin-2); font-variant-numeric: tabular-nums; }
+.kp-dagilim-aciklama > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+
+/* Aynı değerli satır grubu: tek satır özet, açılınca içerik */
+/* Yanlardaki 6 px yalnız zeminin ve odak halkasının payıdır, metin listenin hizasında kalır */
+.kp-grup-satir > summary {
+    margin-inline: -6px; padding-inline: 6px; border-radius: var(--kp-r-2); cursor: pointer; list-style: none; transition: background var(--kp-gecis);
+}
+.kp-grup-satir > summary::-webkit-details-marker { display: none; }
+@media (hover: hover) and (pointer: fine) { .kp-grup-satir > summary:hover { background: var(--kp-uzerinde); } }
+.kp-grup-satir > summary .kp-satir-ad:not(.kp-basli, .kp-noktali) { display: flex; align-items: center; gap: 8px; }
+/* Açma oku çizgiyle çizilir: yazı karakteri (▸) 6 px kalıp seçilmiyordu */
+.kp-grup-ok { display: inline-grid; place-items: center; width: 14px; height: 14px; flex-shrink: 0; color: var(--kp-metin-2); transition: transform var(--kp-gecis); }
+.kp-grup-ok::before { content: ""; width: 7px; height: 7px; margin-left: -3px; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(-45deg); }
+/* Dokunmatikte açılır özet ve bağlantı satırı görünür boyunu (29–40 px) korur, dokunma alanı görünmez katmanla 44 px'e açılır. Katman
+   listenin yığınında bütün satırların arkasındadır: yalnız boş yeri alır, komşu satıra dokunuş komşuda kalır */
+@media (pointer: coarse) {
+    :is(.kp-satirlar, .kp-sorunlar), :not(li):has(> :is(.kp-grup-satir, .kp-satir-bag)) { isolation: isolate; }
+    :is(.kp-grup-satir > summary, .kp-sorun summary, .kp-satir-bag, a.kp-sorun-satir) { position: relative; }
+    :is(.kp-grup-satir > summary, .kp-sorun summary, .kp-satir-bag, a.kp-sorun-satir)::after {
+        content: ""; position: absolute; inset: 50% 0 auto; z-index: -1; height: max(100%, 44px); translate: 0 -50%;
+    }
+    /* Tek başına duran özetin komşusu düz metindir: katman onun üstünde, yoksa bitişik metin alanı görünür boya (29 px) indiriyordu */
+    .kp-grup-satir:not(li > *, .kp-grup-satir + *, :has(+ .kp-grup-satir)) > summary::after { z-index: 1; }
+}
+.kp-grup-satir[open] > summary .kp-grup-ok { transform: rotate(90deg); }
+/* Grubun içi başlığın metin sütunundan başlar: nokta (8) + aralık (8) + ok (14) + aralık (8) = 38 px, noktasız başlıkta 22 px;
+   sık hücre kendi 8 px dolgusunu taşır. Üç ayrı sol hiza (satır adı, grup başlığı, hücre) yan yana okunuyordu */
+.kp-grup-ic { padding: 4px 0 8px 14px; }
+.kp-grup-satir:has(> summary .kp-nokta) > .kp-grup-ic:not(.kp-satirlar, .kp-duz) { padding-left: 30px; }
+/* Satır listesinde girinti yalnız adda: bütün satır kayınca değer sütunları başlık satırının ızgarasından kayıyordu */
+:is(.kp-satirlar, .kp-duz).kp-grup-ic { padding-left: 0; }
+.kp-satirlar.kp-grup-ic > li > .kp-satir-ad { padding-left: 22px; }
+.kp-grup-satir:has(> summary .kp-nokta) > .kp-satirlar.kp-grup-ic > li > .kp-satir-ad { padding-left: 38px; }
+/* Kardeş gruplardan biri noktalıysa noktasız başlık noktanın yerini boş bırakır, içi de noktalı hizadan başlar: "6 Docker sabit"
+   oku ve hücreleri noktalı kardeşinden 16 px solda okunuyordu */
+:has(> .kp-grup-satir > summary .kp-nokta) > .kp-grup-satir > summary:not(:has(.kp-nokta)) > .kp-satir-ad { padding-left: 16px; }
+:has(> .kp-grup-satir > summary .kp-nokta) > .kp-grup-satir > .kp-grup-ic:not(.kp-satirlar, .kp-duz) { padding-left: 30px; }
+:has(> .kp-grup-satir > summary .kp-nokta) > .kp-grup-satir > .kp-satirlar.kp-grup-ic > li > .kp-satir-ad { padding-left: 38px; }
+
+/* Sıkı ad ızgarası: sağlıklı öğeler yalnız nokta ve kısa adla; tıklanır hücre (bağlantı ya da odaklanır) üzerinde vurgulanır */
+/* Çok sütun: sütun sayısı kabın eninden (en az --kp-sik-en), öğeler sütun sırasıyla ve dengeli; öğe sütun arasında bölünmez */
+.kp-sik-izgara { columns: var(--kp-sik-en, 160px); column-gap: 12px; }
+.kp-sik-izgara > * { break-inside: avoid; margin-bottom: 4px; }
+.kp-sik-hucre {
+    display: flex; align-items: center; gap: 7px; min-width: 0; padding: 6px 8px; border-radius: var(--kp-r-2);
+    font-size: var(--kp-boy-3); transition: background var(--kp-gecis), box-shadow var(--kp-gecis);
+}
+.kp-sik-hucre .kp-isim { min-width: 0; overflow-wrap: anywhere; }
+.kp-sik-hucre small { flex: none; font-size: var(--kp-boy-1); color: var(--kp-metin-3); margin-left: auto; }
+/* Kimlik (IP) taşıyan ızgara grup başlığının altında girintisiz ve seyrek; ölçüsüz (kp-yalin) hücre daha dar sütunda. Açılan
+   listenin içindeki ikinci grup üstteki listeden ayrılır */
+.kp-duz .kp-sik-hucre { padding-inline: 0; }
+.kp-duz > .kp-sik-izgara { --kp-sik-en: 150px; column-gap: 24px; }
+.kp-duz > .kp-sik-izgara.kp-yalin { --kp-sik-en: 110px; }
+@media (width < 43.8125em) {
+    .kp-duz > .kp-sik-izgara { --kp-sik-en: 140px; column-gap: 16px; }
+    .kp-duz > .kp-sik-izgara.kp-yalin { --kp-sik-en: 100px; }
+}
+.kp-duz > .kp-sik-izgara + .kp-grup-satir { margin-top: 14px; }
+/* Üzerine gelme zemin, odak halka (içe), seçim zemin + vurgu çerçevesi (--kp-secim): turuncu çerçeve yalnız seçimi söyler */
+.kp-sik-hucre:is(a, [tabindex]):focus-visible, .kp-sik-hucre.kp-secili { background: var(--kp-yuzey-2); }
+@media (hover: hover) and (pointer: fine) { .kp-sik-hucre:is(a, [tabindex]):hover { background: var(--kp-yuzey-2); } }
+.kp-sik-hucre:focus-visible { outline-offset: -2px; }
+.kp-sik-hucre.kp-secili { box-shadow: var(--kp-secim); }

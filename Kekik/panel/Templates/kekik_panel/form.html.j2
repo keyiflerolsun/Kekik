@@ -1,0 +1,28 @@
+{#- Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. -#}
+{#- Form makroları: Static/JS/form.js ile aynı HTML. ozellik denetimin öznitelikleri (sözlük): true yalnız adı, false ve none hiç
+    yazmaz, değer kaçışlanır. tur input türü, "secim" (secenekler [[değer, metin]]) ya da "metin-alani". -#}
+
+{%- macro oznitelik(ozellik) -%}
+{%- for k, v in ozellik.items() %}{% if v is sameas true %} {{ k }}{% elif v is not sameas false and v is not none %} {{ k }}="{{ v }}"{% endif %}{% endfor -%}
+{%- endmacro -%}
+
+{%- macro alan(id, etiket, tur="text", deger="", ozellik={}, yardim="", hata="", secenekler=[], istege_bagli=false) -%}
+{%- set bag = ([id ~ "-yardim"] if yardim else []) + ([id ~ "-hata"] if hata else []) -%}
+{%- set oz -%}id="{{ id }}" name="{{ id }}" class="kp-girdi"{{ oznitelik(ozellik) }}{% if bag %} aria-describedby="{{ bag|join(' ') }}"{% endif %}{% if hata %} aria-invalid="true"{% endif %}{%- endset -%}
+{%- set den -%}
+{%- if tur == "secim" %}<select {{ oz }}>{% for d, m in secenekler %}<option value="{{ d }}"{% if d|string == deger|string %} selected{% endif %}>{{ m }}</option>{% endfor %}</select>
+{%- elif tur == "metin-alani" %}<textarea {{ oz }}>{{ deger }}</textarea>
+{%- else %}<input type="{{ tur }}" {{ oz }} value="{{ deger }}">{% endif -%}
+{%- endset -%}
+<div class="kp-alan"><label class="kp-etiket" for="{{ id }}">{{ etiket }}{% if istege_bagli %}<small>isteğe bağlı</small>{% endif %}</label>
+{%- if tur == "password" %}<div class="kp-girdi-grup">{{ den }}<button type="button" class="kp-girdi-ek" data-kp-goster aria-controls="{{ id }}">Göster</button></div>{% else %}{{ den }}{% endif -%}
+{%- if yardim %}<p class="kp-yardim" id="{{ id }}-yardim">{{ yardim }}</p>{% endif %}{% if hata %}<p class="kp-alan-hata" id="{{ id }}-hata">{{ hata }}</p>{% endif %}</div>
+{%- endmacro -%}
+
+{%- macro secenek(id, etiket, aciklama="", secili=false, anahtar=false, ozellik={}) -%}
+<label class="kp-secenek" for="{{ id }}"><input type="checkbox" id="{{ id }}" name="{{ id }}" class="{{ 'kp-anahtar' if anahtar else 'kp-kutu' }}"{% if anahtar %} role="switch"{% endif %}{% if secili %} checked{% endif %}{{ oznitelik(ozellik) }}><span>{{ etiket }}{% if aciklama %}<small>{{ aciklama }}</small>{% endif %}</span></label>
+{%- endmacro -%}
+
+{%- macro form_iletisi(metin, sinif="kp-kritik") -%}
+<p class="kp-form-ileti {{ sinif }}" role="{{ 'alert' if sinif == 'kp-kritik' else 'status' }}"><span class="kp-nokta"></span><span>{{ metin }}</span></p>
+{%- endmacro -%}

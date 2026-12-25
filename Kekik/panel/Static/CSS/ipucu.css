@@ -1,0 +1,23 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Bilgi kartı (ipucu.js): öğenin altında ya da üstünde; tam opak zemin, en çok 280 px, taşmaz. Gövdesi ürünün; başlık, özellik
+   listesi ve dip satırı ortak parçalar */
+.kp-ipucu {
+    position: fixed; top: 0; left: 0; z-index: 30; width: min(280px, calc(100vw - 16px)); padding: 12px 14px;
+    border-radius: var(--kp-r-4); pointer-events: none; overflow: hidden;
+    background: var(--kp-yuzey-ust); border: 1px solid hsl(30 10% 100% / 0.12);
+    box-shadow: 0 20px 44px -12px #000, 0 0 0 1px hsl(0 0% 0% / 0.5); font-size: var(--kp-boy-3); animation: kp-belir 120ms ease-out;
+}
+.kp-ip-bas { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 8px; margin-bottom: 8px; min-width: 0; }
+.kp-ip-bas b { min-width: 0; font-size: var(--kp-boy-3); overflow-wrap: anywhere; }
+.kp-ip-bas em { font-style: normal; font-size: var(--kp-boy-2); color: var(--kp-metin-3); white-space: nowrap; }
+.kp-ip-oz { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; margin: 4px 0 0; font-size: var(--kp-boy-2); }
+.kp-ip-oz dt { color: var(--kp-metin-3); white-space: nowrap; }
+.kp-ip-oz dd { margin: 0; text-align: right; color: var(--kp-metin-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kp-ip-oz dd :is(.kp-uyari, .kp-kritik) { color: var(--kp-d); }
+.kp-ip-dip {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 10px; padding-top: 8px;
+    border-top: 1px solid var(--kp-cizgi); font-size: var(--kp-boy-2); color: var(--kp-metin-3);
+}
+.kp-ip-dip > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.kp-ip-dip > span:last-child { flex-shrink: 0; margin-left: auto; color: var(--kp-metin-2); white-space: nowrap; }

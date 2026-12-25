@@ -1,0 +1,16 @@
+{#- Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. -#}
+{#- Kabuk: üst çubuk (marka + sekmeler), ana ızgara, alt durum çubuğu. Sekmeler [{ad, adres, kisayol?, say?, sinif?}]; adresler
+    ürünün. `statik` ürünün kitin Static klasörünü bağladığı adres. `logo` ürünün logo adresi; verilmezse Kekik dal logosu
+    (Images/dal.svg; kare zeminli Images/kekik.svg favicon içindir), `logo=false` logosuz, `cerceve=false` kendi zeminini taşıyan logo. `marka` logonun yanına ürünün adı; içerik
+    caller() ile ızgaraya girer; `eylem` bandın sağ ucundaki denetimler (palet_dugmesi, tema_dugmesi). `baslik` sayfanın adı:
+    görünmez h1 (etkin sekme gözle aynı şeyi söyler, ekran okuyucu ve başlık gezintisi için). -#}
+
+{%- macro sekmeler(liste, etkin) -%}
+<nav class="kp-sekmeler" aria-label="Sayfalar"><div class="kp-sekme-akis">{% for s in liste %}<a class="kp-sekme" href="{{ s.adres }}"{% if s.ad == etkin %} aria-current="page"{% endif %}>{% if s.kisayol %}<kbd>{{ s.kisayol }}</kbd>{% endif %}{{ s.ad }}{% if s.say %} <span class="kp-say {{ s.sinif or 'kp-gri' }}">{{ s.say }}</span>{% endif %}</a>{% endfor %}</div></nav>
+{%- endmacro -%}
+
+{%- macro kabuk(liste, etkin, statik, marka="", alt="", logo=none, eylem="", baslik="", cerceve=true) -%}
+<header class="kp-ust"><div class="kp-marka{{ '' if cerceve else ' kp-cercevesiz' }}">{% if logo is not false %}<img src="{{ logo or statik ~ '/Images/dal.svg' }}" alt="" width="22" height="22">{% endif %}{{ marka }}</div>{{ sekmeler(liste, etkin) }}{% if eylem %}<div class="kp-ust-eylem">{{ eylem }}</div>{% endif %}</header>
+<main class="kp-ana">{% if baslik %}<h1 class="kp-gorunmez">{{ baslik }}</h1>{% endif %}<div class="kp-izgara">{{ caller() if caller }}</div></main>
+{%- if alt %}<footer class="kp-alt">{{ alt }}</footer>{% endif -%}
+{%- endmacro -%}

@@ -1,0 +1,14 @@
+{#- Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. -#}
+{#- Gösterge kutusu ve şeridi: Static/JS/kpi.js ile aynı HTML. Kutu { ad, deger, alt, seviye, ek, dugme, href }; ad metin, deger, alt ve
+    ek Markup (düz metin kaçışlanır). seviye verilmezse "ok", none durum taşımayan bilgi (noktasız); alt none ise satır çıkmaz. -#}
+{%- from "kekik_panel/bilesen.html.j2" import ayracli, SINIF -%}
+
+{%- macro kpi_kart(k) -%}
+{%- set seviye = "ok" if k.seviye is undefined else k.seviye -%}
+{%- set etiket = "a" if k.href else "div" if k.dugme is false else "button" -%}
+<{{ etiket }} class="kp-kart kp-kpi{{ ' ' ~ SINIF.get(seviye, 'kp-gri') if seviye }}"{% if k.href %} href="{{ k.href }}"{% endif %}><span class="kp-kpi-ad">{% if seviye %}<span class="kp-nokta"></span>{% endif %}{{ ayracli(k.ad) }}</span><span class="kp-kpi-deger">{{ ayracli(k.deger) }}</span>{% if k.alt is not none %}<span class="kp-kpi-alt">{{ ayracli(k.alt or "") }}</span>{% endif %}{{ k.ek }}</{{ etiket }}>
+{%- endmacro -%}
+
+{%- macro kpi_izgara(kutular, etiket="Göstergeler", sinif="") -%}
+{%- if kutular %}<section class="kp-kpiler{{ ' ' ~ sinif if sinif }}" aria-label="{{ etiket }}">{% for k in kutular %}{{ kpi_kart(k) }}{% endfor %}</section>{% endif -%}
+{%- endmacro -%}

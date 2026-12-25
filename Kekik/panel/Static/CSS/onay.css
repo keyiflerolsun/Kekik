@@ -1,0 +1,20 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Onay penceresi: ortada küçük kart, başlık soru, altında etkisi, eylemler sağda (birincil en sağda). Perde çekmeceninkinden koyu:
+   pencere tek odaktır */
+.kp-onay {
+    width: min(420px, calc(100vw - 28px)); max-width: none; padding: 0; border: 1px solid var(--kp-kenar); border-radius: var(--kp-r-4);
+    background: var(--kp-yuzey); color: var(--kp-metin); box-shadow: 0 24px 60px -24px #000;
+}
+.kp-onay::backdrop { background: hsl(20 10% 4% / 0.5); }
+.kp-onay[open] { animation: kp-onay-gir 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.kp-onay[open]::backdrop { animation: kp-belir 180ms ease-out; }
+.kp-onay-ic { display: grid; gap: 8px; padding: 20px 22px 18px; }
+.kp-onay h2 { font-size: var(--kp-boy-5); font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+/* Yalnız sınıfsız paragrafın görünümü: `.kp-onay p` sınıfı ezip formdaki alan hatasını kırmızı yerine gri çiziyordu */
+:where(.kp-onay) p { margin: 0; font-size: var(--kp-boy-3); color: var(--kp-metin-2); overflow-wrap: anywhere; }
+.kp-onay .kp-eylemler { margin-top: 12px; }
+@keyframes kp-onay-gir { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+@media (prefers-reduced-motion: reduce) { .kp-onay[open], .kp-onay[open]::backdrop { animation: none; } }
+/* Telefonda iki eylem eşit genişlikte */
+@media (width < 43.8125em) { .kp-onay .kp-eylemler > * { flex: 1; } }

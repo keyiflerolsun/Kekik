@@ -1,0 +1,152 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Tablo: satır listesinin çok sütunlu hâli. Başlık kart başlığı dilinde, satır ayracı ince çizgi, sayı sütunu sağa hizalı ve eşit
+   genişlikli rakamla. Dar ekranda tablo kendi kabında yatay kayar, sayfa kaymaz */
+/* Kayan kap dolgusunun dışını keser: kap yanlarda 10, altta 4 px taşar ve o kadarını dolguyla geri alır, içerik yerinde kalır. Taşmayınca
+   satır başındaki bağlantının ve son satırdaki düğmenin odak halkası (2 px çizgi, 2 px ara) kenarda kesiliyordu */
+.kp-tablo-kap { overflow-x: auto; margin: 0 -10px -4px; padding: 0 10px 4px; }
+.kp-tablo { width: 100%; border-collapse: collapse; font-size: var(--kp-boy-3); }
+.kp-tablo th {
+    padding: 0 0 6px; text-align: left; font-size: var(--kp-boy-1); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--kp-metin-3); white-space: nowrap;
+}
+.kp-tablo td { padding: 6px 0; color: var(--kp-metin-2); vertical-align: middle; }
+/* Ad sütunu boşluksuz uzun adda da kırılır: kırılmayan ad öteki sütunları kartın dışına itiyordu */
+.kp-tablo td:first-child { color: var(--kp-metin); overflow-wrap: anywhere; }
+.kp-tablo tbody tr { border-top: 1px solid var(--kp-cizgi); }
+.kp-tablo .kp-sayi { text-align: right; white-space: nowrap; }
+/* Geniş ekranda tablo kartı doldurur: sütunlar içeriği kadar, artan en sütun aralarına eşit dağılır (ilk ve son sütun kartın
+   kenarlarında). Tablo düzeni artanı en geniş sütuna yığıyordu: 1920'de kısa yol ile yanındaki saat arası 676 px'ti. Ad (ilk sütun)
+   en çok --kp-ad-tavan, uzun ad sarar; sayı, eylem ve kısa sütunlar kırılmaz. Sütun sayısı (--kp-sutun) bileşenden */
+.kp-tablo-kap { container-type: inline-size; }
+/* Sütun sayısı öznitelikten: satır içi stil kapalı ve betiksiz sayfada da geçerli */
+.kp-tablo-kap[data-sutun="1"] { --kp-sutun: 1; }
+.kp-tablo-kap[data-sutun="2"] { --kp-sutun: 2; }
+.kp-tablo-kap[data-sutun="3"] { --kp-sutun: 3; }
+.kp-tablo-kap[data-sutun="4"] { --kp-sutun: 4; }
+.kp-tablo-kap[data-sutun="5"] { --kp-sutun: 5; }
+.kp-tablo-kap[data-sutun="6"] { --kp-sutun: 6; }
+.kp-tablo-kap[data-sutun="7"] { --kp-sutun: 7; }
+.kp-tablo-kap[data-sutun="8"] { --kp-sutun: 8; }
+.kp-tablo-kap[data-sutun="9"] { --kp-sutun: 9; }
+.kp-tablo-kap[data-sutun="10"] { --kp-sutun: 10; }
+.kp-tablo-kap[data-sutun="11"] { --kp-sutun: 11; }
+.kp-tablo-kap[data-sutun="12"] { --kp-sutun: 12; }
+.kp-tablo { --kp-ad-tavan: min(360px, 42cqi); }
+@media (width >= 43.8125em) {
+    .kp-tablo { display: grid; grid-template-columns: repeat(var(--kp-sutun), auto); justify-content: space-between; column-gap: 16px; }
+    .kp-tablo :is(thead, tbody, tr) { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+    .kp-tablo td:not(.kp-genis) { white-space: nowrap; }
+    .kp-tablo-ad { width: max-content; max-width: var(--kp-ad-tavan); white-space: normal; }
+    /* Sağa hizalı sayıdan sonra sola hizalı sütun: aradaki 16 px iki sütunu tek değer gibi okutuyordu (SÜRE ↔ İSTEMCİ) */
+    .kp-tablo .kp-sayi + :not(.kp-sayi, .kp-eylem) { padding-left: 16px; }
+    /* Chromium <wbr>'yi nowrap altında da kırılma yeri sayıyor: yol hücre içinde "/api/v1/ argo" diye bölünüyordu */
+    .kp-tablo td:not(.kp-genis, :first-child) wbr { display: none; }
+}
+/* Az sütunlu tablo tam ende iki eşit yarıya dizilir: tek dizide sütun araları 300 px'i geçiyordu. Sıra soldan sağa; sütunların payını
+   ürün verir (--kp-ikili), iki yarı aynı payı kullanır. Başlık ikinci yarı için yinelenir (kp-es) */
+.kp-tablo-ikili .kp-es { display: none; }
+@container (min-width: 960px) {
+    .kp-tablo.kp-tablo-ikili:has(tbody > :nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--kp-sutun-ara); }
+    .kp-tablo.kp-tablo-ikili:has(tbody > :nth-child(2)) tr { display: grid; grid-column: auto; grid-template-columns: var(--kp-ikili, repeat(var(--kp-sutun), minmax(0, 1fr))); column-gap: 16px; }
+}
+/* Çubuğun yanındaki yüzde sabit genişlikte: %5 ile %100 aynı sütunda biter, çubuklar alt alta aynı yerden başlar. Değer metni
+   yalnız sapmada durum rengini alır (sarmalayan kp-uyari/kp-kritik) */
+.kp-yz { display: inline-block; min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+:is(.kp-uyari, .kp-kritik) > .kp-yz { color: var(--kp-d); font-weight: 700; }
+/* Eğrinin uç noktası (6 px) ve imleç noktası (7 px) çizginin ucundan taşar: son sütunda kayan kap yarısını kesiyordu */
+.kp-tablo .kp-egri { width: auto; margin-inline: 4px; }
+/* Rozet hücrede kırılmaz: darda iki satırlı rozet satırı şişiriyordu, tablo kendi kabında kayar */
+.kp-tablo .kp-rozet { white-space: nowrap; }
+.kp-tablo tbody tr:has([data-satir-bag]) { cursor: pointer; }
+@media (hover: hover) and (pointer: fine) {
+    .kp-tablo tbody tr:has(a:only-child, [data-satir-bag]):hover { background: var(--kp-uzerinde); }
+}
+/* Eylem sütunu: satırın simge düğmeleri sağda */
+.kp-tablo .kp-eylem { text-align: right; white-space: nowrap; }
+.kp-tablo td.kp-eylem { padding-block: 2px; }
+.kp-tablo .kp-eylem .kp-simge-dugme { display: inline-grid; vertical-align: middle; }
+/* Son düğmenin dokunma alanı sağda düğmede biter: kabın dışına 6 px taşınca tablo dokunmada yana kayıyordu */
+.kp-tablo .kp-eylem .kp-simge-dugme:last-child::after { inset: 50% 0 auto auto; width: calc(50% + max(50%, 22px)); translate: 0 -50%; }
+/* Sayfalama yuvası: önceki/sonraki bağlantıları ya da düğmeleri ürünün (adres ürünün parametresi) */
+.kp-sayfalama { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 10px; font-size: var(--kp-boy-2); color: var(--kp-metin-3); }
+.kp-sayfalama :is(a, button) { padding: 4px 10px; border-radius: var(--kp-r-2); border: 1px solid var(--kp-kenar); color: var(--kp-metin-2); }
+.kp-sayfalama button { background: none; font: inherit; cursor: pointer; }
+.kp-sayfalama button:disabled { color: var(--kp-metin-3); cursor: default; }
+@media (hover: hover) and (pointer: fine) { .kp-sayfalama :is(a, button:not(:disabled)):hover { color: var(--kp-metin); background: var(--kp-yuzey-2); } }
+@media (pointer: coarse) {
+    .kp-sayfalama :is(a, button) { position: relative; }
+    .kp-sayfalama :is(a, button)::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; }
+}
+
+/* Telefonda satır kartlaşır: yatay kayan tabloda eylem ve durum sütunu görünür dışında kalıyordu, yapışkan sütun da veriye biniyordu.
+   Birinci satır ad, sağında rozet, etiketsiz (etiket: false, değeri kendini anlatan) hücre ve eylemler; ad kırılsa da onların yeri
+   sabit. Altında etiket+değer çiftleri satır başına iki, eşit yarımlarla (satırlar arasında hizalı, etiket masaüstü sütun başlığı
+   dilinde değerin üstünde, çiftler üstten hizalı: etiketler aynı taban çizgisinde); eğri en altta tam genişlik. Dörtlü paylar 390'da
+   72 px kalıyor, kod ve adres komşu çifte biniyordu; yarımda yalnız sığmayan sözcük kırılır. Eylem kartın dikey ortasında
+   çiftlerin yanında yüzüyordu */
+@media (width < 43.8125em) {
+    /* Satırlar esnek kutu: tablo düzeni kalırsa hücre içeriğinin en dar eni (sarılmaz rozet dizisi) tabloyu kartın dışına itiyordu */
+    .kp-tablo, .kp-tablo tbody { display: block; }
+    .kp-tablo thead { display: none; }
+    .kp-tablo tbody tr {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 0;
+    }
+    .kp-tablo tbody tr td {
+        flex: 0 0 calc(50% - 6px); align-self: flex-start; min-width: 0; padding: 0; text-align: left; color: var(--kp-metin);
+        font-variant-numeric: tabular-nums; overflow-wrap: break-word; order: 3;
+    }
+    /* Etiketli çiftte sayı da etiketinin altında, solda */
+    .kp-tablo:not(.kp-tablo-siki) tbody tr td.kp-sayi { text-align: left; }
+    .kp-tablo tbody tr td:first-child { flex: 1 1 0; align-self: center; min-width: 0; order: 0; }
+    .kp-tablo tbody tr td:not(:first-child, [data-etiket]), .kp-tablo tbody tr td:has(> .kp-rozet) {
+        flex: none; align-self: center; min-width: 0; order: 1;
+    }
+    .kp-tablo tbody tr::before { content: ""; flex-basis: 100%; order: 2; }
+    .kp-tablo tbody tr td:has(> .kp-egri, > .kp-egri-bos) { flex-basis: 100%; margin-top: 4px; order: 4; }
+    .kp-tablo tbody tr td .kp-yz { min-width: 0; text-align: left; }
+    .kp-tablo tbody td[data-etiket]:not(:has(> .kp-rozet, > .kp-egri, > .kp-egri-bos))::before {
+        content: attr(data-etiket); display: block; margin-bottom: 1px; font-weight: 700; letter-spacing: 0.06em;
+        text-transform: uppercase; color: var(--kp-metin-3); white-space: normal;
+    }
+    /* Sıkı kayıt: sabit iki satır, satır boyu kayıttan kayda değişmez (uzun yol ve yöntem rozeti 2-4 satır arası oynatıyordu).
+       Hücreler tabanı 0, tavanı içerik eniyle paylaşır: kısa olan kendi eninde kalır, artan pay uzun olana geçer, sığmayan tek
+       satırda üç noktayla kısalır; taban 0 olduğundan satır hiç kırılmaz. Üstte alt olmayan hücreler (sayı doğal eninde sağda),
+       altta alt hücreler "·" ayraçla sönük; ilk alt hücre (zaman) ve sayı (süre) kısalmaz. Eylem sağda iki satırın ortasında. Etiketli çift
+       düzeni kapalı */
+    .kp-tablo.kp-tablo-siki tbody tr { position: relative; align-items: baseline; gap: 2px 6px; padding: 9px 40px 9px 0; }
+    /* 40 px eylemin yeridir */
+    .kp-tablo.kp-tablo-siki tbody tr:not(:has(> .kp-eylem)) { padding-right: 0; }
+    .kp-tablo.kp-tablo-siki tbody tr td { flex: none; align-self: baseline; order: 0; white-space: nowrap; }
+    /* Chromium nowrap altında da <wbr>'de kırar: yol ikinci satıra inip satırı üç satıra çıkarıyordu; sıkı satırda yol tek satırda kısalır */
+    .kp-tablo.kp-tablo-siki tbody tr td wbr { display: none; }
+    .kp-tablo.kp-tablo-siki tbody tr td:is(:not(.kp-sayi, .kp-eylem), [data-alt]) {
+        flex: 1 1 0; min-width: 0; max-width: max-content; overflow: hidden; text-overflow: ellipsis;
+    }
+    .kp-tablo.kp-tablo-siki tbody tr td[data-alt]:is(:not(td[data-alt] ~ td), .kp-sayi) { flex: none; }
+    /* Kimlik yazısı (IP, anahtar) kısaltılınca anlamını yitirir ("85.102.2…"): yer darsa önce düz metin (istemci, kimlik adı) kısalır */
+    .kp-tablo.kp-tablo-siki tbody tr td[data-alt]:has(> .kp-kod:only-child) { flex: none; }
+    /* Satırın durumu kısalmaz ("geçersiz anahtar"): yer darsa yanındaki yol kısalır */
+    .kp-tablo.kp-tablo-siki tbody tr td:has(> .kp-durum):not(.kp-sayi, [data-alt]) { flex: none; }
+    /* Denetim taşıyan alt hücre kısalmaz: kırpılınca odak halkası kesiliyordu */
+    .kp-tablo.kp-tablo-siki tbody tr td[data-alt]:has(input, button, select) { flex: none; overflow: visible; }
+    .kp-tablo.kp-tablo-siki tbody tr td.kp-sayi:not([data-alt]) { margin-left: auto; order: 1; }
+    .kp-tablo.kp-tablo-siki tbody tr td[data-alt] { order: 3; text-align: left; color: var(--kp-metin-3); }
+    .kp-tablo.kp-tablo-siki tbody td[data-etiket]::before { content: none; }
+    /* Boş alt hücre çizilmez, ayraç yalnız dolu bir hücrenin ardından gelir: "— · Kalıcı" okunuyordu */
+    .kp-tablo.kp-tablo-siki tbody tr td[data-bos] { display: none; }
+    .kp-tablo.kp-tablo-siki tbody td[data-alt]:not([data-bos]) ~ td[data-alt]::before {
+        content: "·"; display: inline; margin: 0 6px 0 0; font: inherit; letter-spacing: normal; text-transform: none; color: inherit; white-space: inherit;
+    }
+    .kp-tablo.kp-tablo-siki tbody td.kp-eylem { position: absolute; top: 50%; right: 0; translate: 0 -50%; }
+}
+@media (width < 701px) { .kp-tablo.kp-tablo-siki tbody tr td[data-alt] { font-size: var(--kp-boy-2); } }
+/* Etiket yalnız telefon düzeninde çizilir, boyu her genişlikte sütun başlığınınki */
+.kp-tablo tbody td[data-etiket]::before { font-size: var(--kp-boy-1); }
+/* En dar ekranda (<360 px) sıkı satır kesilmez, sarılır: üç noktayla iki harfe inen yol ve ad ("bin…", "Ki…") satırın kimliğini
+   kaybettiriyordu. Yol bölü işaretlerinden alt satıra iner; alt hücreler bütün kalır, sığmayan alt satıra geçer (ayraç başında) */
+@media (width < 22.5em) {
+    .kp-tablo.kp-tablo-siki tbody tr td { white-space: normal; overflow: visible; text-overflow: clip; }
+    .kp-tablo.kp-tablo-siki tbody tr td wbr { display: inline; }
+    .kp-tablo.kp-tablo-siki tbody tr td[data-alt] { flex: none; max-width: 100%; }
+}

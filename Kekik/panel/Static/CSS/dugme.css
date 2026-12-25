@@ -1,0 +1,66 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Düğme dili: birincil vurgu renginde dolu (satırda tek), ikincil çerçeveli, simge düğmesi kare. Yıkıcı eylem satırda sessizdir:
+   kırmızı yalnız üzerine gelince ve basılıyken; onay penceresindeki yıkıcı birincil kırmızı doludur (seçim orada yapılır) */
+.kp-simge-dugme {
+    display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--kp-r-3); border: 1px solid var(--kp-kenar); background: var(--kp-yuzey-2);
+    color: var(--kp-metin-2); cursor: pointer; text-decoration: none; transition: color var(--kp-gecis), background var(--kp-gecis);
+}
+/* Üzerine gelme zemini açar, basılı zemini koyulaştırıp küçülür: turuncu yalnız odak halkasında */
+@media (hover: hover) and (pointer: fine) { .kp-simge-dugme:hover:not(:disabled) { color: var(--kp-metin); background: color-mix(in srgb, var(--kp-metin) 9%, var(--kp-yuzey-2)); } }
+.kp-simge-dugme:active:not(:disabled) { transform: scale(0.94); background: var(--kp-zemin); }
+/* Pasif: uçtaki gezinti; yeri durur, düğme sırası kaymaz */
+.kp-simge-dugme:disabled { opacity: 0.35; cursor: default; }
+:is(.kp-birincil, .kp-ikincil):active { transform: scale(0.97); }
+/* Basılı: birincil koyulaşır, ikincil zemin alır (koyulaşan çerçeveli düğme pasif gibi okunuyordu) */
+.kp-birincil:active { filter: brightness(0.88); }
+.kp-ikincil:active { background: var(--kp-iz-parlak); color: var(--kp-metin); }
+/* Eylem düğmesi: birincil vurgu renginde dolu (tek), ikincil çerçeveli */
+:is(.kp-birincil, .kp-ikincil) {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: var(--kp-r-3);
+    font: 600 var(--kp-boy-3) var(--kp-yazi); font-variant-numeric: tabular-nums; text-decoration: none; cursor: pointer; transition: filter var(--kp-gecis), border-color var(--kp-gecis);
+}
+.kp-birincil { border: 1px solid var(--kp-vurgu); background: var(--kp-vurgu); color: var(--kp-zemin); }
+@media (hover: hover) and (pointer: fine) { .kp-birincil:hover { filter: brightness(1.15) saturate(1.1); } }
+.kp-ikincil { border: 1px solid var(--kp-kenar); background: none; color: var(--kp-metin-2); }
+@media (hover: hover) and (pointer: fine) { .kp-ikincil:hover { color: var(--kp-metin); border-color: var(--kp-metin-3); } }
+
+/* Sessiz simge düğmesi: tablo satırındaki eylemler; çerçeve ve zemin yalnız üzerine gelince (her satırda kutu kalabalıktı) */
+.kp-simge-dugme.kp-sessiz { border-color: transparent; background: none; }
+/* Yıkıcı: sessiz düğmede kırmızı yalnız üzerine gelince ve basılıyken; onaydaki birincil kırmızı dolu */
+@media (hover: hover) and (pointer: fine) {
+    :is(.kp-simge-dugme, .kp-ikincil).kp-yikici:hover:not(:disabled) { color: var(--kp-kritik); border-color: color-mix(in srgb, var(--kp-kritik) 40%, transparent); background: color-mix(in srgb, var(--kp-kritik) 10%, transparent); }
+}
+:is(.kp-simge-dugme, .kp-ikincil).kp-yikici:active:not(:disabled) { color: var(--kp-kritik); background: color-mix(in srgb, var(--kp-kritik) 16%, transparent); }
+.kp-birincil.kp-yikici { border-color: var(--kp-kritik); background: var(--kp-kritik); }
+
+/* Pasif eylem: yeri durur, tıklanmaz */
+/* Pasif düğme okunur kalır, yalnız etkileşim kapalı: saydamlıkla koyu temada etiketi zeminde kayboluyordu. Çerçevesiz düz zemin: etkin
+   ikincilin çerçevesiyle durunca ikisi yalnız yazının tonundan ayrılıyordu */
+:is(.kp-birincil, .kp-ikincil):disabled {
+    color: var(--kp-metin-3); background: var(--kp-yuzey-2); border-color: transparent;
+    cursor: not-allowed; filter: none; transform: none;
+}
+/* Sürüyor (aria-busy): yazı yerinde kalır, solda dönen halka; ikinci tık geçmez */
+:is(.kp-birincil, .kp-ikincil)[aria-busy="true"] { pointer-events: none; }
+:is(.kp-birincil, .kp-ikincil)[aria-busy="true"]::before {
+    content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent;
+    animation: kp-don 700ms linear infinite;
+}
+/* Simge düğmesi sürüyor (Yenile): ikinci tık geçmez; simge soluk (hareketsiz de okunan işaret: reduced-motion'da dönme kapalıyken
+   düğme varsayılan hâlinden ayırt edilmiyordu), hareket açıkken ayrıca döner. Çerçeve kalır: pasif düğmeden (bütünü soluk) ayrılır */
+.kp-simge-dugme[aria-busy="true"] { pointer-events: none; }
+.kp-simge-dugme[aria-busy="true"] > i { opacity: 0.4; animation: kp-don 700ms linear infinite; }
+
+/* Dokunmatikte (tablet dahil) düğme görünür boyunu korur, dokunma alanı görünmez katmanla en az 44 × 44 px açılır: düğmeyi görünürde
+   44 px'e büyütmek telefonda başı ve eylem satırını gereğinden iri gösteriyordu */
+@media (pointer: coarse) {
+    :is(.kp-simge-dugme, .kp-birincil, .kp-ikincil) { position: relative; }
+    :is(.kp-simge-dugme, .kp-birincil, .kp-ikincil)::after {
+        content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%;
+    }
+}
+
+/* Eylem satırı: tek birincil sağda, ikincil yanında; yıkıcı ve ikincil simge düğmeleri solda (kp-sol) */
+.kp-eylemler { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.kp-eylemler > .kp-sol { margin-right: auto; }

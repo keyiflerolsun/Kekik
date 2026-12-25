@@ -1,0 +1,96 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Form: etiket üstte, denetim, altında yardım ya da hata. Girdi, seçim ve metin alanı tek görünümde; onay kutusu ve anahtar
+   etiketiyle tek tıklama alanı. Hata kırmızı çerçeve ve altında cümle; yardım metni hata varken de kalır */
+.kp-form { display: grid; gap: 16px; }
+/* Üç sayı alanı 320 px telefonda da tek satırda (en az 72 px): 140 px tabanda üçüncü alan alt satırda tek kalıyordu */
+.kp-form-satir { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 72px), 1fr)); gap: 12px; }
+/* Alan grubu (fieldset): tarayıcının çerçeve ve dolgusu yok, disabled ile içindeki denetimler birlikte kapanır */
+fieldset.kp-form-satir { border: 0; padding: 0; margin: 0; min-width: 0; }
+/* Sütun alanın genişliğinde: örtük auto sütun içerideki bölünmez sözcüğe (Markdown düzenleyicide uzun bağlantı, kod satırı) açılıyor,
+   telefonda sayfayı 720 px'e genişletiyordu */
+.kp-alan { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; align-content: start; }
+.kp-etiket { font-size: var(--kp-boy-3); font-weight: 600; color: var(--kp-metin); }
+.kp-etiket small { margin-left: 4px; font-weight: 400; color: var(--kp-metin-3); }
+.kp-yardim, .kp-alan-hata { margin: 0; font-size: var(--kp-boy-2); }
+.kp-yardim { color: var(--kp-metin-3); }
+.kp-alan-hata { color: var(--kp-kritik); }
+
+.kp-girdi {
+    width: 100%; min-height: 36px; padding: 0 11px; border: 1px solid var(--kp-kenar); border-radius: var(--kp-r-3);
+    background: var(--kp-girdi-zemin); color: var(--kp-metin); font: var(--kp-boy-3)/1.45 var(--kp-yazi); font-variant-numeric: tabular-nums;
+    transition: border-color var(--kp-gecis), box-shadow var(--kp-gecis);
+}
+.kp-girdi::placeholder { color: var(--kp-metin-3); opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .kp-girdi:hover:not(:focus, :disabled) { border-color: var(--kp-metin-3); } }
+/* Odak çerçeve ve dış halka: yazı alanına her tıkta odak görünür (metin girdisi fareyle de focus-visible alır), halka kutunun
+   kenarından 2 px taşan çizgi yerine çerçeveye bitişik */
+.kp-girdi:focus { outline: none; border-color: var(--kp-odak); box-shadow: 0 0 0 3px color-mix(in srgb, var(--kp-odak) 22%, transparent); }
+.kp-girdi[aria-invalid="true"] { border-color: var(--kp-kritik); }
+.kp-girdi[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--kp-kritik) 22%, transparent); }
+.kp-girdi:disabled { opacity: 0.55; cursor: not-allowed; }
+.kp-girdi[readonly] { background: var(--kp-yuzey-2); }
+textarea.kp-girdi { min-height: 88px; padding: 8px 11px; resize: vertical; }
+/* Seçim oku iki eğik dolgudan: simge yazı tipine ve dış adrese bağlı değil */
+select.kp-girdi {
+    appearance: none; padding-right: 32px; cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--kp-metin-3) 50%), linear-gradient(135deg, var(--kp-metin-3) 50%, transparent 50%);
+    background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%; background-size: 5px 5px; background-repeat: no-repeat;
+}
+
+/* Sondaki düğmeli girdi (parolayı göster): düğme girdinin içinde, yazı altına girmez */
+.kp-girdi-grup { position: relative; }
+.kp-girdi-grup > .kp-girdi { padding-right: 76px; }
+.kp-girdi-grup > .kp-girdi-ek {
+    position: absolute; top: 50%; right: 4px; translate: 0 -50%; min-height: 28px; padding: 0 8px; border: 0; border-radius: var(--kp-r-2);
+    background: none; color: var(--kp-metin-2); font: 600 var(--kp-boy-2) var(--kp-yazi); font-variant-numeric: tabular-nums; cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) { .kp-girdi-grup > .kp-girdi-ek:hover { color: var(--kp-metin); background: var(--kp-uzerinde); } }
+
+/* Etiketi görünmeyen arama girdisinin kabı (label): dokunmatikte girdi görünür boyunu (36 px) korur, kap görünmez katmanla 44 px'e açılır.
+   Girdi katman taşıyamaz (::after çizmez), kabın katmanına dokunmak girdiyi odaklar; katman girdinin arkasında, imleç yeri bozulmaz */
+.kp-ara { display: grid; flex: 1; min-width: 0; }
+@media (pointer: coarse) {
+    .kp-ara { position: relative; isolation: isolate; }
+    .kp-ara::after { content: ""; position: absolute; inset: 50% 0 auto; z-index: -1; height: max(100%, 44px); translate: 0 -50%; }
+    .kp-girdi-ek::after { content: ""; position: absolute; inset: 50% 0 auto; height: 44px; translate: 0 -50%; }
+}
+
+/* Onay kutusu ve anahtar: etiketle tek tıklama alanı; açıklama etiketin altında */
+.kp-secenek { position: relative; display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: var(--kp-boy-3); color: var(--kp-metin); cursor: pointer; }
+.kp-secenek:has(small) { align-items: flex-start; }
+.kp-secenek:has(small) > input { margin-top: 2px; }
+.kp-secenek small { display: block; font-size: var(--kp-boy-2); color: var(--kp-metin-3); }
+.kp-secenek-yalin { display: inline-flex; gap: 0; min-height: 0; vertical-align: middle; }
+.kp-secenek:has(:disabled) { opacity: 0.55; cursor: not-allowed; }
+:is(.kp-kutu, .kp-anahtar) { appearance: none; flex: none; margin: 0; cursor: inherit; transition: background var(--kp-gecis), border-color var(--kp-gecis); }
+.kp-kutu {
+    display: grid; place-content: center; width: 16px; height: 16px; border: 1px solid var(--kp-metin-3); border-radius: var(--kp-r-1);
+    background: var(--kp-girdi-zemin);
+}
+.kp-kutu::before { content: ""; width: 9px; height: 5px; margin-top: -2px; border: solid var(--kp-zemin); border-width: 0 0 2px 2px; rotate: -45deg; opacity: 0; }
+.kp-kutu:checked { border-color: var(--kp-vurgu); background: var(--kp-vurgu); }
+.kp-kutu:checked::before { opacity: 1; }
+/* Kapalı anahtar çerçeveli, topuzu gri; açık anahtar dolu, topuzu beyaz: kapalı hâl açıkta açık gri izde beyaz topuzla zor seçiliyor,
+   koyuda beyaz topuzla açık gibi okunuyordu. Çerçeve ve topuz --kp-metin-3 (iki temada zemine 5:1 üstü) */
+.kp-anahtar {
+    position: relative; width: 32px; height: 18px; border: 0; border-radius: var(--kp-r-5); background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--kp-metin-3);
+}
+.kp-anahtar::before {
+    content: ""; position: absolute; top: 4px; left: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--kp-metin-3);
+    transition: transform var(--kp-gecis), background var(--kp-gecis);
+}
+.kp-anahtar:checked { background: var(--kp-vurgu); box-shadow: none; }
+.kp-anahtar:checked::before { top: 3px; left: 3px; width: 12px; height: 12px; background: var(--kp-top); box-shadow: 0 1px 2px hsl(0 0% 0% / 0.25); transform: translateX(14px); }
+@media (pointer: coarse) {
+    .kp-secenek::after { content: ""; position: absolute; inset: 50% 0 auto; height: max(100%, 44px); translate: 0 -50%; }
+}
+
+/* Formun üstündeki ileti (giriş hatası, kaydedildi): durum rengi kenarda ve noktada, metin okunur renkte */
+.kp-form-ileti {
+    display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 10px 12px; border-radius: var(--kp-r-3);
+    border: 1px solid color-mix(in srgb, var(--kp-d) 35%, transparent); background: color-mix(in srgb, var(--kp-d) 9%, transparent);
+    color: var(--kp-metin); font-size: var(--kp-boy-3);
+}
+.kp-form-ileti > .kp-nokta { margin-top: 6px; }

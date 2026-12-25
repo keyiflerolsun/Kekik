@@ -1,0 +1,25 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Gösterge kutusu ve şeridi. Şerit her sayfada aynı: geniş ekranda tek satır, 1280 altında ve telefonda 2×2. auto-fit 820'de dört
+   kutuyu 3+1 diziyordu (yetim); telefonda dört kutu alt alta şeridi ekran boyu uzatıyordu */
+.kp-kpiler { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--kp-bosluk); grid-column: span 12; }
+@media (width < 80.0625em) { .kp-kpiler { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kp-kpi { display: flex; flex-direction: column; gap: 3px; text-align: left; }
+a.kp-kpi { transition: border-color var(--kp-gecis); }
+@media (hover: hover) and (pointer: fine) { a.kp-kpi:hover { border-color: var(--kp-metin-3); } }
+.kp-kpi-ad { display: flex; align-items: center; gap: 8px; font-size: var(--kp-boy-2); color: var(--kp-metin-2); }
+.kp-kpi-deger { font-size: var(--kp-boy-6); font-weight: 700; letter-spacing: -0.02em; }
+.kp-kpi-alt { font-size: var(--kp-boy-2); color: var(--kp-metin-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Ek (ürünün eğrisi ya da şeridi, kutunun son çocuğu) tabanda: alt satırı ya da uç etiketi olmayan kutuda (tamam hâl, sabit seri)
+   taban 35 px boş kalıyordu */
+.kp-kpi > :last-child:not(.kp-kpi-ad, .kp-kpi-deger, .kp-kpi-alt, .kp-kpi-isk-egri) { margin-top: auto; padding-top: 6px; }
+.kp-kpi-isk-egri { display: block; height: 28px; margin-top: 6px; border-radius: 2px; }
+/* Telefonda kutu içi ~125 px: değer tek satır, alt metin kesilmeden iki satıra iner */
+@media (width < 30.0625em) {
+    .kp-kpi-deger { white-space: nowrap; }
+    .kp-kpi-alt { white-space: normal; overflow: visible; }
+}
+@media (width < 481px) { .kp-kpi-deger { font-size: var(--kp-boy-5); } }
+/* 360 altında kutu içi 103 px'e iner: uzun değer bir boy küçülür ve sarılır, kartından taşmaz */
+@media (width < 22.5em) { .kp-kpi-deger { white-space: normal; } }
+@media (width < 360px) { .kp-kpi-deger { font-size: var(--kp-boy-4); } }

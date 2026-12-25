@@ -1,0 +1,13 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Canlı nokta, eğri ucu ve iskelet parıltısı; hareket azaltılmışsa hepsi durur */
+@keyframes kp-nabiz { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--kp-dd) 60%, transparent); } 70%, 100% { box-shadow: 0 0 0 6px transparent; } }
+@keyframes kp-uc { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.6); } }
+/* Parıltı görünüm alanına sabit: bütün iskelet parçaları aynı dalgayı aynı fazda gösterir (parça başına dalga kırık görünüyordu) */
+@keyframes kp-tara { from { background-position: 100vw 0; } to { background-position: -100vw 0; } }
+/* İskelet 300 ms'den kısa yüklemede hiç görünmez: yanıp sönme yok */
+@keyframes kp-isk-gorun { from { opacity: 0; } to { opacity: 1; } }
+@keyframes kp-belir { from { opacity: 0; } }
+@keyframes kp-don { to { transform: rotate(1turn); } }
+
+@media (prefers-reduced-motion: reduce) { :where(.kp-kok, .kp-kok *) { transition: none !important; animation: none !important; } }

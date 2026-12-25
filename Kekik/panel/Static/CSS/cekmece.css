@@ -1,0 +1,133 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Çekmece: kaydın ayrıntısı yan panelde; sayfa hafif örtünün arkasında okunur kalır (seçili satır görünür), ←/→ kayıtlar arası
+   geçer. ≥1024 sağa yapışık tam boy, <1024 alttan sayfa: içerik boyunda, en çok ekranın %92'si (aşağı sürükleyince
+   kapanır). Baş ve dip sabit, gövde kayar; bölümler iç kartsız, ayraçla ayrılır */
+.kp-perde { position: fixed; inset: 0; z-index: 20; background: hsl(20 10% 4% / 0.28); animation: kp-belir 180ms ease-out; }
+
+.kp-cekmece {
+    /* clip: odak ya da kaydırma isteği kabın kendisini kaydırıp başı ekrandan itemez (hidden kaydırılabilir kalıyordu) */
+    position: fixed; z-index: 21; display: flex; overflow: clip;
+    background: var(--kp-yuzey-katman); backdrop-filter: blur(22px); border: 0 solid var(--kp-cizgi);
+    box-shadow: -18px 0 48px -28px #000;
+    visibility: hidden;
+    transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 200ms;
+}
+/* Açılışta görünürlük beklemeden gelir: odak başlığa hemen geçebilsin; kapanışta kayma bitince gizlenir */
+.kp-cekmece.kp-acik { transform: none; visibility: visible; transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* Sürüklenirken panel parmağı izler */
+.kp-cekmece.kp-suruklen { transition: none; }
+@media (prefers-reduced-motion: reduce) { .kp-cekmece, .kp-cekmece.kp-acik { transition: visibility 0s; } .kp-perde { animation: none; } }
+.kp-cekmece-ic { display: flex; flex-direction: column; width: 100%; min-height: 0; }
+
+.kp-c-bas { flex-shrink: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--kp-cizgi); }
+.kp-c-bas > * { grid-column: 1 / -1; }
+/* Alt satırsız eylem ad satırının sağında; telefonda gezinti düğmelerinin solunda simge (aşağıda) */
+.kp-c-bas > .kp-c-kimlik:has(+ .kp-c-eylem-bas) { grid-column: 1; }
+.kp-c-bas > .kp-c-eylem-bas { grid-column: 2; grid-row: 2; align-self: center; margin-top: 10px; }
+.kp-c-tutamak { display: none; }
+.kp-c-ust { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+.kp-c-iz { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1; min-width: 0; font-size: var(--kp-boy-2); color: var(--kp-metin-3); }
+.kp-c-iz-git { padding: 0; border: 0; background: none; font: inherit; color: var(--kp-metin-2); text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .kp-c-iz-git:hover { color: var(--kp-vurgu); } }
+.kp-c-gez { display: flex; gap: 4px; margin-left: auto; flex-shrink: 0; }
+.kp-c-kimlik { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; min-width: 0; }
+.kp-c-kimlik > .kp-nokta { flex-shrink: 0; }
+/* Ad kesilmez: uzun ad satır kırar. Başlık açılışta odak alır (ekran okuyucu okur); halka yalnız denetimlerde */
+.kp-c-kimlik h2 { min-width: 0; font-size: var(--kp-boy-6); font-weight: 800; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.kp-c-kimlik h2:focus { outline: none; }
+.kp-c-kimlik > .kp-durum { flex-shrink: 0; font-size: var(--kp-boy-3); }
+.kp-c-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 6px; font-size: var(--kp-boy-3); color: var(--kp-metin-2); }
+.kp-c-eylem { display: flex; gap: 6px; margin-left: auto; }
+/* Simge boyunu düğmeden almaz: telefon düzeninde düğmenin yazısı 0'a iner */
+.kp-c-eylem-bas > * > i { font-size: var(--kp-boy-3); }
+/* Akış kopukken baştaki durum son bilinendir: renk korunur (uyarı uyarıdır), nabız durur, durum yazısı "son bilinen" der; çipte
+   kopukluk ve verinin yaşı (ürün yazar) */
+.kp-c-kopuk { display: none; align-items: center; gap: 6px; width: fit-content; margin-top: 10px; padding: 5px 10px; border-radius: var(--kp-r-2); background: color-mix(in srgb, var(--kp-kritik) 14%, transparent); color: var(--kp-metin); font-size: var(--kp-boy-2); }
+.kp-kopuk .kp-c-kopuk:not(:empty) { display: flex; }
+.kp-kopuk .kp-c-kimlik > .kp-nokta { animation: none; box-shadow: none; }
+.kp-kopuk .kp-c-kimlik > .kp-durum::before { content: "son bilinen:"; margin-right: 0.3em; }
+
+/* Gövde sütun: ürün bir bölüme artan yüksekliği verebilir (günlük ekranı doldurur), öbürleri içerik boyunda */
+.kp-c-govde { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 24px 28px; display: flex; flex-direction: column; }
+.kp-c-govde > * { flex-shrink: 0; }
+.kp-c-bolum { padding: 18px 0; }
+.kp-c-bolum + .kp-c-bolum { border-top: 1px solid var(--kp-cizgi); }
+.kp-c-bolum-bas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 12px; }
+/* Tanım listesi: kaydın alanları ad–değer çiftleriyle, ad sütunu en uzun ada göre; telefonda alt alta */
+.kp-c-tanim { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; margin: 0; font-size: var(--kp-boy-3); }
+.kp-c-tanim dt { color: var(--kp-metin-3); }
+.kp-c-tanim dd { margin: 0; overflow-wrap: anywhere; }
+@media (width < 43.8125em) { .kp-c-tanim { grid-template-columns: minmax(0, 1fr); gap: 2px; } .kp-c-tanim dd + dt { margin-top: 8px; } }
+/* Ham veri (istek parametreleri, yapılandırma): kendi içinde kayar, çekmeceyi genişletmez */
+.kp-c-kod {
+    margin: 0; padding: 10px 12px; max-height: 320px; overflow: auto; border-radius: var(--kp-r-3); background: var(--kp-uzerinde);
+    border: 1px solid var(--kp-cizgi); font: var(--kp-boy-2)/1.5 var(--kp-mono); color: var(--kp-metin-2); white-space: pre;
+}
+.kp-c-bolum-bas h3 { margin: 0; font-size: var(--kp-boy-1); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--kp-metin-2); }
+.kp-c-bolum-bas > :not(h3) { margin-left: auto; }
+.kp-c-dip { flex-shrink: 0; display: flex; justify-content: space-between; gap: 12px; padding: 10px 24px; border-top: 1px solid var(--kp-cizgi); font-size: var(--kp-boy-2); color: var(--kp-metin-3); }
+.kp-c-dip kbd, .kp-ipucu kbd { font-size: var(--kp-boy-1); border: 1px solid var(--kp-kenar); border-radius: var(--kp-r-1); padding: 1px 5px; }
+
+/* Hata bloğu: bölümün yerinde başlık, sakin cümle ve yeniden deneme; ham hata yalnız title'da */
+.kp-c-hata { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 16px; border-radius: var(--kp-r-3); background: var(--kp-uzerinde); border: 1px solid var(--kp-cizgi); }
+.kp-c-hata strong { font-size: var(--kp-boy-3); font-weight: 700; }
+.kp-c-hata p { margin: 0; font-size: var(--kp-boy-3); color: var(--kp-metin-2); }
+.kp-c-hata .kp-ikincil { margin-top: 4px; }
+
+@media (width >= 64em) {
+    /* Tek genişlik: kayıt türüne göre değişince gezinirken panelin kenarı zıplıyordu; uzun satır (günlük) kendi içinde kayar */
+    .kp-cekmece { top: 0; right: 0; bottom: 0; width: clamp(560px, 42vw, 640px); border-left-width: 1px; }
+    .kp-cekmece:not(.kp-acik) { transform: translateX(100%); }
+}
+
+@media (width < 64em) {
+    /* İçerik boyunda: yarım boyla açılan sayfada içerik sığmıyor, her açılışta yukarı çekmek gerekiyordu; uzun içerik gövdede kayar */
+    .kp-cekmece { left: 0; right: 0; bottom: 0; max-height: 92dvh; border-top-width: 1px; border-radius: var(--kp-r-5) var(--kp-r-5) 0 0; box-shadow: 0 -20px 50px -20px #000; }
+    .kp-cekmece:not(.kp-acik) { transform: translateY(100%); }
+    .kp-c-bas { position: relative; padding-top: 22px; touch-action: none; }
+    /* Tutamak sürükleyip kapatmanın işareti; sürükleme bütün baştan başlar. Görünen çizgi 40 × 4 */
+    .kp-c-tutamak { display: block; position: absolute; top: 0; left: 50%; width: 88px; height: 22px; margin-left: -44px; cursor: grab; }
+    .kp-c-tutamak::before { content: ""; position: absolute; top: 8px; left: 24px; width: 40px; height: 4px; border-radius: var(--kp-r-1); background: var(--kp-kenar); }
+    .kp-c-dip { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+}
+
+/* Kırıntı bağlantısının dokunma alanı düğmelerinki gibi görünmez katmanla 44 × 44 px (dugme.css) */
+@media (pointer: coarse) {
+    .kp-c-iz-git { position: relative; }
+    .kp-c-iz-git::after {
+        content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%;
+    }
+}
+
+/* Telefon: dar baş, eylemler tam genişlikte eşit; dipte kısayollar gizli (klavye yok) */
+
+@media (width < 43.8125em) {
+    .kp-c-bas { padding: 22px 16px 12px; }
+    .kp-c-alt .kp-c-eylem { flex-basis: 100%; margin: 6px 0 0; }
+    .kp-c-alt .kp-c-eylem > * { flex: 1; }
+    /* Alt satırsız eylem gezinti grubuna gezinti düğmesi boyunda simge olarak girer: kırıntı | eylem | ← → ×. Yazı görünmez ama erişilebilir adda kalır */
+    .kp-c-bas { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 4px; }
+    .kp-c-ust { display: contents; }
+    .kp-c-iz { grid-column: 1; grid-row: 1; align-self: center; }
+    .kp-c-gez { grid-column: 3; grid-row: 1; }
+    .kp-c-bas > .kp-c-kimlik:has(+ .kp-c-eylem-bas) { grid-column: 1 / -1; }
+    .kp-c-bas > .kp-c-eylem-bas { grid-column: 2; grid-row: 1; margin: 0; }
+    .kp-c-eylem-bas > * { width: 32px; height: 32px; padding: 0; gap: 0; justify-content: center; font-size: 0; border-radius: var(--kp-r-3); }
+    /* Simge düğmesi gezinti düğmeleriyle aynı dilde: turuncu kenar ve ton yalnız seçili hâllerde */
+    .kp-c-eylem-bas > :is(.kp-birincil, .kp-ikincil) { border-color: var(--kp-kenar); background: var(--kp-yuzey-2); color: var(--kp-metin-2); }
+    .kp-c-eylem-bas > :is(.kp-birincil, .kp-ikincil):active { filter: none; background: var(--kp-zemin); color: var(--kp-metin); }
+    .kp-c-govde { padding: 0 16px 24px; }
+    .kp-c-dip { padding-inline: 16px; }
+}
+@media (width < 701px) {
+    .kp-c-kimlik h2 { font-size: var(--kp-boy-5); }
+    .kp-c-eylem-bas > * > i { font-size: var(--kp-boy-4); }
+}
+
+/* Kısayol ipucu yalnız fareli cihazda: dokunmatik tablette (820) klavye yokken "← → gez · Esc kapat" yazıyordu. Kısayolsuz
+   dip boşsa hiç çizilmez */
+@media not ((hover: hover) and (pointer: fine)) {
+    .kp-c-dip span:last-child { display: none; }
+    .kp-c-dip:has(> span:first-child:empty) { display: none; }
+}

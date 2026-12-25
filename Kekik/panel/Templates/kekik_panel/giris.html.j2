@@ -1,0 +1,11 @@
+{#- Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. -#}
+{#- Giriş kabuğu: kabuksuz tek kart sayfası (giriş, oturum düştü, sayfa yok, bakım). Üstte marka, ortada kart (başlık ve caller()
+    içeriği: form ya da durum cümlesi ve bağlantı), altta kısa not. `statik`, `logo`, `marka`, `cerceve` kabuk makrosundaki anlamda. -#}
+
+{%- macro giris_kabugu(statik, baslik, marka="", logo=none, alt="", cerceve=true) -%}
+<main class="kp-giris"><div class="kp-giris-kap">
+<div class="kp-marka{{ '' if cerceve else ' kp-cercevesiz' }}">{% if logo is not false %}<img src="{{ logo or statik ~ '/Images/dal.svg' }}" alt="" width="22" height="22">{% endif %}{{ marka }}</div>
+<section class="kp-kart kp-giris-kart" aria-labelledby="kp-giris-baslik"><h1 id="kp-giris-baslik">{{ baslik }}</h1>{{ caller() if caller }}</section>
+{%- if alt %}<p class="kp-giris-alt">{{ alt }}</p>{% endif %}
+</div></main>
+{%- endmacro -%}

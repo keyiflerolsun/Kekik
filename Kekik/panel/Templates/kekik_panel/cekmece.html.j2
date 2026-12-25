@@ -1,0 +1,10 @@
+{#- Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. -#}
+{#- Çekmece: perde ve boş yan panel; içeriği ürün JS'le doldurur (cekmece.js: cekmeceBasi, cekmeceBolum, cekmeceDibi). `id` öbür
+    kimliklerin kökü: `<id>-perde`, `<id>-icerik`, başlık `<id>-baslik`. -#}
+
+{%- macro cekmece(id="cekmece") -%}
+<div class="kp-perde" id="{{ id }}-perde" hidden></div>
+<aside class="kp-cekmece" id="{{ id }}" role="dialog" aria-modal="true" aria-labelledby="{{ id }}-baslik" inert>
+    <div class="kp-cekmece-ic" id="{{ id }}-icerik"></div>
+</aside>
+{%- endmacro -%}

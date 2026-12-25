@@ -1,0 +1,60 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Alt durum çubuğu (tmux düzeni, alt.html.j2): marka, ölçüler, sorun sayısı, tarih ve saat, bağlantı. Her doğrudan çocuk bir bölme;
+   ölçü ve sorun bölmesinin çocukları da birer bölmedir */
+.kp-alt {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; height: var(--kp-alt-yukseklik);
+    background: var(--kp-alt-zemin); border-top: 1px solid var(--kp-kenar); font-size: var(--kp-boy-2); color: var(--kp-alt-metin);
+    /* Yalnız yanda keser: "Şimdi bağlan"ın dokunma alanı çubuğun üstüne taşar */
+    overflow-x: clip;
+}
+:is(.kp-alt, .kp-alt-olcu, .kp-alt-sorun) > * {
+    display: flex; align-items: center; gap: 8px; padding: 0 13px; border-right: 1px solid var(--kp-cizgi); white-space: nowrap;
+}
+.kp-alt .kp-alt-sag { margin-left: auto; border-right: 0; border-left: 1px solid var(--kp-cizgi); }
+.kp-alt > .kp-alt-marka {
+    font: var(--kp-boy-2) var(--kp-mono); letter-spacing: 0.1em; color: var(--kp-alt-zemin); background: var(--kp-vurgu); border: 0;
+    padding-right: 22px; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+/* Sığmayan bölme yarım kesilmez, bütün düşer: bölmeler sarar, sarılan satır çubuğun boyu dışında gizli kalır (820'de son ölçü "22 sa
+   ön…" diye kesiliyordu). Sondaki önce düşer. Yer önce sorun sayısının, kalanı ölçülerin. Kap çizgisiz ve dolgusuz: ayraç ve dolgu
+   her parçada, kabın kendi çizgisi boşken yalnız bir çizgi bırakıyordu */
+.kp-alt > :is(.kp-alt-olcu, .kp-alt-sorun) { flex-wrap: wrap; min-width: 0; height: var(--kp-alt-yukseklik); overflow: hidden; padding: 0; border: 0; }
+.kp-alt > .kp-alt-olcu { flex: 1 1 0; }
+.kp-alt > .kp-alt-sorun { gap: 0; }
+.kp-alt > .kp-alt-sorun:empty { display: none; }
+:is(.kp-alt-olcu, .kp-alt-sorun) > * { height: 100%; }
+/* Sorun bölmesinin çizgisi solunda: sağındaki zaman bölmesinin kendi sol çizgisi var */
+.kp-alt-sorun > * { border-right: 0; border-left: 1px solid var(--kp-cizgi); }
+/* Sıfır enli ilk öğe: tek bölme bile sığmayınca alt (gizli) satıra iner, yarım çizilmez */
+:is(.kp-alt-olcu, .kp-alt-sorun)::before { content: ""; width: 0; height: 100%; }
+.kp-alt-olcu::before { margin-right: -8px; }
+.kp-alt-olcu b { color: var(--kp-metin); font-weight: 600; font-variant-numeric: tabular-nums; }
+.kp-alt-olcu b:is(.kp-uyari, .kp-kritik) { color: var(--kp-d); }
+
+/* Zaman ve bağlantı sağda, hiç kısalmaz. Rakamlar eşit enli: saniye değişince komşu bölme oynamaz */
+.kp-alt > .kp-alt-zaman { flex: none; margin-left: auto; border-right: 0; border-left: 1px solid var(--kp-cizgi); }
+.kp-alt-tarih { margin-right: 10px; color: var(--kp-metin-3); }
+.kp-alt > .kp-alt-baglanti { flex: none; }
+/* Bağlantı kurulurken bölme "canlı"nın yerini tutar: yazı gelince yanındaki bölmeler oynamaz */
+.kp-alt-bekler { visibility: hidden; }
+.kp-alt-baglan {
+    margin-left: 8px; padding: 0 8px; border: 1px solid var(--kp-kenar); border-radius: var(--kp-r-1); background: none;
+    color: var(--kp-metin); font: inherit; cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) { .kp-alt-baglan:hover { border-color: var(--kp-metin-3); } }
+
+/* Dokunma alanı 44 px, çubuğun dibinden yukarı: ortalansa altı ekranın dışında kalırdı */
+@media (pointer: coarse) {
+    .kp-alt-baglan { position: relative; }
+    .kp-alt-baglan::after {
+        content: ""; position: absolute; left: 50%; bottom: calc(50% - var(--kp-alt-yukseklik) / 2); width: max(100%, 44px); height: 44px; translate: -50% 0;
+    }
+}
+
+/* Dar ekranda sırayla düşer: önce tarih, telefonda saat ve sıfır olan sorun sayısı. Marka ve bağlantı her ende kalır */
+@media (width < 80.0625em) { .kp-alt-tarih { display: none; } }
+@media (width < 43.8125em) {
+    .kp-alt > .kp-alt-zaman, .kp-alt-sorun > :not(.kp-renkli) { display: none; }
+    .kp-alt > .kp-alt-baglanti { margin-left: auto; }
+}

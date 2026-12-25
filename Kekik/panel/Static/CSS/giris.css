@@ -1,0 +1,13 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Giriş kabuğu: ekranın ortasında dar sütun; marka kartın üstünde, kart başlığı sayfanın tek başlığı. Gönder düğmesi kart eninde
+   (tek eylem). Kısa ekranda (yatay telefon) sütun üstten başlar, kayar */
+.kp-giris { display: grid; place-items: center; min-height: 100dvh; padding: 32px 16px; }
+.kp-giris-kap { display: grid; gap: 18px; width: min(400px, 100%); }
+.kp-giris-kap > .kp-marka { justify-content: center; font-size: var(--kp-boy-4); font-weight: 700; }
+.kp-giris-kart { padding: 26px 24px 24px; }
+.kp-giris-kart h1 { margin-bottom: 6px; font-size: var(--kp-boy-6); letter-spacing: -0.02em; }
+.kp-giris-kart h1 + p { margin: 0 0 20px; font-size: var(--kp-boy-3); color: var(--kp-metin-2); }
+.kp-giris-kart .kp-form .kp-birincil { width: 100%; min-height: 36px; margin-top: 4px; }
+.kp-giris-alt { margin: 0; text-align: center; font-size: var(--kp-boy-2); color: var(--kp-metin-3); }
+@media (width < 43.8125em) { .kp-giris { place-items: start center; padding-top: 12vh; } .kp-giris-kart { padding: 22px 18px 20px; } }

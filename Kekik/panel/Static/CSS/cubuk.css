@@ -1,0 +1,36 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Çubuk grafiği: zaman grafiğinin eksen dilinde (sol oluk, kesikli üst çizgi, taban çizgisi). Sütunlar eşit aralıklı, yığılmış
+   seriler alttan üste; seçili sütunun arkasında hafif bant, öbürleri değişmez (sönen sütunlar veriyi okutmuyordu) */
+.kp-cg { --kp-zg-oluk: 50px; margin: 0; outline: none; border-radius: var(--kp-r-2); container-type: inline-size; }
+.kp-cg:focus-visible { outline: 2px solid var(--kp-odak); outline-offset: 4px; }
+.kp-cg-bas { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; min-height: 18px; font-size: var(--kp-boy-2); color: var(--kp-metin-2); font-variant-numeric: tabular-nums; }
+.kp-cg-bas .kp-dagilim-aciklama { margin: 0; }
+.kp-cg.kp-imlecli [data-ozet] { color: var(--kp-metin); font-weight: 600; }
+.kp-cg-alan {
+    position: relative; height: var(--kp-cg-boy, 140px); margin: 8px 5px 0 var(--kp-zg-oluk); border-bottom: 1px solid var(--kp-kenar);
+    background: linear-gradient(90deg, var(--kp-kenar) 2px, transparent 2px) 0 0 / 6px 1px repeat-x; touch-action: pan-y; cursor: crosshair;
+}
+/* Sütun hücresinin %62'si, en çok 28 px: hücreyi dolduran sütunlar geniş ekranda tek blok gibi okunuyordu */
+.kp-cg-sutunlar { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.kp-cg-sutun { justify-self: center; width: 62%; height: 100%; min-width: 2px; max-width: 28px; border-radius: var(--kp-r-1) var(--kp-r-1) 0 0; }
+.kp-cg-sutun > rect { fill: var(--kp-dd); shape-rendering: crispEdges; }
+/* Kırpma yanlarda yarım piksel taşar: kesirli enli ince sütunun düşey kenarı yumuşuyordu */
+.kp-cg-sutun > rect:last-child { clip-path: inset(0 -0.5px round var(--kp-r-1) var(--kp-r-1) 0 0); }
+.kp-cg-sutun.kp-secili { background: var(--kp-iz); box-shadow: 0 0 0 3px var(--kp-iz); }
+/* Yığında alttaki parçanın üstünden 1 px zemin görünür: ortadaki seri sıfırken yakın tonlu iki parça tek blok okunuyordu */
+.kp-cg-sutun > rect:not(:last-child) { clip-path: inset(1px -0.5px 0); }
+/* Sınır çizgisi sütunların önünde: dolan gün çizgiye değer. Eksenin üstündeyken soluk ızgara çizgisinin yerine geçer: aynı sınır bir
+   grafikte belirgin, öbüründe görünmez oluyordu */
+/* Çizgiye ortalanan sayı alanın üstüne taşar, başlıktaki açıklamaya değmez */
+.kp-cg-alan.kp-sinirda { margin-top: 14px; background: none; }
+.kp-cg-sinir { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.kp-cg-sinir > line { stroke: var(--kp-metin-3); stroke-dasharray: 2 4; shape-rendering: crispEdges; }
+.kp-cg-sinir > text { fill: var(--kp-metin-3); font-size: var(--kp-boy-1); text-anchor: end; font-variant-numeric: tabular-nums; }
+.kp-cg-sinir-im { width: 14px; height: 10px; background: linear-gradient(90deg, var(--kp-metin-3) 2px, transparent 2px) 0 50% / 6px 1px repeat-x; }
+.kp-cg-x { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: 18px; margin: 6px 5px 0 var(--kp-zg-oluk); font-size: var(--kp-boy-1); color: var(--kp-metin-3); }
+.kp-cg-x span { justify-self: center; white-space: nowrap; }
+/* Son etiket ("Bugün") kartın iç hizasında biter: dar sütunda ortalanınca hizayı aşıyordu */
+.kp-cg-x .kp-cg-son { justify-self: end; margin-right: -5px; }
+@container (max-width: 420px) { .kp-cg-x .kp-cg-ara { visibility: hidden; } }
+.kp-cg.kp-iskelet .kp-cg-alan { margin-left: 0; cursor: default; border-bottom: 0; background: none; }

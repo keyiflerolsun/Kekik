@@ -1,0 +1,30 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Eğri: .kp-egri üzerinde dolgu olmaz, böylece uç noktası SVG çizgisinin tam ucunda oturur */
+.kp-egri { position: relative; width: 100%; padding: 0; }
+.kp-egri svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.kp-egri-alan { stroke: none; }
+.kp-egri-cizgi { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.kp-egri-esik { stroke: var(--kp-kritik); stroke-dasharray: 3 3; opacity: 0.6; vector-effect: non-scaling-stroke; }
+.kp-egri-uc { position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%; animation: kp-uc 2s infinite; }
+.kp-egri-bos {
+    display: grid; place-items: center; padding-inline: 4px; font-size: var(--kp-boy-1); line-height: 1.3; text-align: center; text-wrap: balance;
+    color: var(--kp-metin-3);
+}
+
+/* İmleçli eğri: en düşük ve en yüksek kendi noktasında halkayla, etiketi altta; imleçte aynı satır noktanın saatini ve değerini
+   yazar (yer değişmez) */
+.kp-egri-imlec { position: absolute; top: -2px; bottom: -2px; width: 1px; background: var(--kp-metin-2); pointer-events: none; }
+.kp-egri-nokta { position: absolute; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; box-shadow: 0 0 0 2px var(--kp-yuzey); pointer-events: none; }
+.kp-egri-uc-isaret { position: absolute; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; border: 1.5px solid; background: var(--kp-yuzey); box-sizing: border-box; pointer-events: none; }
+.kp-egri-uclar { display: flex; justify-content: space-between; gap: 8px; height: 14px; margin-top: 3px; font-size: var(--kp-boy-1); line-height: 14px; font-variant-numeric: tabular-nums; color: var(--kp-metin-3); white-space: nowrap; }
+.kp-egri-uclar.kp-uc-alt { flex-direction: column; gap: 0; height: 28px; }
+.kp-egri-uclar.kp-uc-donemsiz .kp-egri-uc-donem, .kp-egri-uclar.kp-uc-sayi .kp-egri-uc-birim { display: none; }
+.kp-egri-uclar.kp-imlecli > * { display: none; }
+.kp-egri-uclar.kp-imlecli::before { content: attr(data-imlec); color: var(--kp-metin); }
+/* Sabit seride uç etiketi yok: boş satır yer tutunca çizgi kartın tabanına inmiyordu. Satır sıfır boyda kalır, imleç okuması kart
+   dolgusuna taşar; yükseklik değişmediğinden imleçte eğri kaymaz */
+.kp-egri-uclar:empty { height: 0; overflow: visible; }
+/* Satır içi eğilim: nötr ince çizgi; durum sınıfında durum renginde */
+.kp-egilim polyline { vector-effect: non-scaling-stroke; }
+.kp-egilim { flex: none; width: 48px; height: 14px; vertical-align: middle; fill: none; stroke: var(--kp-d, var(--kp-metin-3)); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
