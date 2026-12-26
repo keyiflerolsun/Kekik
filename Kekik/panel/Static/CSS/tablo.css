@@ -47,7 +47,8 @@
    ürün verir (--kp-ikili), iki yarı aynı payı kullanır. Başlık ikinci yarı için yinelenir (kp-es) */
 .kp-tablo-ikili .kp-es { display: none; }
 @container (min-width: 960px) {
-    .kp-tablo.kp-tablo-ikili:has(tbody > :nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--kp-sutun-ara); }
+    /* Yarım ende ad en çok kendi sütunu kadar: genel tavan sütundan genişti, uzun ad yanındaki hücrenin üstüne biniyordu */
+    .kp-tablo.kp-tablo-ikili:has(tbody > :nth-child(2)) { --kp-ad-tavan: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--kp-sutun-ara); }
     .kp-tablo.kp-tablo-ikili:has(tbody > :nth-child(2)) tr { display: grid; grid-column: auto; grid-template-columns: var(--kp-ikili, repeat(var(--kp-sutun), minmax(0, 1fr))); column-gap: 16px; }
     /* Bir yarının satırı kırılınca öteki yarınınki de onun boyunu alır: iki yarının çizgisi aynı hizada kalır */
     .kp-tablo.kp-tablo-ikili:has(tbody > :nth-child(2)) tbody { align-items: stretch; }
