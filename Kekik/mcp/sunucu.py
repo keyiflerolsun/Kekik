@@ -9,7 +9,7 @@ from starlette.requests               import Request
 from starlette.responses              import JSONResponse
 from starlette.routing                import Route
 from .hata                            import ToolErrors, raise_refusal
-import fastmcp, httpx2, re
+import copy, fastmcp, httpx2, re
 
 # Dinleme akışı (`subscriptions/listen`) kapalı: araç listesi süreç içinde değişmez. FastMCP ayarı sunucu kurulurken okur: sunucusunu
 # kendi kuran uygulama (`mount_mcp`) bu modülü ondan önce içe aktarır.
@@ -20,6 +20,8 @@ PATH            = "/mcp"
 # biçimiyle reddedilir.
 REFUSED_METHODS = ("GET", "HEAD", "DELETE")
 API_PREFIX      = re.compile(r"^/api/v\d+/?")
+# Eksikliğini kendi iletisiyle söyleyen ucun parametresi (`Query(None, json_schema_extra=REQUIRED)`): uçta isteğe bağlı, araçta zorunlu.
+REQUIRED        = {"x-required" : True}
 
 
 def operation_id(route) -> str:
@@ -112,6 +114,21 @@ def mount_mcp(app, server: FastMCP, refuse=refuse, body_limit: int = DEFAULT_MAX
     return mcp_app
 
 
+def tool_spec(spec: dict) -> dict:
+    """OpenAPI belgesinin araçlara giden kopyası. Başlık parametresi araçta görünmez: değeri MCP bağlantısının başlığından gelir.
+    `REQUIRED` işaretli parametre araçta zorunludur."""
+    spec = copy.deepcopy(spec)
+    for path in spec.get("paths", {}).values():
+        for operation in path.values():
+            if not isinstance(operation, dict) or "parameters" not in operation:
+                continue
+            operation["parameters"] = [parameter for parameter in operation["parameters"] if parameter.get("in") != "header"]
+            for parameter in operation["parameters"]:
+                if parameter.get("schema", {}).pop("x-required", False):
+                    parameter["required"] = True
+    return spec
+
+
 def setup_mcp(app, name: str, version: str, instructions: str, tag: str = "api_v1", exclude: tuple[str, ...] = (), **mount) -> FastMCP:
     """`tag` etiketli API uçları araç olur (`exclude`: dışarıda kalacak operation_id'ler); sunucu `mount_mcp` ile bağlanır (`mount`
     onun seçenekleri). `version`: araç sözleşmesinin son değiştiği gün (initialize serverInfo.version); verilmezse çatı kendi
@@ -127,7 +144,7 @@ def setup_mcp(app, name: str, version: str, instructions: str, tag: str = "api_v
         base_url    = "http://fastapi",
         event_hooks = {"request" : [forward_user_agent], "response" : [raise_refusal]},
     )
-    provider = OpenAPIProvider(openapi_spec=app.openapi(), client=client, route_map_fn=route_map)
+    provider = OpenAPIProvider(openapi_spec=tool_spec(app.openapi()), client=client, route_map_fn=route_map)
     server   = FastMCP(name=name, version=version, instructions=instructions, providers=[provider])
     server.add_middleware(ToolErrors())
     mount_mcp(app, server, **mount)

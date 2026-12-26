@@ -33,14 +33,17 @@ def error_result(status, message, code=None, retry_after=None, **extra):
 
 
 def body_message(response):
-    """API'nin hata gövdesinden ileti ve kod: `message` ya da `detail` (FastAPI doğrulamasında liste), yoksa düz metin."""
+    """API'nin hata gövdesinden ileti ve kod: `message`, `detail` (FastAPI doğrulamasında liste) ya da `hata`; 4xx'te `error` ve `usage`
+    de okunur. Gövde JSON değilse düz metin."""
     try:
         body = response.json()
     except ValueError:
         return response.text[:MESSAGE] or response.reason_phrase, None
     if not isinstance(body, dict):
         return str(body)[:MESSAGE], None
-    detail = body.get("message") or body.get("detail") or response.reason_phrase
+    # 5xx gövdesindeki `error` ham istisna metni taşıyabilir: istemciye geçmez.
+    keys   = ("message", "detail", "hata") + (("error", "usage") if response.status_code < 500 else ())
+    detail = next((body[key] for key in keys if body.get(key)), response.reason_phrase)
     if isinstance(detail, list):
         detail = "; ".join(f"{'.'.join(map(str, item.get('loc', ())[1:]))}: {item.get('msg')}" if isinstance(item, dict) else str(item) for item in detail)
     code = body.get("code")

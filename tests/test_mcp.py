@@ -2,12 +2,13 @@
 
 """Kekik.mcp testleri: araç adı, hata sonucunun alanları ve /mcp adresinin HTTP davranışı. Uygulama uydurmadır."""
 
-from fastapi            import FastAPI, APIRouter, HTTPException, Request
+from fastapi            import FastAPI, APIRouter, Header, HTTPException, Query, Request
 from fastapi.responses  import JSONResponse
 from fastapi.testclient import TestClient
 from fastmcp            import Client
 from mcp                import MCPError
-from Kekik.mcp          import setup_mcp, operation_id
+from Kekik.mcp          import setup_mcp, operation_id, REQUIRED
+from typing             import Annotated
 import asyncio, unittest
 
 
@@ -39,6 +40,20 @@ def build(**mount):
         peer = request.client.host
         return {"ip" : request.headers.get("x-forwarded-for", peer) if peer == "127.0.0.1" else peer}
 
+    @api.get("/fiyat")
+    async def fiyat(
+        gun: Annotated[str, Query(description="Gün, YYYY-AA-GG", json_schema_extra=REQUIRED)] = None,
+        dil: str = "tr",
+        anahtar: str | None = Header(None, alias="X-API-Key")
+    ):
+        if not gun:
+            return JSONResponse({"success" : False, "usage" : "/api/v1/fiyat?gun=2026-01-13"}, status_code=410)
+        return {"gun" : gun, "anahtar" : anahtar}
+
+    @api.get("/ret/{alan}/{durum}")
+    async def ret(alan: str, durum: int):
+        return JSONResponse({"success" : False, alan : "açıklama"}, status_code=durum)
+
     @api.get("/gizli")
     async def gizli():
         return {}
@@ -69,7 +84,7 @@ class Mcp(unittest.TestCase):
         async def names():
             async with Client(server) as client:
                 return sorted(tool.name for tool in await client.list_tools())
-        self.assertEqual(asyncio.run(names()), ["adres_get", "baslik_get", "urun_kod_get"])
+        self.assertEqual(asyncio.run(names()), ["adres_get", "baslik_get", "fiyat_get", "ret_alan_durum_get", "urun_kod_get"])
 
     def test_basari(self):
         _, server = build()
@@ -87,6 +102,44 @@ class Mcp(unittest.TestCase):
             result = call(server, "urun_kod_get", {"kod" : kod})
             self.assertTrue(result.is_error)
             self.assertEqual(result.structured_content, expected)
+
+    def test_hata_iletisi(self):
+        # Uygulamanın yazdığı ileti hangi alandaysa gelir; 5xx'te `error` ve `usage` geçmez, durumun adı kalır.
+        _, server = build()
+        for alan, durum, ileti in (
+            ("message", 404, "açıklama"),
+            ("detail", 404, "açıklama"),
+            ("hata", 410, "açıklama"),
+            ("error", 400, "açıklama"),
+            ("usage", 410, "açıklama"),
+            ("hata", 503, "açıklama"),
+            ("error", 500, "Internal Server Error"),
+            ("usage", 500, "Internal Server Error"),
+            ("baska", 410, "Gone")
+        ):
+            result = call(server, "ret_alan_durum_get", {"alan" : alan, "durum" : durum})
+            self.assertEqual((result.structured_content["http_status"], result.structured_content["message"]), (durum, ileti), (alan, durum))
+
+    def test_arac_semasi(self):
+        # Zorunlu alan araçta zorunlu, uçta değil; başlık parametresi araçta yok ama değeri bağlantının başlığından uca varır.
+        app, server = build()
+        async def schema():
+            async with Client(server) as client:
+                return next(tool.input_schema for tool in await client.list_tools() if tool.name == "fiyat_get")
+        sema = asyncio.run(schema())
+        self.assertEqual((sorted(sema["properties"]), sema["required"]), (["dil", "gun"], ["gun"]))
+        self.assertIn("YYYY-AA-GG", str(sema["properties"]["gun"]))
+        self.assertNotIn("x-required", str(sema))
+        self.assertIn("x-required", str(app.openapi()["paths"]["/api/v1/fiyat"]))
+
+        headers = {"accept" : "application/json, text/event-stream", "content-type" : "application/json", "x-api-key" : "anahtar"}
+        body    = {"jsonrpc" : "2.0", "id" : 1, "method" : "tools/call", "params" : {"name" : "fiyat_get", "arguments" : {"gun" : "2026-01-13"}}}
+        with TestClient(app) as client:
+            self.assertEqual((client.get("/api/v1/fiyat").status_code, client.get("/api/v1/fiyat").json()["usage"]), (410, "/api/v1/fiyat?gun=2026-01-13"))
+            self.assertEqual(
+                client.post("/mcp", json=body, headers=headers).json()["result"]["structuredContent"],
+                {"gun" : "2026-01-13", "anahtar" : "anahtar"}
+            )
 
     def test_ret_hata_gunlugune_dusmez(self):
         # Beklenen ret (yetki, kota, bulunamadı) INFO; 5xx ve beklenmeyen istisna ERROR kalır.
@@ -111,7 +164,7 @@ class Mcp(unittest.TestCase):
                     async with client.listen(tools_list_changed=True):
                         pass
                 return len(await client.list_tools()), (await client.call_tool("urun_kod_get", {"kod" : "elma"})).structured_content["kod"]
-        self.assertEqual(asyncio.run(run()), (3, "elma"))
+        self.assertEqual(asyncio.run(run()), (5, "elma"))
 
     def test_beklenmeyen_hata_metni_sizmaz(self):
         _, server = build()
