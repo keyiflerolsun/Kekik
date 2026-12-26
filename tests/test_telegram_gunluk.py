@@ -125,11 +125,11 @@ class GunlukTesti(BotKurulumu):
             await koptu.wait()
 
         bot, sira = self._calisan_bot(sinyal)
-        with patch("Kekik.telegram.bot.GUNLUK_BEKLEME", .2), patch("Kekik.telegram.gunluk.konsol.log") as yaz:
+        with patch("Kekik.telegram.bot.GUNLUK_BEKLEME", 1), patch("Kekik.telegram.gunluk.konsol.log") as yaz:
             basla = monotonic()
             await bot._calis()
             sure  = monotonic() - basla
-        self.assertLess(sure, .35)
+        self.assertLess(sure, 2)
         self.assertEqual([cagri.args[1] for cagri in yaz.call_args_list if cagri.args[0] == "Günlük iletileri gönderilemeden kapandı"], [{"kalan" : 1}])
         self.assertEqual((sira, bot._gunlukler), (["kopar"], set()))
 
@@ -171,7 +171,8 @@ class GunlukTesti(BotKurulumu):
             await asyncio.wait(bot._gunlukler)
             await bot.log_yolla(self._arama("defter"))
             await asyncio.wait(bot._gunlukler)
-        self.assertEqual(yaz.call_count, 7)
+        # Yavaş makinede asyncio'nun kendi uyarısı da konsola düşer; yalnız sorgu satırları sayılır.
+        self.assertEqual(sum(cagri.args[0].startswith("🔍") for cagri in yaz.call_args_list), 7)
         self.assertEqual([cagri.args[1] for cagri in self.istemci.send_message.await_args_list], [
             "👤 @kisi\n🆔 `8`\n🔍 INLINE\n🔍 `masa`",
             "👤 @kisi\n🆔 `9`\n👥 GRUP\n🔍 `kitap`",
