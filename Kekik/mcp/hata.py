@@ -3,8 +3,8 @@
 from fastmcp.server.middleware import Middleware
 from fastmcp.exceptions        import NotFoundError, ToolError, ValidationError
 from fastmcp.tools             import ToolResult
-from Kekik.konsol              import konsol
-import json, logging, pydantic
+from Kekik.konsol              import konsol, failure
+import json, pydantic
 
 # HTTP durumunun hata kodu; API gövdesi kendi `code`'unu verirse o geçerlidir. Tabloda olmayan durum sınıfının genel koduna düşer.
 CODES     = {
@@ -62,11 +62,10 @@ def causes(error):
 
 
 class Refusal(ToolError):
-    """API ucunun 4xx yanıtı (yetki, kota, bulunamadı, doğrulama): beklenen ret, hata değil. FastMCP istemcinin HTTP hatasını düzey
-    ayırmadan ERROR yazar; bu istisnayı kendi düzeyiyle (INFO) yazar. 5xx ve beklenmeyen istisna ERROR kalır."""
+    """API ucunun 4xx yanıtı (yetki, kota, bulunamadı, doğrulama): beklenen ret, hata değil."""
 
     def __init__(self, response):
-        super().__init__(f"HTTP {response.status_code}", log_level=logging.INFO)
+        super().__init__(f"HTTP {response.status_code}")
         self.response = response
 
 
@@ -80,7 +79,8 @@ async def raise_refusal(response):
 class ToolErrors(Middleware):
     """Araç hatası yapılandırılmış sonuca çevrilir. API ucunun HTTP hatası (4xx `Refusal`, 5xx FastMCP'nin sardığı ToolError; yanıt
     `response`'tadır) durumu, iletisi ve Retry-After'ıyla; argüman doğrulaması 422 ve hatalı alanlarla; bilinmeyen araç adı 404.
-    Beklenmeyen hatanın metni yalnız günlüğe yazılır, istemciye genel 500 döner."""
+    Beklenmeyen hatanın metni yalnız günlüğe yazılır, istemciye genel 500 döner. Zaman aşımı ve beklenmeyen hata iziyle günlüğe yazılır;
+    API ucunun yanıtı (4xx, 5xx) yazılmaz, istek günlüğünün satırıdır (`add_request_logging`)."""
 
     async def on_call_tool(self, context, call_next):
         try:
@@ -92,11 +92,17 @@ class ToolErrors(Middleware):
             if response := next((response for item in chain if hasattr(response := getattr(item, "response", None), "status_code")), None):
                 message, code = body_message(response)
                 return error_result(response.status_code, message, code, response.headers.get("retry-after"))
-            if any(timed_out(item) for item in chain):
-                return error_result(504, "API ucu zamanında yanıt vermedi.")
-            if isinstance(hata, ValidationError) and isinstance(cause := hata.__cause__, pydantic.ValidationError):
+            if isinstance(hata, ValidationError):
+                # Eksik yol parametresini FastMCP kendi metniyle bildirir, altında pydantic hatası yoktur.
+                if not isinstance(cause := hata.__cause__, pydantic.ValidationError):
+                    return error_result(422, str(hata))
                 errors = cause.errors(include_url=False, include_input=False)
                 fields = sorted({".".join(map(str, error["loc"])) for error in errors if error.get("loc")})
                 return error_result(422, "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in errors), fields=fields)
-            konsol.log("MCP aracı düştü", {"araç" : context.message.name, "hata" : f"{type(chain[-1]).__name__}: {chain[-1]}"}, "hata")
+            # FastMCP aracın istisnasını kendi ToolError'ıyla sarar: günlüğe sarılan yazılır.
+            fields = {"araç" : context.message.name, **failure(hata.__cause__ or hata)}
+            if any(timed_out(item) for item in chain):
+                konsol.log("MCP aracı zaman aşımına uğradı", fields, "hata")
+                return error_result(504, "API ucu zamanında yanıt vermedi.")
+            konsol.log("MCP aracı düştü", fields, "hata")
             return error_result(500, "Beklenmeyen bir hata oluştu.")

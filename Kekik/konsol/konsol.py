@@ -103,6 +103,12 @@ class Konsol(Console):
 konsol = Konsol()
 
 
+def failure(error) -> dict[str, str]:
+    """Yakalanan istisnanın günlük alanları: türü ve iletisi, düştüğü dosya ve satırı gösteren izi. Yakalanan istisnayı
+    uvicorn görmez: yeri yalnız bu izde kalır."""
+    return {"hata" : f"{type(error).__name__}: {error}", "iz" : "".join(format_exception(error)).rstrip()}
+
+
 def hata_yakala(kind, hata, iz):
     """Yakalanmayan istisnanın tek yolu (`sys.excepthook`): konsolu içe aktaran her giriş (sunucu açılışı, `python -m …`, betikler) ham
     traceback yerine aynı olayı yazar; traceback markup sayılmaz. Çıkış kodunu Python verir (1). Ctrl-C varsayılan yolda kalır: kesilen
@@ -117,7 +123,8 @@ sys.excepthook = hata_yakala
 
 class KutuphaneKaydi(logging.Handler):
     """Kendi günlük ayarı olmayan süreçte kütüphanelerin (telethon, apscheduler …) uyarı ve hataları: Python bunları son çare olarak ham
-    metinle standart hataya basar, günlük dosyasına düşmezdi. `logging` ayarı yapan uygulamada devreye girmez."""
+    metinle standart hataya basar, günlük dosyasına düşmezdi. `logging` ayarı yapan uygulamada devreye girmez. Günlükçüsünü kendi kuran
+    kütüphaneye (fastmcp) doğrudan takılır."""
 
     def emit(self, record):
         try:

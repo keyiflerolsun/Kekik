@@ -5,4 +5,4 @@
 
 from .sayi   import SEPARATORS, thousands
 from .gunluk import request_text, record
-from .konsol import konsol, Konsol, LEVELS, hata_yakala
+from .konsol import konsol, Konsol, LEVELS, KutuphaneKaydi, failure, hata_yakala

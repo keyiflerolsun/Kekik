@@ -8,12 +8,19 @@ from mcp.server.transport_security    import DEFAULT_MAX_REQUEST_BODY_SIZE
 from starlette.requests               import Request
 from starlette.responses              import JSONResponse
 from starlette.routing                import Route
+from Kekik.konsol                     import KutuphaneKaydi
 from .hata                            import ToolErrors, raise_refusal
-import copy, fastmcp, httpx2, re
+import copy, fastmcp, httpx2, logging, re
 
 # Dinleme akışı (`subscriptions/listen`) kapalı: araç listesi süreç içinde değişmez. FastMCP ayarı sunucu kurulurken okur: sunucusunu
 # kendi kuran uygulama (`mount_mcp`) bu modülü ondan önce içe aktarır.
 fastmcp.settings.enable_subscriptions_listen = False
+
+# FastMCP içe aktarılırken kendi yazıcılarını kurar, `log_enabled` o andan sonra etkisizdir: yerlerine konsol köprüsü geçer. Araç
+# çağrısının hatası (`call_tool`) köprüden geçmez, onu `ToolErrors` ve istek günlüğü yazar.
+bridge = KutuphaneKaydi(logging.WARNING)
+bridge.addFilter(lambda record: not (record.name == "fastmcp.server.server" and record.funcName == "call_tool"))
+logging.getLogger("fastmcp").handlers = [bridge]
 
 PATH            = "/mcp"
 # Durumsuz MCP yalnız POST alır; GET (akış), HEAD (GET'in başlığı) ve DELETE (oturum sonu) çatının yanıtı yerine uygulamanın
@@ -100,7 +107,8 @@ def mount_mcp(app, server: FastMCP, refuse=refuse, body_limit: int = DEFAULT_MAX
     (istek günlüğü, hız sınırı) geçer. Sunucunun öteki yolları (yetkilendirme, `.well-known`) da eklenir. `refuse(request, status,
     message)`: 405/413 yanıtı. `slash`: `/mcp/` de aynı uç (uygulamanın eğik çizgi yönlendirmesi, 307, bazı istemcilerde POST'u
     düşürüyordu). Eklenen rotaların adı `mcp:` ile başlar (`mcp:/mcp`): Python işlev adında `:` olmadığından uygulamanın
-    rotalarıyla karışmaz."""
+    rotalarıyla karışmaz. Sunucusunu kendi kuran uygulama araç hatasını kendi middleware'iyle (`ToolErrors` gibi) yazar: çatının araç
+    hatası satırı günlüğe geçmez."""
     mcp_app = server.http_app(path=PATH, stateless_http=True, json_response=True, transport="http", max_request_body_size=body_limit)
     routes  = []
     for route in mcp_app.routes:

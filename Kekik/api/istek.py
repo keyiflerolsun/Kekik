@@ -9,10 +9,9 @@ kayda eklenen alanlar (`fields`), süre sınırı (`timeout`) ve IP konumu (`loc
 from fastapi           import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 from time              import time
-from traceback         import format_exception
 from user_agents       import parse
 from collections.abc   import Awaitable, Callable
-from Kekik.konsol      import konsol, request_text
+from Kekik.konsol      import konsol, failure, request_text
 from .bot              import detect_bot
 from .gorev            import spawn_task
 from .istemci          import request_ip
@@ -58,11 +57,6 @@ def masked_data(veri):
     if isinstance(veri, dict):
         return {ad : "***" if SECRET_FIELDS.search(str(ad)) else masked_data(deger) for ad, deger in veri.items()}
     return [masked_data(deger) for deger in veri] if isinstance(veri, list) else veri
-
-
-def _failure(exc: Exception) -> dict[str, str]:
-    """Günlüğün hata alanları. İstisna middleware'de biter, uvicorn görmez: dosya ve satır yalnız buradaki izde kalır."""
-    return {"hata" : f"{type(exc).__name__}: {exc}", "iz" : "".join(format_exception(exc)).rstrip()}
 
 
 async def _request_data(request: Request) -> dict:
@@ -157,7 +151,7 @@ def add_request_logging(
             log["kod"] = 504
             response   = JSONResponse(status_code=504, content={"ups" : "Zaman Aşımı..", "hata" : "İstek zaman aşımına uğradı, tekrar deneyin."})
             # Sınır dolmadıysa süreyi uygulamanın kendi çağrısı (dış servis) aşmıştır: sınır değil, hatanın yeri yazılır.
-            neden = {"sınır" : f"{sure} sn"} if sinir.expired() else _failure(exc)
+            neden = {"sınır" : f"{sure} sn"} if sinir.expired() else failure(exc)
             konsol.log("İstek zaman aşımı", {"yol" : yol, "süre" : f"{time() - baslangic:.2f} sn", **neden}, "hata")
         except asyncio.CancelledError:
             log["kod"] = 499
@@ -171,7 +165,7 @@ def add_request_logging(
         except Exception as exc:
             log["kod"] = 500
             response   = JSONResponse(status_code=500, content={"ups" : "Sunucu Hatası..", "hata" : "Sunucu hatası, tekrar deneyin."})
-            konsol.log("Beklenmeyen hata", {"yol" : yol, **_failure(exc)}, "hata")
+            konsol.log("Beklenmeyen hata", {"yol" : yol, **failure(exc)}, "hata")
 
         # Başarılı MCP isteğinin satırı aracın kendi iç isteğidir; akışın kendisi yalnız hatada yazılır.
         if (mcp and log["kod"] < 400) or any(p in yol for p in atlanan) or (skip and skip(request, response)):
