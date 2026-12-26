@@ -28,8 +28,6 @@ def build(**mount):
             raise HTTPException(503, "Bakımda.")
         if kod == "gec":
             raise TimeoutError("kaynak 192.0.2.1")
-        if kod == "kirik":
-            raise ValueError("bozuk değer")
         if kod == "patla":
             raise RuntimeError("iç ayrıntı 192.0.2.1")
         return {"kod" : kod, "adet" : adet}

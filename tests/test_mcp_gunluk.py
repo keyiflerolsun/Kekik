@@ -40,15 +40,14 @@ class McpGunlugu(unittest.TestCase):
         self.assertNotIn("192.0.2.1", str(result.content))
 
     def test_istek_gunluguyle_hata_yinelenmez(self):
-        # İstek günlüğü olan uygulamada ucun hatasını o yazar, MCP katmanı eklemez. Yukarı bıraktığı RuntimeError'ı MCP katmanı yazar.
+        # İstek günlüğü olan uygulamada ucun hatasını o yazar, MCP katmanı eklemez.
         app, server = build()
         add_request_logging(app, location=False)
         with patch("Kekik.api.istek.request_text", side_effect=lambda url, method, status, *_, **__: (url, status)):
             for kod, status, expected in (
                 ("bakim", 503, [("MCP » /api/v1/urun/bakim", 503)]),
                 ("gec", 504, ["İstek zaman aşımı", ("MCP » /api/v1/urun/gec", 504)]),
-                ("kirik", 500, ["Beklenmeyen hata", ("MCP » /api/v1/urun/kirik", 500)]),
-                ("patla", 500, ["MCP aracı düştü"])
+                ("patla", 500, ["Beklenmeyen hata", ("MCP » /api/v1/urun/patla", 500)])
             ):
                 with patch.object(konsol, "log") as log, redirect_stderr(io.StringIO()) as stderr:
                     result = call(server, "urun_kod_get", {"kod" : kod})

@@ -157,12 +157,10 @@ def add_request_logging(
             log["kod"] = 499
             konsol.log("İstemci bağlantıyı kapattı", {"yol" : yol}, "uyari")
             raise
-        except RuntimeError as exc:
-            if "No response returned" in str(exc):
+        except Exception as exc:
+            if isinstance(exc, RuntimeError) and "No response returned" in str(exc):
                 konsol.log("Yanıt yok", {"yol" : yol}, "uyari")
                 return Response(status_code=204)
-            raise
-        except Exception as exc:
             log["kod"] = 500
             response   = JSONResponse(status_code=500, content={"ups" : "Sunucu Hatası..", "hata" : "Sunucu hatası, tekrar deneyin."})
             konsol.log("Beklenmeyen hata", {"yol" : yol, **failure(exc)}, "hata")

@@ -120,19 +120,26 @@ class Istek(unittest.IsolatedAsyncioTestCase):
         async def bozuk():
             raise ValueError("Gizli-2")
 
+        @app.get("/dongu")
+        async def dongu():
+            raise RuntimeError("Gizli-4")
+
         @app.get("/dis-servis")
         async def dis_servis():
             raise TimeoutError("Gizli-3")
 
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app, client=("8.8.8.8", 5000)), base_url="http://ornek.com") as client:
-            for yol, kod in (("/bozuk", 500), ("/dis-servis", 504), ("/uzun/analiz", 504)):
+            for yol, kod in (("/bozuk", 500), ("/dongu", 500), ("/dis-servis", 504), ("/uzun/analiz", 504)):
                 with self.subTest(yol=yol):
                     yanit = await client.get(yol)
                     self.assertEqual((yanit.status_code, set(yanit.json())), (kod, {"ups", "hata"}))
                     self.assertNotIn("Gizli", yanit.text)
         await wait_spawned_tasks()
-        ic, dis, sinir = [a[1] for a, k in self.satirlar if not k]
-        self.assertEqual((ic["hata"], dis["hata"], sinir["sınır"]), ("ValueError: Gizli-2", "TimeoutError: Gizli-3", "0.05 sn"))
+        ic, calisma, dis, sinir = [a[1] for a, k in self.satirlar if not k]
+        self.assertEqual(
+            (ic["hata"], calisma["hata"], dis["hata"], sinir["sınır"]),
+            ("ValueError: Gizli-2", "RuntimeError: Gizli-4", "TimeoutError: Gizli-3", "0.05 sn")
+        )
         self.assertTrue("in bozuk\n" in ic["iz"] and "in dis_servis\n" in dis["iz"])
         self.assertLess(float(dis["süre"].split()[0]), 0.05)
         self.assertTrue("sınır" not in dis and "iz" not in sinir)
