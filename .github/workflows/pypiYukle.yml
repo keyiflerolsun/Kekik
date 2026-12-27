@@ -34,7 +34,7 @@ jobs:
 
       # Test düşerse sürüm yayınlanmaz.
       - name : Testler
-        run  : uv run python -m unittest discover -s tests -v
+        run  : uv run python -m unittest discover --durations 15 -s tests -v
 
       - name : Paketi Derle (Build)
         run  : uv build

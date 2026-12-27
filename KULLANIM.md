@@ -353,6 +353,18 @@ from Kekik.konsol import konsol
 
 konsol.log("Kayıt eklendi", {"id" : 12})
 ```
+Uzun işin süresi adım adım, bitince tek satırda; aynı adlı adımlar toplanır:
+```python
+from Kekik.konsol import Sureler
+
+with Sureler("Gece koşusu") as sure:
+    for sayfa in sayfalar:
+        with sure.adim("kaynak"):
+            veri = await indir(sayfa)
+        with sure.adim("kayıt"):
+            kaydet(veri)
+# Gece koşusu 2 dk 20 sn · kaynak: 1 dk 30 sn · kayıt: 45.00s
+```
 
 ### **[paket](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/paket)**
 Statik dosya derlemesi (`python -m Kekik.paket`).

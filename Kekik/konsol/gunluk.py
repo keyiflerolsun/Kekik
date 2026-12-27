@@ -57,13 +57,22 @@ class RequestLine(str):
 
 
 def duration_text(seconds):
-    """Süre: 1 ms altı µs, 1 sn altı ms, üstü iki haneli sn. Birim yuvarlanmış değere göre seçilir (999,6 µs → 1ms, 999,6 ms → 1.00s)."""
+    """Süre: 1 ms altı µs, 1 sn altı ms, 1 dakika altı iki haneli sn, üstü "1 dk 30 sn" ve "2 sa 14 dk" (sıfır olan parça yazılmaz). Birim
+    yuvarlanmış değere göre seçilir (999,6 µs → 1ms, 999,6 ms → 1.00s, 59,996 sn → 1 dk)."""
     micro = round(float(seconds) * 1_000_000)
     if micro < 1000:
         return f"{micro}µs"
     if (milli := round(micro / 1000)) < 1000:
         return f"{milli}ms"
-    return f"{micro / 1_000_000:.2f}s"
+    if round(micro / 10_000) < 6000:
+        return f"{micro / 1_000_000:.2f}s"
+    total = round(micro / 1_000_000)
+    if total >= 3600:
+        total = round(total / 60)
+        parts = ((total // 60, "sa"), (total % 60, "dk"))
+    else:
+        parts = ((total // 60, "dk"), (total % 60, "sn"))
+    return " ".join(f"{value} {unit}" for value, unit in parts if value)
 
 
 def short(value):
