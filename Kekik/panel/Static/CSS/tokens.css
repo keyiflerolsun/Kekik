@@ -66,6 +66,8 @@
        altı okunmaz etiketler oluşuyordu; taban 11 px */
     --kp-boy-1: 12px; --kp-boy-2: 12px; --kp-boy-3: 13px; --kp-boy-4: 15px; --kp-boy-5: 18px; --kp-boy-6: 22px; --kp-boy-7: 28px;
     --kp-alt-yukseklik: 28px;
+    /* Üst çubuğun boyu: tek satır; sekmelerin alt satıra indiği genişlikte duyarli.css (ya da ürün) değiştirir */
+    --kp-ust-yukseklik: 62px;
     /* İçerik eni 1920'ye kadar 1680 px, üstünde ekranın %86'sı (en çok 2240): sabit 1680 px 2560'ta iki yanda ~440 px boş bırakıyordu */
     --kp-ana-en: clamp(1680px, 86vw, 2240px);
     --kp-gecis: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);

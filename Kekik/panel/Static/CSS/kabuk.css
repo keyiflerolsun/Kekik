@@ -2,9 +2,11 @@
 
 /* Kabuk: üstte marka ve sayfa sekmeleri, ortada 12 sütunlu ızgara, altta sabit durum çubuğu. Marka içeriği ve alt çubuğun
    bölmeleri ürünündür; kit yerleşimi ve davranışı verir */
+/* Çubuk yapışkandır: geriye sekmeyle ya da çapayla ulaşılan öğe altında kalmaz */
+html { scroll-padding-top: calc(var(--kp-ust-yukseklik) + 8px); }
 .kp-ust {
     /* Yatay dolgu içerik sütununa hizalı: geniş ekranda logo x=24, içerik 465'ten başlıyordu */
-    position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 20px;
+    position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 20px; min-height: var(--kp-ust-yukseklik);
     padding: 10px max(24px, calc((100% - var(--kp-ana-en)) / 2 + 24px));
     background: var(--kp-ust-zemin); backdrop-filter: blur(14px); border-bottom: 1px solid var(--kp-kenar);
 }

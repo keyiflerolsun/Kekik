@@ -3,6 +3,8 @@
 /* 700 altı (telefon): tek sütun; sekmeler kendi satırında kaydırılır; sıkı ızgara sık aralıklı */
 @media (width < 43.8125em) {
     .kp-izgara > :is([class*="kp-s-"], *) { grid-column: span 12; }
+    /* İki satır: kimlik (düğme 40 px) ve sekmeler */
+    :root { --kp-ust-yukseklik: 112px; }
     .kp-ust { flex-wrap: wrap; gap: 10px; padding: 10px 14px; }
     /* Sekmeler tek satırda yatay kaydırılır (iki satıra sarılan şerit beğenilmedi): taşan kenar solar, etkin sekme görünüme
        kaydırılır (kabuk.js) */
@@ -22,6 +24,7 @@
 /* 360 altında kimlik satırı kırılmaz, düğmeler küçülür: uzun ürün adı (150 px) ve üç 40 px düğme 320'de sığmıyor, başlık üç
    satıra iniyordu. 36 px ve 8 px aralıkta 44 px dokunma katmanları komşusuna binmeden değer */
 @media (width < 22.5em) {
+    :root { --kp-ust-yukseklik: 108px; }
     .kp-ust-eylem :is(.kp-ust-dugme, .kp-palet-ac) { min-width: 36px; min-height: 36px; }
 }
 
