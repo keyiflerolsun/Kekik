@@ -3,7 +3,7 @@
 """Tekrar: aynı CSS bildirim kümesini taşıyan kurallar (ortak sınıfa ya da değişkene çıkmamış görünüm) ve kod, betik ya da
 şablonda kopyalanmış satır bloğu (makroya, yardımcıya çıkmamış parça). Çekirdek işlevler metin alır; wrapper'lar depoyu okur."""
 
-from .depo       import files, text, logical, setting, vendored
+from .depo       import files, text, logical, setting, vendored, is_test
 from .css        import sheets, plain
 from collections import defaultdict
 import re
@@ -75,6 +75,6 @@ def copied_code():
         path
         for suffix in (".py", ".js", ".mjs", ".j2")
         for path in files(suffix)
-        if not path.startswith("tests/") and not path.endswith(".min.js") and not vendored(path)
+        if not is_test(path) and not path.endswith(".min.js") and not vendored(path)
     ]
     return copied_blocks({path : logical(path) if path.endswith(".py") else text(path) for path in paths})

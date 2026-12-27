@@ -8,7 +8,7 @@ adın tanımlandığı modülde iç katmandaysa sayılır. Modül üzerinden (`s
 sabit demet üzerindeki döngüyle, `mock.patch` ve `patch.object` ile yapılan sahte de böylece görünür. Değeri sabit (literal) olan
 atama sahte değil ayardır (boş token, kapalı bayrak) ve sayılmaz."""
 
-from .depo    import absolute, cached, files, module_path, of_type, tree, setting
+from .depo    import absolute, cached, files, module_path, of_type, tree, setting, is_test
 import ast
 
 # Saat ve uyku: zaman sınırdır, hangi modülde durursa dursun. İç katman (`internal_layers`), taşıma sınırının modül bölümü (`boundary`:
@@ -144,7 +144,7 @@ def file_fakes(path):
 
 def internal_fakes():
     found = {}
-    for path in files(".py", ("tests/",)):
+    for path in filter(is_test, files(".py")):
         count = file_fakes(path)
         found |= {path : count} if count else {}
     return found

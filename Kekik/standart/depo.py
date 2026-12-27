@@ -58,6 +58,11 @@ def files(suffix, prefixes=("",)):
     return [path for path in all_files() if path.endswith(suffix) and not path.endswith(GENERATED) and path.startswith(tuple(prefixes))]
 
 
+def is_test(path):
+    """Test dosyası: kökte ya da alt dizinde duran bir `tests/` altındadır."""
+    return "/tests/" in f"/{path}"
+
+
 def vendored(path):
     """Üçüncü taraf dosya (`vendor/` ve yazı tipi dizini): yayımlandığı ad ve yazımla durur, projenin kurallarıyla ölçülmez."""
     return "/vendor/" in path or "/Static/Fonts/" in path

@@ -4,7 +4,7 @@
 işlevler belge boyunda CPU harcar; döngüyü tutmamak için `asyncio.to_thread` ya da `run_in_threadpool` ile çağrılır, işleve ad
 olarak verilmesi çağrı sayılmaz."""
 
-from .depo import files, of_type, setting
+from .depo import files, of_type, setting, is_test
 import ast
 
 
@@ -28,6 +28,6 @@ and (name := getattr(node.func, "id", None) or getattr(node.func, "attr", None))
 def heavy_calls():
     found = {}
     for path in files(".py"):
-        if not path.startswith("tests/") and (count := sum(len(blocking_calls(node)) for node in of_type(path, ast.AsyncFunctionDef))):
+        if not is_test(path) and (count := sum(len(blocking_calls(node)) for node in of_type(path, ast.AsyncFunctionDef))):
             found[path] = count
     return found

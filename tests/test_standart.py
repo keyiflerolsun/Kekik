@@ -222,6 +222,19 @@ class Standart(TestCase):
             subprocess.run(["git", "rm", "-qf", "Veri/uzun.py"], cwd=self.depo, check=True)
 
 
+    def test_alt_dizindeki_test_islevi_olu_sayilmaz(self):
+        "Alt dizinin `tests/`'i de testtir; adı yalnız `tests` ile biten dizin değildir."
+        kod    = "def test_bul():\n    assert True\n"
+        yollar = ["Arac/tests/test_bul.py", "Arac/mytests/bul.py"]
+        for yol in yollar:
+            (self.depo / yol).parent.mkdir(parents=True, exist_ok=True)
+            (self.depo / yol).write_text(kod, "utf-8")
+        subprocess.run(["git", "add", *yollar], cwd=self.depo, check=True)
+        try:
+            self.assertEqual(denetle(self.depo)[self.depo], {"dead-py-function" : {"Arac/mytests/bul.py" : 1}})
+        finally:
+            subprocess.run(["git", "rm", "-qf", *yollar], cwd=self.depo, check=True)
+
     def test_tuketici_kullanimi_olu_kodu_dusurur(self):
         (self.depo / "Veri" / "acik.py").write_text("def disari(x):\n    return x\n", "utf-8")
         subprocess.run(["git", "add", "Veri/acik.py"], cwd=self.depo, check=True)

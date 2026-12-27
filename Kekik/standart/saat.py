@@ -6,7 +6,7 @@ ya da bunlardan türeyen ad) sabitle sıralanır (`<`, `>=` …). Sabit sayı, s
 döngüsünün koşulu olarak kullanılıyorsa (asılı kalma koruması) `assert`'e girmez, denetime de girmez. Ad türetmesi dosya
 düzeyindedir: iki testte aynı ad biri saatle biri sayıyla bağlanırsa saat sayılır."""
 
-from .depo import files, text, of_type
+from .depo import files, text, of_type, is_test
 import ast, re
 
 CLOCKS = {"perf_counter", "perf_counter_ns", "monotonic", "monotonic_ns", "process_time", "time"}
@@ -94,4 +94,4 @@ def clock_threshold(path):
 
 
 def clock_thresholds():
-    return {path for path in files(".py", ["tests/"]) if clock_threshold(path)}
+    return {path for path in files(".py") if is_test(path) and clock_threshold(path)}

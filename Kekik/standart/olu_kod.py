@@ -5,7 +5,7 @@ hiçbir yerde adla okunmayan Python modül işlevi. Tüketici depoların (`consu
 projenin tükettiği kitin (`kit_files`) betik ve şablonu da. Çekirdek
 işlevler metin alır (standart testindeki örnekler aynı kuralı sınar); wrapper'lar depoyu okur."""
 
-from .depo       import cached, files, text, of_type, tree, setting, front, consumer_files, kit_files, vendored
+from .depo       import cached, files, text, of_type, tree, setting, front, consumer_files, kit_files, is_test, vendored
 from .css        import sheets, plain
 from .kirilim    import scale
 from collections import Counter
@@ -110,7 +110,7 @@ def dead_functions():
     loaded.update(WORD.findall(text(setting("api_doc"))) if setting("api_doc") else ())
     found = {}
     for path in files(".py"):
-        if path.startswith("tests/"):
+        if is_test(path):
             continue
         defined = {
             node.name
