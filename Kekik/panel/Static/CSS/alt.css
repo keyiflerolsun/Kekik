@@ -1,5 +1,7 @@
 /* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
 
+/* Çubuk sabittir: klavyeyle ya da kaydırarak ulaşılan öğe altında kalmaz */
+html { scroll-padding-bottom: calc(var(--kp-alt-yukseklik) + 8px); }
 /* Alt durum çubuğu (tmux düzeni, alt.html.j2): marka, ölçüler, sorun sayısı, tarih ve saat, bağlantı. Her doğrudan çocuk bir bölme;
    ölçü ve sorun bölmesinin çocukları da birer bölmedir */
 .kp-alt {
