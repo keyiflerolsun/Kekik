@@ -3,7 +3,7 @@
 """Botun terminal görünümü: açılış paneli ve olay satırı."""
 
 from Kekik.konsol        import konsol
-from Kekik.konsol.gunluk import BLUE, COMMENT, COPPER, CORAL, CYAN, GOLD, GREEN, MINT, ORANGE, PURPLE, RED, YELLOW
+from Kekik.konsol.gunluk import BLUE, COMMENT, COPPER, CORAL, CYAN, GOLD, GREEN, MINT, ORANGE, PURPLE, RED, YELLOW, duration_text
 from .girdi              import MEDYA
 from .uye                import TUR_ADLARI
 from rich                import box
@@ -17,6 +17,8 @@ from pathlib             import Path
 
 # Olay metninin başındaki simge → renk.
 OLAY_RENGI = {"🔘" : MINT, "⛔" : RED, "🔍" : ORANGE, "✏️" : YELLOW, "↪️" : YELLOW} | dict.fromkeys((simge for simge, _ in MEDYA.values()), YELLOW)
+
+DAMGA = len("[00:00:00] ")  # `konsol.show`un satırın başına yazdığı zaman damgası.
 
 
 def acilis(ad: str, ozet: dict) -> Panel:
@@ -107,3 +109,10 @@ def olay_satiri(sohbet: str, uye_id, kisi: str, metin: str) -> Text:
         _renkli(metin),
         (f"  · {ad}" if ad and ad not in TUR_ADLARI else "", ORANGE),
     )
+
+
+def olcumlu(satir: Text, sonuc: int, sure: float) -> Text:
+    """Arama satırı, sağ kenara yaslı soluk sonuç sayısı ve süreyle. Sığmayan metin kırpılmaz, ölçüm iki boşlukla ardından gelir."""
+    olcum  = f"{sonuc} sonuç · {duration_text(sure)}"
+    bosluk = konsol.width - DAMGA - satir.cell_len - cell_len(olcum)
+    return Text.assemble(satir, " " * max(bosluk, 2), (olcum, COMMENT))

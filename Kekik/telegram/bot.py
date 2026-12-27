@@ -88,6 +88,7 @@ class Bot(Komutlar, Gunluk, Iletim):
                     self.client.add_event_handler(obje)
         if self._tanimsiz:
             self.client.add_event_handler(self._tanimsiz_komut, events.NewMessage(incoming=True, func=self.tanimsiz_mi))
+        self._sonucsuzu_bagla()
 
     def baslayinca(self, kanca):
         """İstemci bağlandıktan sonra bir kez beklenen eşzamansız kanca (zamanlayıcı kurma gibi); dekoratör olarak da kullanılır."""

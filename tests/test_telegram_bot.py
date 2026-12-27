@@ -11,6 +11,7 @@ from telethon          import events
 from telethon.sessions import StringSession
 from telethon.crypto   import AuthKey
 from types             import SimpleNamespace
+from functools         import partial
 from tempfile          import TemporaryDirectory
 from pathlib           import Path
 import os, sys
@@ -66,6 +67,27 @@ class BotKurulumu(IsolatedAsyncioTestCase):
 
     def isleyiciler(self, bot):
         return {fonk.__name__ for fonk, _ in bot.client.list_event_handlers()}
+
+
+class GunlukKurulumu(BotKurulumu):
+    """Çalışan sahte bot ve satır içi arama olayı."""
+
+    def _calisan_bot(self, kapat):
+        """Bağlantısı sahte bot: `kapat` çalışırken beklenir, dönünce bot kapanır."""
+        bot, sira                         = self.bot(), []
+        bot.client.start                  = AsyncMock()
+        bot.client.get_me                 = AsyncMock(return_value=SimpleNamespace(id=3, username="ornek_bot"))
+        bot.client.disconnect             = AsyncMock(side_effect=lambda: sira.append("kopar"))
+        bot.client.run_until_disconnected = AsyncMock(wraps=partial(kapat, bot, sira))
+        return bot, sira
+
+    def _arama(self, metin="kitap", uye=9, tur=None, offset=""):
+        olay            = MagicMock(spec=events.InlineQuery.Event, text=metin, offset=offset, sender_id=uye, is_private=True)
+        olay.query      = SimpleNamespace(peer_type=tur)
+        olay.get_sender = AsyncMock(return_value=SimpleNamespace(id=uye, username="kisi", first_name="Kişi", last_name=None, bot=False, is_self=False))
+        olay.get_chat   = AsyncMock(return_value=None)
+        olay.client     = self.istemci
+        return olay
 
 
 class BotTesti(BotKurulumu):

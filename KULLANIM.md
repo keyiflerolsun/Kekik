@@ -406,7 +406,7 @@ async def ara(event):
     yanit = await dinle(event.client, event.sender_id, sure=120)  # süre dolarsa None
 
 bot = Bot(sonuc_gunlugu=True)
-bot.sonuc(event, len(sonuclar))  # aramanın günlük satırına sonuç sayısını ve süreyi ekler
+bot.sonuc(event, len(sonuclar))  # aramanın günlük satırına ve terminaline sonuç sayısını ve süreyi ekler
 
 adres = await konum_adresi(41.037, 28.985)  # adres.il, adres.ilce, adres.mahalle; bulunamazsa None
 ```

@@ -5,7 +5,7 @@
 from telethon     import events
 from Kekik.konsol import konsol
 from .girdi       import ILETILEN, SIMGELER, iletilen_kaynak, medya_metni, olay_metni
-from .gorunum     import olay_satiri
+from .gorunum     import olay_satiri, olcumlu
 from .konum       import konum_adresi
 from .uye         import arama_mi, kullanici_bilgi, mansiyon, sohbet_adi
 from collections  import deque
@@ -65,7 +65,7 @@ class Gunluk:
         if self._girdi and mesaj and not self._ilk_mi(event.chat_id, mesaj.id, mesaj.edit_date):
             return
         if mesaj and mesaj.geo:
-            self._arkada(self._konumu_yaz(event, mesaj))
+            self._arkada(self._konumu_yaz(event, mesaj, self._sonucu_bekle(event)))  # adres geç gelir, eklenti sonucu ondan önce bildirebilir
         elif ileti := await self._yaz(event, olay_metni(event), mesaj):
             if isinstance(event, events.InlineQuery.Event):
                 self._aramayi_beklet(event, *ileti)
@@ -87,13 +87,13 @@ class Gunluk:
         del self._aramalar[event.sender_id]
         await self._gunluge_ilet(event.client, *ileti)
 
-    async def _konumu_yaz(self, event, mesaj) -> None:
+    async def _konumu_yaz(self, event, mesaj, arama: tuple | None) -> None:
         adres = await konum_adresi(mesaj.geo.lat, mesaj.geo.long) if hasattr(mesaj.geo, "lat") else None
         # Ayrı görev açılmaz: kapanış yalnız o an süren kayıtları bekler.
-        if ileti := await self._yaz(event, " · ".join(filter(None, (olay_metni(event), adres and str(adres)))), mesaj):
+        if ileti := await self._yaz(event, " · ".join(filter(None, (olay_metni(event), adres and str(adres)))), mesaj, arama):
             await self._gunluge_ilet(event.client, *ileti)
 
-    async def _yaz(self, event, metin: str, mesaj) -> tuple | None:
+    async def _yaz(self, event, metin: str, mesaj, arama: tuple | None = None) -> tuple | None:
         """Üye tablosu ve konsol; LOG_ID'ye gidecek ileti ile aslı iletilecek mesajı döner."""
         inline                          = isinstance(event, events.InlineQuery.Event)
         uye_id, uye_nick, uye_adi, kisi = await kullanici_bilgi(event)
@@ -108,13 +108,15 @@ class Gunluk:
         kisi_adi = uye_nick or uye_adi
         kaynak   = iletilen_kaynak(mesaj)
         satir    = f"{ILETILEN} {kaynak} · {metin}" if kaynak else metin
-        yaz      = partial(konsol.log, satir, prepared=olay_satiri(sohbet, uye_id, kisi_adi, satir))
+        gorunum  = olay_satiri(sohbet, uye_id, kisi_adi, satir)
+        yaz      = partial(konsol.log, satir)
         alanlar  = {"kişi" : kisi_adi, "id" : str(uye_id), "sohbet" : sohbet}
-        if self._sonuclu and (event.text.strip() if inline else mesaj is not None and arama_mi(event)):
-            bekleyen = self._sonuclar[event.chat_id, event.id] = asyncio.get_running_loop().create_future()
-            self._arkada(self._sonucla_yaz((event.chat_id, event.id), bekleyen, monotonic(), yaz, alanlar))
+        if event.text.strip() if inline else mesaj is not None and arama_mi(event):
+            arama = self._sonucu_bekle(event)
+        if arama:
+            self._arkada(self._sonucla_yaz((event.chat_id, event.id), *arama, yaz, alanlar, gorunum))
         else:
-            yaz(alanlar)
+            yaz(alanlar, prepared=gorunum)
         if not self.ayar.log_id:
             return None
 
@@ -131,22 +133,40 @@ class Gunluk:
         nereden = f"\n{ILETILEN} {kaynak}" if kaynak else ""
         return f"👤 {mansiyon(kisi) if kisi else uye_adi}\n🆔 `{uye_id}`\n{sohbet}{nereden}\n{simge} `{icerik}`", medya
 
+    def _sonucu_bekle(self, event) -> tuple | None:
+        """(bildirilecek sonuç, aramanın başı); `sonuc_gunlugu` kapalıysa None."""
+        if not self._sonuclu:
+            return None
+        bekleyen = self._sonuclar[event.chat_id, event.id] = asyncio.get_running_loop().create_future()
+        return bekleyen, monotonic()
+
     def sonuc(self, event, sayi: int) -> None:
-        """Aramada bulunan sonuç sayısı; `sonuc_gunlugu` açıksa aramanın konsol satırına geçen süreyle birlikte yazılır."""
-        bekleyen = self._sonuclar.get((event.chat_id, event.id))
-        if bekleyen and not bekleyen.done():
+        """Aramada ya da gönderilen konumda bulunan sonuç sayısı; `sonuc_gunlugu` açıksa konsol satırına geçen süreyle birlikte yazılır.
+        Bildirilmezse satır işleyiciler bitince sonuçsuz yazılır."""
+        if bekleyen := self._sonuclar.pop((event.chat_id, event.id), None):
             bekleyen.set_result((sayi, monotonic()))
 
-    async def _sonucla_yaz(self, kimlik: tuple, bekleyen: asyncio.Future, basla: float, yaz, alanlar: dict) -> None:
+    def _sonucsuzu_bagla(self) -> None:
+        """Eklentilerden sonra bağlanır: Telethon işleyicileri sırayla bitirir, buraya dek bildirilmeyen sonuç artık gelmez."""
+        if self._sonuclu:
+            for olay in (events.NewMessage, events.MessageEdited, events.InlineQuery):
+                self.client.add_event_handler(self._sonucsuz, olay(func=lambda event: (event.chat_id, event.id) in self._sonuclar))
+
+    async def _sonucsuz(self, event) -> None:
+        self.sonuc(event, None)
+
+    async def _sonucla_yaz(self, kimlik: tuple, bekleyen: asyncio.Future, basla: float, yaz, alanlar: dict, gorunum) -> None:
         kapanis = asyncio.create_task(self._kapaniyor.wait())
         await asyncio.wait((bekleyen, kapanis), timeout=SONUC_BEKLEME, return_when=asyncio.FIRST_COMPLETED)
         kapanis.cancel()
         if self._sonuclar.get(kimlik) is bekleyen:  # düzenlenen mesaj aynı kimlikle yeni arama açar
             del self._sonuclar[kimlik]
-        if bekleyen.done():
-            sayi, bitis = bekleyen.result()
-            alanlar    |= {"sonuç" : sayi, "süre_sn" : round(bitis - basla, 3)}
-        yaz(alanlar)
+        sayi, bitis = bekleyen.result() if bekleyen.done() else (None, None)
+        if sayi is not None:
+            sure        = bitis - basla
+            alanlar    |= {"sonuç" : sayi, "süre_sn" : round(sure, 3)}
+            gorunum     = olcumlu(gorunum, sayi, sure)
+        yaz(alanlar, prepared=gorunum)
 
     async def _gunluge_ilet(self, istemci, metin: str | None, medya=None) -> None:
         """LOG_ID iletisi ve medyalı mesajın aslı."""
