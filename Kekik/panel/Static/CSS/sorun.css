@@ -41,7 +41,7 @@
     .kp-sorun-ayrinti .kp-tablo tbody tr:last-child { padding-bottom: 0; }
 }
 .kp-sorun-meta dd { margin: 0; color: var(--kp-metin-2); overflow-wrap: anywhere; }
-.kp-susturuldu { opacity: 0.55; }
+.kp-susturuldu { color: var(--kp-metin-2); }
 .kp-sorun-kart { display: flex; flex-direction: column; container-type: inline-size; }
 /* Sorunsuz hâl başlığın sağında tek satır: nokta ve metin */
 :is(.kp-sorun-yok, .kp-sorun-gri) { display: inline-flex; align-items: center; gap: 6px; }
