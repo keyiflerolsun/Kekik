@@ -112,7 +112,7 @@ class Gunluk:
         alanlar  = {"kişi" : kisi_adi, "id" : str(uye_id), "sohbet" : sohbet}
         if self._sonuclu and (event.text.strip() if inline else mesaj is not None and arama_mi(event)):
             bekleyen = self._sonuclar[event.chat_id, event.id] = asyncio.get_running_loop().create_future()
-            self._arkada(self._sonucla_yaz((event.chat_id, event.id), bekleyen, yaz, alanlar))
+            self._arkada(self._sonucla_yaz((event.chat_id, event.id), bekleyen, monotonic(), yaz, alanlar))
         else:
             yaz(alanlar)
         if not self.ayar.log_id:
@@ -137,8 +137,7 @@ class Gunluk:
         if bekleyen and not bekleyen.done():
             bekleyen.set_result((sayi, monotonic()))
 
-    async def _sonucla_yaz(self, kimlik: tuple, bekleyen: asyncio.Future, yaz, alanlar: dict) -> None:
-        basla   = monotonic()
+    async def _sonucla_yaz(self, kimlik: tuple, bekleyen: asyncio.Future, basla: float, yaz, alanlar: dict) -> None:
         kapanis = asyncio.create_task(self._kapaniyor.wait())
         await asyncio.wait((bekleyen, kapanis), timeout=SONUC_BEKLEME, return_when=asyncio.FIRST_COMPLETED)
         kapanis.cancel()

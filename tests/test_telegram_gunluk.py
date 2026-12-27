@@ -212,6 +212,7 @@ class GunlukTesti(BotKurulumu):
             bot.sonuc(yazi, 12)
             bot.sonuc(yazi, 13)
             await asyncio.wait(bot._gunlukler)
+        self.assertGreaterEqual(min(cagri.args[1].get("süre_sn", 0) for cagri in yaz.call_args_list if len(cagri.args) > 1), 0)
         self.assertCountEqual(self._satirlar(yaz), [("🔍 kitap", 0, True), ("masa", 12, True), ("🔍 kit", None, False)])
         self.assertEqual(bot._sonuclar, {})
 
