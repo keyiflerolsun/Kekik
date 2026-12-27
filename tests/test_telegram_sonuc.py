@@ -41,10 +41,10 @@ class SonucTesti(GunlukKurulumu):
         self.assertGreaterEqual(min(cagri.args[1].get("süre_sn", 0) for cagri in yaz.call_args_list if len(cagri.args) > 1), 0)
         self.assertCountEqual(self._satirlar(yaz), [("🔍 kitap", 0, True), ("masa", 12, True), ("🔍 kit", None, False)])
         self.assertEqual(bot._sonuclar, {})
-        satirlar = {cagri.args[0] : cagri.kwargs["prepared"].plain for cagri in yaz.call_args_list}
-        self.assertIn(" 0 sonuç · ", satirlar["🔍 kitap"])
-        self.assertIn(" 12 sonuç · ", satirlar["masa"])
-        self.assertTrue(satirlar["🔍 kit"].endswith("🔍 kit"))
+        olcumler = {cagri.args[0] : cagri.kwargs["note"] for cagri in yaz.call_args_list}
+        self.assertRegex(olcumler["🔍 kitap"], r"^0 sonuç · \d")
+        self.assertRegex(olcumler["masa"], r"^12 sonuç · \d")
+        self.assertIsNone(olcumler["🔍 kit"])
 
     async def test_konumun_sonucu(self):
         """Eklenti sonucu konumun adresi günlüğe gelmeden bildirse de satıra girer; bildirmezse satır işleyiciler bitince sonuçsuz yazılır."""

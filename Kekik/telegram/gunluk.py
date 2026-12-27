@@ -2,16 +2,17 @@
 
 """Bota gelen olayların günlüğü: terminalde tek satır, LOG_ID'de bir ileti ve medyanın aslı."""
 
-from telethon     import events
-from Kekik.konsol import konsol
-from .girdi       import ILETILEN, SIMGELER, iletilen_kaynak, medya_metni, olay_metni
-from .gorunum     import olay_satiri, olcumlu
-from .konum       import konum_adresi
-from .uye         import arama_mi, kullanici_bilgi, mansiyon, sohbet_adi
-from collections  import deque
-from contextlib   import suppress
-from functools    import partial
-from time         import monotonic
+from telethon            import events
+from Kekik.konsol        import konsol
+from Kekik.konsol.gunluk import duration_text
+from .girdi              import ILETILEN, SIMGELER, iletilen_kaynak, medya_metni, olay_metni
+from .gorunum            import olay_satiri
+from .konum              import konum_adresi
+from .uye                import arama_mi, kullanici_bilgi, mansiyon, sohbet_adi
+from collections         import deque
+from contextlib          import suppress
+from functools           import partial
+from time                import monotonic
 import asyncio
 
 METIN_SINIRI  = 3500  # Telegram iletisi en çok 4096 karakterdir; kalanı kişi, sohbet ve kaynak satırlarına yeter.
@@ -162,11 +163,12 @@ class Gunluk:
         if self._sonuclar.get(kimlik) is bekleyen:  # düzenlenen mesaj aynı kimlikle yeni arama açar
             del self._sonuclar[kimlik]
         sayi, bitis = bekleyen.result() if bekleyen.done() else (None, None)
+        olcum       = None
         if sayi is not None:
             sure        = bitis - basla
             alanlar    |= {"sonuç" : sayi, "süre_sn" : round(sure, 3)}
-            gorunum     = olcumlu(gorunum, sayi, sure)
-        yaz(alanlar, prepared=gorunum)
+            olcum       = f"{sayi} sonuç · {duration_text(sure)}"
+        yaz(alanlar, prepared=gorunum, note=olcum)
 
     async def _gunluge_ilet(self, istemci, metin: str | None, medya=None) -> None:
         """LOG_ID iletisi ve medyalı mesajın aslı."""

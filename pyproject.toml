@@ -1,6 +1,6 @@
 [project]
 name        = "Kekik"
-version     = "2026.12.27.4"
+version     = "2026.12.27.5"
 description = "İşlerimizi kolaylaştıracak fonksiyonların el altında durduğu kütüphane.."
 keywords    = ["Kekik", "KekikAkademi", "keyiflerolsun"]
 license     = { text = "GPLv3+" }
@@ -50,4 +50,4 @@ build-backend = "hatchling.build"
 
 # Testlerin ek modül bağımlılıkları (uv run kendiliğinden kurar; paketle gitmez).
 [dependency-groups]
-dev = ["fastmcp", "fastapi", "httpx[http2]", "uvicorn", "httptools", "redis", "aiosmtplib", "user-agents", "telethon", "cryptg", "tinydb", "pymongo", "pyyaml", "uvloop", "jinja2", "aiohttp", "apscheduler", "pycryptodome"]
+dev = ["fastmcp", "fastapi", "httpx[http2]", "uvicorn", "httptools", "redis", "aiosmtplib", "user-agents", "telethon", "cryptg", "tinydb", "pymongo", "pyyaml", "uvloop", "jinja2", "aiohttp", "apscheduler", "pycryptodome", "pyte"]

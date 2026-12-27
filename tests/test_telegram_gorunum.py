@@ -3,12 +3,9 @@
 """Kekik.telegram.gorunum: olay satırının sütunları."""
 
 from unittest            import TestCase, main
-from unittest.mock       import patch
-from Kekik.konsol        import Konsol
-from Kekik.konsol.gunluk import COMMENT, CORAL, CYAN, MINT, ORANGE, RED
-from Kekik.telegram      import olay_satiri, olcumlu
+from Kekik.konsol.gunluk import CORAL, CYAN, MINT, ORANGE, RED
+from Kekik.telegram      import olay_satiri
 from rich.cells          import cell_len
-import io
 
 ADLAR = {
     "Türkçe"        : "Çağrı Işıkgöl",
@@ -62,34 +59,6 @@ class OlaySatiriTesti(TestCase):
                 satir = olay_satiri("💬 PRIVATE", 9, "Ad", metin)
                 bas   = len(olay_satiri("💬 PRIVATE", 9, "Ad", "").plain)
                 self.assertEqual([(satir.plain[p.start : p.end], str(p.style)) for p in satir.spans if p.start >= bas and p.end > p.start], renkler)
-
-    def _bas(self, metin, sonuc=12, sure=.42):
-        """Satırın 80 sütunluk terminalde basılmış hâli."""
-        terminal = Konsol(file=io.StringIO(), width=80, color_system=None)
-        with patch("Kekik.telegram.gorunum.konsol", terminal):
-            satir = olcumlu(olay_satiri("💬 PRIVATE", 9, "Ad", metin), sonuc, sure)
-        terminal.show(satir)
-        return satir, terminal.file.getvalue()
-
-    def test_olcum_sag_kenara_yaslanir(self):
-        """Emoji iki hücredir: kenar karakter sayısıyla değil hücreyle tutar."""
-        for metin, sonuc, sure, son in (
-            ("masa", 12, .42, "12 sonuç · 420ms"), ("🔍 kitap", 0, .095, "0 sonuç · 95ms"), ("🚀🚀 山田", 1132, 1.386, "1132 sonuç · 1.39s"),
-            ("a" * 14, 12, .42, "a  12 sonuç · 420ms"),
-        ):
-            with self.subTest(metin):
-                satir, cikti = self._bas(metin, sonuc, sure)
-                self.assertEqual(cell_len(cikti.removesuffix("\n")), 80)
-                self.assertTrue(cikti.endswith(f"{son}\n"), cikti)
-                self.assertEqual(satir.spans[-1].style, COMMENT)
-
-    def test_sigmayan_metin_kirpilmaz(self):
-        for uzunluk in (15, 60, 120):
-            with self.subTest(uzunluk):
-                metin    = "a" * uzunluk
-                _, cikti = self._bas(metin)
-                self.assertTrue(cikti.endswith(f" {metin}  12 sonuç · 420ms\n"), cikti)
-                self.assertEqual(cikti.count("\n"), 1)
 
 
 if __name__ == "__main__":

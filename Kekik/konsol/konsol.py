@@ -1,7 +1,10 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
+from rich.cells   import cell_len
 from rich.color   import ColorSystem
 from rich.console import Console
+from rich.control import Control
+from rich.segment import ControlType
 from rich.text    import Text
 from .sayi        import thousands
 from .gunluk      import COMMENT, CYAN, GREEN, ORANGE, RED, clean, open_logs, record, write_logs
@@ -46,6 +49,23 @@ def event_text(title, fields, level, color=None, mark=None):
     return text.append_text(Text("").join(blocks)) if blocks else text
 
 
+class SagKenar:
+    """Metin ve sağ kenara yaslı soluk not. Kenarı terminal bulur: Docker'da çalışan süreç, günlüğü izleyen pencerenin genişliğini bilmez.
+    İmleç son sütuna gidip notun boyu kadar geri gelir; öndeki boşluk yer kalmadığında notu alt satıra indirir, metnin üstüne binmez.
+    Renksiz çıktıda ve dosyada not iki boşlukla metnin ardından gelir."""
+
+    def __init__(self, text, note):
+        self.text, self.note = text, note
+
+    def __rich_console__(self, console, options):
+        width = cell_len(self.note)
+        moves = console.is_terminal and console.color_system and not console.no_color
+        yield Text.assemble(self.text, " " * (width + 2 if moves else 2), end="")
+        if moves:
+            yield Control((ControlType.CURSOR_FORWARD, 999), *[(ControlType.CURSOR_BACKWARD, width - 1)] * (width > 1))
+        yield Text(self.note, COMMENT)
+
+
 class Konsol(Console):
     """Uygulamanın tek çıktı yolu `log`'dur: terminal (ya da KEKIK_KONSOL=jsonl kipinde standart çıktıya JSON kaydı) ve KEKIK_LOG_DIR'deki
     konsol.log (zaman damgalı düz metin) ile konsol.jsonl. Olay sabit başlık ve alanlarla yazılır; istek satırı hazır metnini
@@ -63,11 +83,11 @@ class Konsol(Console):
         self.plain   = Console(file=io.StringIO(), color_system=None, width=200, highlight=False, soft_wrap=True)
         self.request = False
 
-    def show(self, view, request=False, when=None):
+    def show(self, view, request=False, when=None, note=None):
         """Terminal görünümü (`log` ve kayıttan yeniden çizen `python -m Kekik.konsol` ortak yolu): soluk mavi zaman damgası, ardından metin.
         İstek bloğu öteki satırlardan boş satırla ayrılır: istekten önce ve istekten sonraki ilk olaydan önce. Durum süreç başınadır:
         işçiler aynı terminale yazınca ayrım yer yer kayar. İstek ayrıntıları kendi girintisini (`  │`) taşır; olayın devam satırları
-        damga genişliğinde girintilidir."""
+        damga genişliğinde girintilidir. `note` sağ kenara yaslanır (`SagKenar`)."""
         if request or self.request:
             self.print()
         self.request = request
@@ -76,16 +96,18 @@ class Konsol(Console):
         shown  = Text.from_markup(view) if isinstance(view, str) else view
         stamp  = Text.assemble((f"[{when or datetime.now():%H:%M:%S}] ", COMMENT))  # `Text(style=)` rengi eklenen renksiz metne de geçerdi.
         indent = "" if request else " " * len(stamp)
-        self.print(stamp + Text("\n" + indent).join(shown.split("\n", allow_blank=True)), soft_wrap=True)
+        text   = stamp + Text("\n" + indent).join(shown.split("\n", allow_blank=True))
+        self.print(SagKenar(text, note) if note else text, soft_wrap=True)
 
-    def log(self, title, fields=None, level="bilgi", prepared=False, color=None, mark=None):
+    def log(self, title, fields=None, level="bilgi", prepared=False, color=None, mark=None, note=None):
         """`prepared=True`: başlık hazır markup metindir (istek satırı), alanlar metinden çıkar. `prepared` bir rich nesnesiyse (tablo)
-        olayın terminal ve dosya görünümüdür; jsonl kaydı yine başlık ve alanlarıyla olaydır. `color` ve `mark` yalnız görünümdür."""
+        olayın terminal ve dosya görünümüdür; jsonl kaydı yine başlık ve alanlarıyla olaydır. `color` ve `mark` yalnız görünümdür;
+        `note` olay satırının sağ kenarında soluk durur."""
         fields = fields or {}
         view   = title if prepared is True else prepared or event_text(title, fields, level, color, mark)
         # capture thread'e yerel tampon kullanır: eşzamanlı çağrılar birbirinin metnini karıştırmaz.
         with self.plain.capture() as captured:
-            self.plain.print(view)
+            self.plain.print(SagKenar(view, note) if note else view)
         plain = captured.get().rstrip("\n")
         row   = record(
             plain,
@@ -95,7 +117,7 @@ class Konsol(Console):
             sys.stdout.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
             sys.stdout.flush()
         else:
-            self.show(view, prepared is True)
+            self.show(view, prepared is True, note=note)
         if self.logs:
             write_logs(self.logs, row)
 
