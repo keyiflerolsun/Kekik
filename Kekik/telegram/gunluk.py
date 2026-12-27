@@ -7,20 +7,25 @@ from Kekik.konsol import konsol
 from .girdi       import ILETILEN, SIMGELER, iletilen_kaynak, medya_metni, olay_metni
 from .gorunum     import olay_satiri
 from .konum       import konum_adresi
-from .uye         import kullanici_bilgi, mansiyon, sohbet_adi
+from .uye         import arama_mi, kullanici_bilgi, mansiyon, sohbet_adi
 from collections  import deque
 from contextlib   import suppress
+from functools    import partial
+from time         import monotonic
 import asyncio
 
 METIN_SINIRI  = 3500  # Telegram iletisi en çok 4096 karakterdir; kalanı kişi, sohbet ve kaynak satırlarına yeter.
 ARAMA_BEKLEME = 5  # Satır içi arama her tuşta gelir; üye bu kadar saniye durunca yazdığı son hâli LOG_ID'ye gider.
+SONUC_BEKLEME = 20  # Eklenti bu sürede sonuç bildirmezse aramanın satırı sonuçsuz yazılır.
 
 
 class Gunluk:
     """`Bot`'un günlüğü. Her kayıt ya hemen terminale ya da arka plan görevine gider; hiçbiri üyenin yanıtını bekletmez."""
 
-    def __init__(self, girdi_gunlugu: bool):
+    def __init__(self, girdi_gunlugu: bool, sonuc_gunlugu: bool = False):
         self._girdi     = girdi_gunlugu
+        self._sonuclu   = sonuc_gunlugu
+        self._sonuclar  = {}  # (sohbet, olay) → eklentinin bildireceği sonucu bekleyen arama
         self._yazilan   = deque(maxlen=512)  # son mesajlar ve albümler: aynı mesajı eklenti de yollarsa ikinci kayıt olmaz
         self._gunlukler = set()  # süren kayıtlar; başvurusu tutulmayan görev yarıda silinebilir
         self._aramalar  = {}  # üye → yazmayı bırakmasını bekleyen arama kaydı
@@ -103,7 +108,13 @@ class Gunluk:
         kisi_adi = uye_nick or uye_adi
         kaynak   = iletilen_kaynak(mesaj)
         satir    = f"{ILETILEN} {kaynak} · {metin}" if kaynak else metin
-        konsol.log(satir, {"kişi" : kisi_adi, "id" : str(uye_id), "sohbet" : sohbet}, prepared=olay_satiri(sohbet, uye_id, kisi_adi, satir))
+        yaz      = partial(konsol.log, satir, prepared=olay_satiri(sohbet, uye_id, kisi_adi, satir))
+        alanlar  = {"kişi" : kisi_adi, "id" : str(uye_id), "sohbet" : sohbet}
+        if self._sonuclu and (event.text.strip() if inline else mesaj is not None and arama_mi(event)):
+            bekleyen = self._sonuclar[event.chat_id, event.id] = asyncio.get_running_loop().create_future()
+            self._arkada(self._sonucla_yaz((event.chat_id, event.id), bekleyen, yaz, alanlar))
+        else:
+            yaz(alanlar)
         if not self.ayar.log_id:
             return None
 
@@ -119,6 +130,24 @@ class Gunluk:
             icerik, medya = f"{icerik[:METIN_SINIRI]}…", mesaj
         nereden = f"\n{ILETILEN} {kaynak}" if kaynak else ""
         return f"👤 {mansiyon(kisi) if kisi else uye_adi}\n🆔 `{uye_id}`\n{sohbet}{nereden}\n{simge} `{icerik}`", medya
+
+    def sonuc(self, event, sayi: int) -> None:
+        """Aramada bulunan sonuç sayısı; `sonuc_gunlugu` açıksa aramanın konsol satırına geçen süreyle birlikte yazılır."""
+        bekleyen = self._sonuclar.get((event.chat_id, event.id))
+        if bekleyen and not bekleyen.done():
+            bekleyen.set_result((sayi, monotonic()))
+
+    async def _sonucla_yaz(self, kimlik: tuple, bekleyen: asyncio.Future, yaz, alanlar: dict) -> None:
+        basla   = monotonic()
+        kapanis = asyncio.create_task(self._kapaniyor.wait())
+        await asyncio.wait((bekleyen, kapanis), timeout=SONUC_BEKLEME, return_when=asyncio.FIRST_COMPLETED)
+        kapanis.cancel()
+        if self._sonuclar.get(kimlik) is bekleyen:  # düzenlenen mesaj aynı kimlikle yeni arama açar
+            del self._sonuclar[kimlik]
+        if bekleyen.done():
+            sayi, bitis = bekleyen.result()
+            alanlar    |= {"sonuç" : sayi, "süre_sn" : round(bitis - basla, 3)}
+        yaz(alanlar)
 
     async def _gunluge_ilet(self, istemci, metin: str | None, medya=None) -> None:
         """LOG_ID iletisi ve medyalı mesajın aslı."""

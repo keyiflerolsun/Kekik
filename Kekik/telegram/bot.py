@@ -35,6 +35,8 @@ class Bot(Komutlar, Gunluk, Iletim):
     `girdi_gunlugu` açıksa üyenin özelden yolladığı her şey (yazı, fotoğraf, ses, konum …) eklentisi olmasa da günlüğe yazılır (`Gunluk`).
     Üyeden parola gibi gizli yanıt isteyen bot açmaz. Userbot'ta açılamaz: gelen mesajlar hesabın özel yazışmasıdır.
 
+    `sonuc_gunlugu` açıksa aramanın konsol satırı eklentinin `bot.sonuc(event, sayi)` bildirimini bekler, sonuç sayısı ve süreyle yazılır.
+
     AYAR.yml'de `BOT_TOKEN` yerine `STRING_SESSION` varsa userbot (kişi hesabı) kurulur: oturum dosyası yoktur, `ad` verilmezse
     girişte hesabın kullanıcı adından (yoksa id'sinden) alınır; üye tablosu da o an açılır."""
 
@@ -46,7 +48,8 @@ class Bot(Komutlar, Gunluk, Iletim):
         tablo: str | None = None,
         db: UyeDB | None = None,
         tanimsiz_yanit: bool = False,
-        girdi_gunlugu: bool = False
+        girdi_gunlugu: bool = False,
+        sonuc_gunlugu: bool = False
     ):
         self.ayar        = Ayar.oku(ayar)
         if girdi_gunlugu and not self.ayar.bot_token:
@@ -62,7 +65,7 @@ class Bot(Komutlar, Gunluk, Iletim):
         self._baslayinca = []
         self._kapaninca  = []
         self._gorseller  = {}
-        Gunluk.__init__(self, girdi_gunlugu)
+        Gunluk.__init__(self, girdi_gunlugu, sonuc_gunlugu)
 
     def _uye_db(self) -> UyeDB:
         if self.ayar.mongo_db:
