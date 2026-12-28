@@ -49,6 +49,7 @@ class KenarTesti(TestCase):
         with TemporaryDirectory() as klasor, patch.dict("os.environ", {"KEKIK_LOG_DIR" : klasor}):
             bas("masa", force_terminal=True, color_system="truecolor")
             duz, satir = (Path(klasor, ad).read_text(encoding="utf-8") for ad in ("konsol.log", "konsol.jsonl"))
+
         self.assertTrue(duz.endswith(f"masa  {NOT}\n"), repr(duz))
         self.assertEqual((json.loads(satir)["text"], json.loads(satir)["alanlar"]), (f"masa  {NOT}", {"sonuç" : 12}))
         self.assertNotIn("\x1b", duz + satir)

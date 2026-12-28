@@ -11,10 +11,13 @@ def _stepper(query: str) -> Callable[[str], int]:
     def step(text: str) -> int:
         if query not in text:
             return 5
+
         if text == query:
             return 0
+
         if text.startswith(query):
             return 1 if word.match(text) else 2
+
         return 3 if word.search(text) else 4
 
     return step

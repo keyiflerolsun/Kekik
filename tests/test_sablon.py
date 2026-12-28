@@ -26,6 +26,7 @@ class Sablon(unittest.TestCase):
                 return templates.TemplateResponse(request=request, name="sayfa.html.j2", context={"q" : q})
 
             metin = TestClient(app).get("/", params={"q" : '"><u>'}).text
+
         # Markup ve makro çıktısı olduğu gibi kalır, içlerindeki değer kaçar
         self.assertEqual(metin, 'uygulama <i title="&#34;&gt;&lt;u&gt;">&#34;&gt;&lt;u&gt;</i><hr><b>&#34;&gt;&lt;u&gt;</b>')
 

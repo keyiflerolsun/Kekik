@@ -40,6 +40,7 @@ def known():
                 names |= {target.id for target in node.targets if isinstance(target, ast.Name)}
             elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
                 names.add(node.target.id)
+
     roots = {path.split("/")[0] for path in paths if "/" in path}
     return roots, folders, {module_name(path) for path in files(".py")}, names, classes
 
@@ -50,13 +51,17 @@ def dead(span):
     written = SUFFIX.sub("", span.strip()).rstrip("/")
     if SKIPPED.search(written) or written.startswith(("-", "/", ".", "http")):
         return False
+
     if "/" in written:
         return written.split("/")[0] in roots and not {written, f"{written}.py"} & file_set() and written not in folders
+
     if not DOTTED.fullmatch(written) or written.endswith(FILES):
         return False
+
     parts = written.removesuffix("()").split(".")
     if len(parts) > 1 and parts[0] not in roots and parts[0] not in classes:
         return False
+
     return ".".join(parts) not in modules and parts[-1] not in names
 
 

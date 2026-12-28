@@ -34,10 +34,12 @@ class SonucTesti(GunlukKurulumu):
         ):
             for olay in (yazi, ilk, son):
                 await bot.log_yolla(olay)
+
             bot.sonuc(son, 0)
             bot.sonuc(yazi, 12)
             bot.sonuc(yazi, 13)
             await asyncio.wait(bot._gunlukler)
+
         self.assertGreaterEqual(min(cagri.args[1].get("süre_sn", 0) for cagri in yaz.call_args_list if len(cagri.args) > 1), 0)
         self.assertCountEqual(self._satirlar(yaz), [("🔍 kitap", 0, True), ("masa", 12, True), ("🔍 kit", None, False)])
         self.assertEqual(bot._sonuclar, {})
@@ -64,15 +66,18 @@ class SonucTesti(GunlukKurulumu):
                 await bot.log_yolla(konum)
                 if sayi:
                     bot.sonuc(konum, sayi)
+
                 self.assertEqual(suzgec.func(konum), not sayi)
                 await isleyici(konum)
                 while bot._gunlukler:
                     await asyncio.wait(bot._gunlukler)
+
                 self.assertLess(monotonic() - basla, 2)
                 self.assertEqual([tuple(sonuc) for _, *sonuc in self._satirlar(yaz)], beklenen)
                 for metin, *_ in self._satirlar(yaz):
                     self.assertIn("Tokat, Merkez", metin)
                     self.assertNotIn("40.3", metin)
+
                 self.assertEqual(bot._sonuclar, {})
 
     async def test_sonucsuz_isleyicisi_en_sonda(self):
@@ -102,6 +107,7 @@ class SonucTesti(GunlukKurulumu):
         basla          = monotonic()
         with patch("Kekik.telegram.gunluk.konsol.log") as yaz:
             await bot._calis()
+
         self.assertLess(monotonic() - basla, 1)
         self.assertEqual(self._satirlar(yaz), [("🔍 kitap", None, False)])
 

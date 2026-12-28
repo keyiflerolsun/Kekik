@@ -15,12 +15,13 @@ def bindings(module):
     found = {}
     for node in tree(path).body if path else []:
         if isinstance(node, ast.ImportFrom):
-            source  = absolute(path, node)
-            found  |= {alias.asname or alias.name : (source, alias.name) for alias in node.names}
+            source = absolute(path, node)
+            found |= {alias.asname or alias.name : (source, alias.name) for alias in node.names}
         elif isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
             found[node.name] = None
         elif isinstance(node, ast.Assign | ast.AnnAssign):
             found |= {target.id : None for target in (node.targets if isinstance(node, ast.Assign) else [node.target]) if isinstance(target, ast.Name)}
+
     return found
 
 
@@ -30,8 +31,10 @@ def origin(module, name):
     link = bindings(module).get(name)
     if link and link[0] != module:
         return origin(*link) if module_path(link[0]) else link
+
     if (link or name not in bindings(module)) and module_path(f"{module}.{name}"):
         return (f"{module}.{name}", "")
+
     return (module, name)
 
 
@@ -43,8 +46,10 @@ def bypasses(importer, node):
         barrel = ".".join(parts[:size])
         if inside == barrel or inside.startswith(f"{barrel}.") or not (module_path(barrel) or "").endswith("__init__.py"):
             continue
+
         if any(alias.name in bindings(barrel) and origin(barrel, alias.name) == origin(target, alias.name) for alias in node.names):
             return True
+
     return False
 
 

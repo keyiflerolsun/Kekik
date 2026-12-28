@@ -33,8 +33,10 @@ async def fast_download(client, message, path, progress=None) -> Path:
             async def fetch(offset: int) -> None:
                 async with source.iter_download(message, offset=offset, limit=1, request_size=PART) as chunks:
                     data = b"".join([chunk async for chunk in chunks])
+
                 if len(data) != min(PART, size - offset):
                     raise OSError(f"dosya eksik indi: {offset}. bayttan sonra {len(data)} bayt geldi")
+
                 file.seek(offset)
                 file.write(data)
 
@@ -44,6 +46,7 @@ async def fast_download(client, message, path, progress=None) -> Path:
             else:
                 async with Connections(client, message.document.dc_id, min(PARALLEL, -(-size // PART))) as source:
                     await in_parts(size, fetch, progress)
+
         return partial.replace(path)
     finally:
         partial.unlink(missing_ok=True)
@@ -65,6 +68,7 @@ async def fast_upload(client, path, progress=None):
                 raise RuntimeError(f"Failed to upload file part {offset // PART}.")
 
         await in_parts(size, send, progress)
+
     return InputFileBig(file_id, count, path.name)
 
 
@@ -89,6 +93,7 @@ class Connections:
         except BaseException:
             await self.__aexit__()
             raise
+
         return self
 
     async def __aexit__(self, *_):
@@ -105,6 +110,7 @@ class Connections:
             await sender.connect(client._connection(dc.ip_address, dc.port, dc.id, loggers=client._log, proxy=client._proxy, local_addr=client._local_addr))
         except Exception:  # Ek bağlantı açılmazsa dosya kalanlarla iner
             return
+
         self.free.put_nowait(sender)
 
     def iter_download(self, *args, **kwargs):
@@ -128,6 +134,7 @@ class Connections:
         except Exception:
             if sender not in self.extra or sender.is_connected():
                 raise
+
             return await self.client._call(self.main, request)  # Ek bağlantı koptu: parçası telethon'un bağlantısından yeniden istenir
 
 
@@ -149,6 +156,7 @@ async def in_parts(size: int, work, progress) -> None:
     finally:
         for task in tasks:
             task.cancel()
+
         await asyncio.gather(*tasks, return_exceptions=True)
 
 

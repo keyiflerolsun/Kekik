@@ -14,7 +14,7 @@ class CryptoJS:
         """Paroladan anahtar ve IV türetir (OpenSSL EVP_BytesToKey, MD5)."""
         derived = block = b""
         while len(derived) < key_size + iv_size:
-            block       = md5(block + password + salt).digest()
+            block    = md5(block + password + salt).digest()
             derived += block
 
         return derived[:key_size], derived[key_size:key_size + iv_size]

@@ -51,7 +51,9 @@ def bekle(kosul, sure=5):
     while not kosul():
         if monotonic() > son:
             return False
+
         sleep(0.02)
+
     return True
 
 
@@ -105,6 +107,7 @@ class Akis(unittest.TestCase):
                 gelen = olaylar(y)
                 next(gelen)
                 self.assertTrue(self.haber.wakes, "akış haberi beklemiyor")
+
             self.assertTrue(bekle(lambda: not self.haber.wakes), "kopan bağlantının akışı sürüyor")
 
     def test_kapanis_oteki_sunucuya_gecmez(self):
@@ -140,6 +143,7 @@ class Surec(unittest.TestCase):
         komut       = f"from Kekik.api import basla; basla('uygulama:app', 'test', '127.0.0.1', {port}, 2)"
         with self.gunluk.open("w") as cikti:
             self.surec = subprocess.Popen([sys.executable, "-c", komut], cwd=klasor.name, env=os.environ | {"KEKIK_LOG_DIR" : ""}, stdout=cikti, stderr=cikti)
+
         self.addCleanup(self.durdur)
         self.adres = f"http://127.0.0.1:{port}/akis"
         self.assertTrue(bekle(self.acik, 30), "sunucu açılmadı")
@@ -168,11 +172,13 @@ class Surec(unittest.TestCase):
                 next(gelen)
                 acildi.wait(10)
                 list(gelen)
+
             bitis.append(monotonic())
 
         ipler = [threading.Thread(target=izle) for _ in range(4)]
         for ip in ipler:
             ip.start()
+
         acildi.wait(10)
         return bitis, ipler
 
@@ -182,6 +188,7 @@ class Surec(unittest.TestCase):
         self.surec.send_signal(sinyal)
         for ip in ipler:
             ip.join(30)
+
         self.assertEqual(len(bitis), 4)
         print(f"\n{sinyal.name}: son akış {max(bitis) - basla:.1f} sn'de kapandı", file=sys.stderr)
         self.assertLess(max(bitis) - basla, sinir)

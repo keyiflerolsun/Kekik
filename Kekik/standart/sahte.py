@@ -28,6 +28,7 @@ def bindings(path):
             names |= {alias.asname or alias.name : f"{module}.{alias.name}" for alias in node.names}
         elif isinstance(node, ast.Import):
             names |= {alias.asname or alias.name.split(".")[0] : alias.name if alias.asname else alias.name.split(".")[0] for alias in node.names}
+
     return names
 
 
@@ -39,10 +40,12 @@ def origin(dotted, depth=0):
             break
     else:
         return dotted
+
     module, rest = ".".join(parts[:cut]), parts[cut:]
     target       = bindings(path).get(rest[0]) if rest else None
     if not target or depth >= DEPTH:
         return module
+
     return origin(".".join([target, *rest[1:]]), depth + 1)
 
 
@@ -58,6 +61,7 @@ def dotted(node, names):
             return head and f"{head}.{attr}"
         case ast.Call(func=ast.Name(id="import_module"), args=[ast.Constant(value=str() as value), *_]):
             return value
+
     return None
 
 
@@ -66,6 +70,7 @@ def literal(node):
         ast.literal_eval(node)
     except (ValueError, TypeError, SyntaxError, MemoryError, RecursionError):
         return False
+
     return True
 
 
@@ -78,11 +83,13 @@ def faked(call):
         case ast.Attribute(attr="setattr") if args:
             if isinstance(args[0], ast.Constant):
                 return args[0], None, args[1] if len(args) > 1 else new
+
             return (args[0], args[1], args[2] if len(args) > 2 else new) if len(args) > 1 else None
         case ast.Attribute(attr="object", value=ast.Name(id="patch") | ast.Attribute(attr="patch")) if len(args) > 1:
             return args[0], args[1], args[2] if len(args) > 2 else new
         case ast.Name(id="patch") | ast.Attribute(attr="patch") if args:
             return args[0], None, args[1] if len(args) > 1 else new
+
     return None
 
 
@@ -93,6 +100,7 @@ def internal(path):
     # Sınır adı başka modüle içe alınıp orada sahtelenir (`servis.istek` → `cekirdek.http.istek`): tanımlandığı modül de sayılır
     if not owner or name.isupper() or name in CLOCK | set(setting("transport")) or {*path.split("."), *kaynak.split(".")} & set(setting("boundary")):
         return False
+
     return bool({origin(".".join(owner)).split(".")[0], kaynak.split(".")[0]} & set(setting("internal_layers")))
 
 
@@ -101,11 +109,14 @@ def fake_paths(call, names, env):
     found = faked(call)
     if not found:
         return None
+
     target, name, value = (env.get(node.id, node) if isinstance(node, ast.Name) else node for node in found)
     if value is not None and literal(value):
         return None
+
     if name is None:
         return dotted(target, names)
+
     head = dotted(target, names)
     return head and isinstance(name, ast.Constant) and isinstance(name.value, str) and f"{head}.{name.value}" or None
 
@@ -114,15 +125,19 @@ def loop_envs(loop):
     """Sabit demet üzerindeki döngünün her turu için ad → öğe eşlemesi (`for target, name in ((users, "get"), …)`); değilse boş."""
     if not isinstance(loop.iter, (ast.Tuple, ast.List)):
         return []
+
     names = [loop.target] if isinstance(loop.target, ast.Name) else list(getattr(loop.target, "elts", []))
     if not names or not all(isinstance(name, ast.Name) for name in names):
         return []
+
     envs = []
     for item in loop.iter.elts:
         values = [item] if len(names) == 1 else list(getattr(item, "elts", []))
         if len(values) != len(names):
             return []
+
         envs.append({name.id : value for name, value in zip(names, values)})
+
     return envs
 
 
@@ -139,12 +154,14 @@ def file_fakes(path):
             calls    = [node for node in ast.walk(loop) if isinstance(node, ast.Call)]
             counted |= set(map(id, calls))
             count   += sum(1 for env in envs for call in calls if internal_fake(call, names, env))
+
     return count + sum(1 for call in of_type(path, ast.Call) if id(call) not in counted and internal_fake(call, names))
 
 
 def internal_fakes():
     found = {}
     for path in filter(is_test, files(".py")):
-        count = file_fakes(path)
+        count  = file_fakes(path)
         found |= {path : count} if count else {}
+
     return found

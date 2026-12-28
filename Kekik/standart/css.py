@@ -58,6 +58,7 @@ def prints():
 def sheets():
     if not front():
         return []
+
     return [path for path in files(".css", front()) if "/Static/CSS/" in path and not path.endswith(".min.css") and not vendored(path)]
 
 
@@ -76,7 +77,9 @@ def ends_only(value):
         if name in ("clamp", "max", "min"):
             parts = TOP_COMMA.split(body)
             body  = f"{parts[0]} {parts[-1]}"
+
         value = f"{value[:found.start()]}{name}[{body}]{value[found.end():]}"
+
     return value
 
 
@@ -86,6 +89,7 @@ def block_end(css, start):
     while depth and end < len(css):
         depth += {"{" : 1, "}" : -1}.get(css[end], 0)
         end   += 1
+
     return end
 
 
@@ -95,6 +99,7 @@ def without_calm(css):
     gibi özgül seçicideki geçişi ezemiyordu (öznitelik açıkken geçişli öğelerin %30'u)."""
     while found := CALM.search(css):
         css = css[:found.start()] + css[block_end(css, found.end()):]
+
     return css
 
 
@@ -137,6 +142,7 @@ def scaleless(family):
 def raw_spacing():
     if scaleless("--space-"):
         return set()
+
     return violating(
         lambda name,
         value: SPACING.fullmatch(name) and (RAW_SPACE.search(value) or ON_SCALE.search(value))
@@ -155,6 +161,7 @@ def counted(rule):
     for path in sheets():
         if path != tokens() and (count := rule(declarations(path))):
             found[path] = count
+
     return found
 
 
@@ -163,6 +170,7 @@ def token_values(kind):
     values = {}
     for name, value in declarations(tokens()) if tokens() else ():
         values.setdefault(name, []).append(SPACES.sub(" ", value.strip()))
+
     return {only[0] for name, only in values.items() if name.startswith("--") and len(set(only)) == 1 and kind(name, only[0])}
 
 
@@ -188,6 +196,7 @@ def local_variables():
             for selector, body in RULE_BLOCK.findall(plain(path)):
                 if selector.strip().rsplit("}", 1)[-1].strip() != ":root":
                     found.update(LOCAL_VAR.findall(body))
+
     return found
 
 
@@ -198,6 +207,7 @@ def repeated(values, threshold=REPEATED):
         if path != tokens():
             for value in values(declarations(path)):
                 total[value] = total.get(value, 0) + 1
+
     return {value for value, count in total.items() if count >= threshold}
 
 
@@ -226,12 +236,14 @@ def leading_value(name, value):
     """Bildirimin satır aralığı kısmı: `line-height` değerinin tamamı, `font` kısayolunda `/` sonrası; başka özellikte boş."""
     if name == "line-height":
         return value
+
     return value.split("/", 1)[1] if name == "font" and "/" in value else ""
 
 
 def raw_leading(name, value):
     if name == "font":
         return SHORT_LEAD.findall(value)
+
     return BARE.findall(VAR_REF.sub("", leading_value(name, value)))
 
 

@@ -62,6 +62,7 @@ def bundle_css(css_file: Path, metafile: Path) -> tuple[Path, set[Path]]:
         fresh.unlink(missing_ok=True)
         konsol.log("CSS paketi derlenemedi", {"dosya" : str(css_file), "hata" : err}, "hata")
         raise RuntimeError(f"CSS paketi derlenemedi: {css_file}: {err}")
+
     fresh.replace(out_path)
     relocate(metafile, fresh, out_path)
     fonts = {
@@ -83,7 +84,9 @@ def module_preloads(meta: dict) -> dict:
             if item["kind"] == "import-statement" and chunk not in seen:
                 seen.append(chunk)
                 closure(chunk, seen)
+
         return seen
+
     return {name : closure(name, []) for name, output in outputs.items() if output.get("entryPoint")}
 
 
@@ -98,7 +101,9 @@ def swap_dir(fresh: Path, out_dir: Path, stale: Path):
         except OSError as hata:
             if hata.errno != errno.EXDEV:
                 raise
+
             shutil.rmtree(out_dir)
+
     fresh.rename(out_dir)
     shutil.rmtree(stale, ignore_errors=True)
 
@@ -112,6 +117,7 @@ def bundle_js(pages: list[Path], out_dir: Path, metafile: Path, outbase: Path | 
     fresh, stale = out_dir.with_name(f".{out_dir.name}.yeni"), out_dir.with_name(f".{out_dir.name}.eski")
     for leftover in (fresh, stale):
         shutil.rmtree(leftover, ignore_errors=True)
+
     ok, err = _esbuild([
         *map(str, pages),
         "--bundle",
@@ -139,13 +145,16 @@ def bundle_js(pages: list[Path], out_dir: Path, metafile: Path, outbase: Path | 
         if ok:
             extra = json.loads(classic_meta.read_text("utf-8"))
             metafile.write_text(json.dumps({key : modules[key] | extra[key] for key in ("inputs", "outputs")}), "utf-8")
+
     if not ok:
         shutil.rmtree(fresh, ignore_errors=True)
         konsol.log("JS paketi derlenemedi, önceki paket yerinde", {"klasör" : str(out_dir), "hata" : err}, "hata")
         raise RuntimeError(f"JS paketi derlenemedi: {out_dir}: {err}")
+
     relocate(metafile, fresh, out_dir)
     if preloads:
         (fresh / preloads).write_text(json.dumps(module_preloads(modules)), "utf-8")
+
     swap_dir(fresh, out_dir, stale)
     konsol.log("JS paketi", {"klasör" : str(out_dir), "dosya sayısı" : sum(1 for _ in out_dir.rglob("*.min.js"))})
 
@@ -159,6 +168,7 @@ def remove_stale(root: Path, keep: set[Path]) -> list[Path]:
     ]
     for path in stale:
         path.unlink()
+
     return stale
 
 
@@ -172,12 +182,12 @@ def write_version(version_file: Path, files: list[Path]) -> int:
 
 
 def build_assets(
-    root          : Path | None = None,
+    root          : Path | None      = None,
     js_entries    : list[str] | None = None,
-    js_out        : str | None = None,
-    classic_entry : str | None = None,
-    preloads      : str | None = None,
-    version_file  : str | None = None,
+    js_out        : str | None       = None,
+    classic_entry : str | None       = None,
+    preloads      : str | None       = None,
+    version_file  : str | None       = None,
     shipped       : list[str] | None = None,
 ) -> list[dict]:
     """Kaynak kökü derler. Yollar (`js_entries`, `js_out`, `classic_entry`, `version_file`, `shipped`) köke göredir.
@@ -191,8 +201,10 @@ def build_assets(
     root = Path(root) if root else default_root()
     if (classic_entry or preloads) and not js_entries:
         raise ValueError("classic_entry ve preloads yalnız js_entries listesiyle kullanılır")
+
     if js_entries and not js_out:
         raise ValueError("js_entries verilince js_out gerekir")
+
     rows, keep = [], set()
     with TemporaryDirectory() as meta_dir:
         meta_dir = Path(meta_dir)
@@ -202,25 +214,31 @@ def build_assets(
                 out_path, fonts   = bundle_css(css_file, metafile)
                 rows             += shipped_rows(metafile, out_path.parent)
                 keep             |= fonts
+
             if not js_entries and (pages := entries(sources(static / "JS", ".js"), JS_IMPORT)):
                 metafile = meta_dir / f"{index}.js.json"
                 out_dir  = static / "JS" / PACKAGE
                 bundle_js(pages, out_dir, metafile, outbase=static / "JS")
                 rows    += shipped_rows(metafile, out_dir)
+
         if js_entries:
             pages = [root / entry for entry in js_entries]
             for page in pages:
                 local_imports(page, JS_IMPORT)
+
             metafile = meta_dir / "paket.json"
             out_dir  = root / js_out
             bundle_js(pages, out_dir, metafile, classic=root / classic_entry if classic_entry else None, preloads=preloads)
             rows    += shipped_rows(metafile, out_dir)
+
     for path in remove_stale(root, keep | {row["file"] for row in rows}):
         konsol.log("Bayat çıktı silindi", {"dosya" : str(path)}, "uyari")
+
     report(rows)
     if shipped:
         files = [file for path in (root / item for item in shipped) for file in (path.iterdir() if path.is_dir() else (path,)) if file.is_file()]
     else:
         files = [row["file"] for row in rows]
+
     konsol.log("Paket sürümü", {"sürüm" : str(write_version(root / (version_file or "paket.surum"), files))})
     return rows

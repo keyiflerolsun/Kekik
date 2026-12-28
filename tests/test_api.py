@@ -16,6 +16,7 @@ class Api(unittest.TestCase):
         with TemporaryDirectory() as folder:
             for name in ("a.js", "a.min.js", "a.js.map", "logo.png", "yazi-AB12CD34.woff2"):
                 Path(folder, name).write_text("x")
+
             app = FastAPI()
             add_error_handlers(app)
             app.mount("/static", BuiltOnlyStaticFiles(directory=folder, immutable=r"-[A-Z0-9]{8}\.woff2$"))
@@ -73,7 +74,9 @@ class Api(unittest.TestCase):
                 waiter.cancel()
                 with self.assertRaises(asyncio.CancelledError):
                     await waiter
+
                 self.assertEqual(limiter.domains["example.com"][1], 1)
+
             return limiter.domains
 
         self.assertEqual(asyncio.run(run()), {})
@@ -140,6 +143,7 @@ class Api(unittest.TestCase):
         for ua in ("CURL/8.4.0", "curl/7.68.0", "Mozilla/5.0 (compatible; GOOGLEBOT/2.1)", "googlebot-image/1.0"):
             with self.subTest(ua=ua):
                 self.assertIn(detect_bot(None, ua)[1], ("curl", "Googlebot"))
+
         self.assertEqual(detect_bot(None, "CURL/8")[1], detect_bot(None, "curl/8")[1])
         self.assertEqual(detect_bot(None, "Googlebot/2.1")[1], detect_bot(None, "GOOGLEBOT/2.1")[1])
 

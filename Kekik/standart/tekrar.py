@@ -25,6 +25,7 @@ def rule_sets(sheet):
         items = tuple(sorted({SPACES.sub(" ", part).strip() for part in body.split(";") if ":" in part}))
         if len(items) >= DECLS and not selector.strip().startswith("@"):
             found.append((items, selector.strip()))
+
     return found
 
 
@@ -36,11 +37,13 @@ def repeated_sets(sheets_by_path, allowed=None):
         for items, selector in rule_sets(sheet):
             if selector not in (allowed or {}).get(path, ()):
                 owners[items].append(path)
+
     found = defaultdict(int)
     for paths in owners.values():
         if len(paths) >= USES:
             for path in paths:
                 found[path] += 1
+
     return dict(found)
 
 
@@ -58,11 +61,13 @@ def copied_blocks(sources):
         lines = meaningful(source)
         for start in range(len(lines) - WINDOW + 1):
             seen["\n".join(lines[start:start + WINDOW])].add((path, start))
+
     found = defaultdict(int)
     for places in seen.values():
         if len(places) >= 2:
             for path, _ in places:
                 found[path] += 1
+
     return dict(found)
 
 

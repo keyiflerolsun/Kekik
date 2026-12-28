@@ -37,14 +37,17 @@ def arguments(source, start):
             index += 2 if char == "\\" else 1
             quote  = None if char == quote else quote
             continue
+
         if source.startswith(("//", "/*"), index):
             end   = "\n" if source[index + 1] == "/" else "*/"
             found = source.find(end, index)
             index = len(source) if found < 0 else found + len(end)
             continue
+
         quote  = char if char in QUOTES else None
         depth += {"(" : 1, ")" : -1}.get(char, 0)
         index += 1
+
     return source[start:index - 1]
 
 
@@ -54,6 +57,7 @@ def unsignalled_listeners():
     Sayfası yerinde değişmeyen projede (`page_listeners`) dinleyici sayfayla ölür, söküm aranmaz."""
     if setting("page_listeners"):
         return set()
+
     return {path for path in scripts() if any(unsignalled(text(path), found) for found in LISTENER.finditer(text(path)))}
 
 

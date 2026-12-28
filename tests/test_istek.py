@@ -33,6 +33,7 @@ def uygulama(**ayar) -> tuple[FastAPI, list[dict]]:
 
     for yol in ("/a", "/static/x", "/admin/x", "/logo"):
         app.get(yol)(lambda: {})
+
     add_request_logging(app, record=record, **ayar)
     return app, kayitlar
 
@@ -42,6 +43,7 @@ async def istekler(app: FastAPI, *yollar, ip="8.8.8.8", **secenek) -> list[int]:
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app, client=(ip, 5000)), base_url="http://ornek.com") as client:
         for metod, yol in yollar:
             kodlar.append((await client.request(metod, yol, **secenek)).status_code)
+
     await wait_spawned_tasks()
     return kodlar
 
@@ -134,6 +136,7 @@ class Istek(unittest.IsolatedAsyncioTestCase):
                     yanit = await client.get(yol)
                     self.assertEqual((yanit.status_code, set(yanit.json())), (kod, {"ups", "hata"}))
                     self.assertNotIn("Gizli", yanit.text)
+
         await wait_spawned_tasks()
         ic, calisma, dis, sinir = [a[1] for a, k in self.satirlar if not k]
         self.assertEqual(
@@ -186,6 +189,7 @@ class Istek(unittest.IsolatedAsyncioTestCase):
                 {"form" : {"csrf_token" : "abc", "a" : "1"}, "veri" : {"csrf_token" : "abc", "a" : "1"}}
             )
             self.assertEqual((await client.post("/json", json={"a" : 1})).json(), {"a" : 1})
+
         await wait_spawned_tasks()
 
     async def test_govde_kosulu(self):

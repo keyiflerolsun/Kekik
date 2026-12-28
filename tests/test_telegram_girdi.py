@@ -154,6 +154,7 @@ class GirdiTesti(BotKurulumu):
         bot = self.kur()
         for no in range(1, 4):
             await self.yolla(bot, no, media=GIRDILER["fotoğraf"][0]["media"], grouped_id=77)
+
         self.assertEqual(self.satirlar(), ["📷 Fotoğraf"] * 3)
         self.assertEqual((bot.client.send_message.await_count, bot.client.forward_messages.await_count), (1, 3))
 
@@ -177,6 +178,7 @@ class GirdiTesti(BotKurulumu):
                 guncelleme._entities = {9 : UYE}
                 async with asyncio.timeout(1):
                     await bot.client._dispatch_update(guncelleme)
+
                 self.assertEqual(calisan, ["/selam"])
                 self.assertEqual(self.satirlar()[0], "/selam")
                 acik.set()

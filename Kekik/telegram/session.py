@@ -39,6 +39,7 @@ def read_api() -> tuple[int, str]:
     telegram = (yaml.safe_load(Path("AYAR.yml").read_text("utf-8")) or {}).get("Telegram") or {}
     if missing := [key for key in ("API_ID", "API_HASH") if not telegram.get(key)]:
         raise ValueError(f"AYAR.yml'nin Telegram bölümünde eksik anahtar: {', '.join(missing)}")
+
     return int(telegram["API_ID"]), str(telegram["API_HASH"])
 
 
@@ -52,6 +53,7 @@ def send_code(client: TelegramClient) -> str:
                 return phone
         except errors.PhoneNumberInvalidError:
             pass
+
         konsol.log("Telefon numarası geçersiz", level="uyari")
 
 
@@ -64,6 +66,7 @@ def sign_in(client: TelegramClient, phone: str):
             konsol.log("Kod yanlış", level="uyari")
         except errors.SessionPasswordNeededError:
             break
+
     while True:
         try:
             return client.sign_in(password=ask("İki adımlı doğrulama parolası (yazarken görünmez)", secret=True))
@@ -98,6 +101,7 @@ def main() -> int:
         reason = f"Çok deneme yapıldı, {error.seconds} saniye sonra yeniden deneyin"
     except (errors.RPCError, OSError, ValueError, yaml.YAMLError) as error:
         reason = REASONS.get(type(error)) or f"{type(error).__name__}: {error}"
+
     konsol.log("Oturum oluşturulamadı", {"neden" : reason}, "hata")
     return 1
 

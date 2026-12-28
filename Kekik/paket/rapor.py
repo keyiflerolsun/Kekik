@@ -21,12 +21,14 @@ def shipped_rows(metafile: Path, folder: Path) -> list[dict]:
     for output in meta["outputs"].values():
         if not output["relative"].endswith(MINIFIED):
             continue
+
         path = folder / output["relative"]
         rows.append({
             "file"   : path,
             "source" : sum(meta["inputs"][source]["bytes"] for source in output["inputs"]),
             "size"   : path.stat().st_size,
         })
+
     return sorted(rows, key=lambda row: str(row["file"]))
 
 
@@ -37,6 +39,7 @@ def relocate(metafile: Path, built: Path, final: Path):
     for key, output in meta["outputs"].items():
         path               = Path(key).resolve()
         output["relative"] = str(path.relative_to(built.resolve())) if built.is_dir() else (final.name if path == built.resolve() else path.name)
+
     metafile.write_text(json.dumps(meta), "utf-8")
 
 
@@ -52,6 +55,7 @@ def _pct_text(source: int, size: int, bold: bool = False) -> str:
         color = GREEN
     else:
         color = RED if size > source else YELLOW
+
     return f"[{'bold ' if bold else ''}{color}]{_pct(source, size)}[/]"
 
 

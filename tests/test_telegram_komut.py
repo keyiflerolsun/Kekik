@@ -37,6 +37,7 @@ class KomutTesti(IsolatedAsyncioTestCase):
         }.items():
             with self.subTest(metin=metin):
                 self.assertEqual(desen.match(metin)[1], deger)
+
         for metin in ("yetiskin", "/yetiskinler", "/yetiskin@BaskaRobot", "/yetiskin@OrnekRobot2", "/yetiskin,a", "/", ""):
             with self.subTest(metin=metin):
                 self.assertIsNone(desen.match(metin))
@@ -59,6 +60,7 @@ class KomutTesti(IsolatedAsyncioTestCase):
                 await bot._tanimsiz_komut(olay)
                 gunluk.assert_awaited_once_with(olay)
                 self.assertEqual([cagri.args for cagri in olay.reply.await_args_list], [(YANIT,)] * yanit)
+
         for olay in (
             mesaj("/selam"), mesaj("/SELAM@OrnekRobot x", ozel=False), mesaj("/yok@BaskaRobot"), mesaj("/yok", ozel=False), mesaj("yok"),
             mesaj(".yok"), mesaj("/"), mesaj("/usr/bin"), mesaj("/yok", gonderen=1)

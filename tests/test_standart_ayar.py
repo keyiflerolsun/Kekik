@@ -18,6 +18,7 @@ def depo(dosyalar):
     with TemporaryDirectory() as dizin:
         for ad, metin in dosyalar.items():
             yaz(dizin, ad, metin)
+
         subprocess.run(["git", "init", "-q"], cwd=dizin, check=True)
         subprocess.run(["git", "add", "."], cwd=dizin, check=True)
         yield Path(dizin)
@@ -93,6 +94,7 @@ class Ayar(TestCase):
             for renk in ("oklch(from var(--a) max(l, 0.68) c h)", "rgba(var(--rgb-a), 0.4)"):
                 yaz(kok, css, f"a {{ color: {renk}; }}\n")
                 self.assertEqual(bulgu(kok, 'frontend = "Public"'), {}, renk)
+
             for renk in ("oklch(0.6 0.1 40)", "rgba(20, 20, 28, 0.4)", "linear-gradient(rgba(var(--rgb-a), 0.4), rgba(20, 20, 28, 0.4))"):
                 yaz(kok, css, f"a {{ color: {renk}; }}\n")
                 self.assertEqual(bulgu(kok, 'frontend = "Public"'), {"css-raw-color" : {css}}, renk)
@@ -106,6 +108,7 @@ class Ayar(TestCase):
             ):
                 yaz(kok, css, kural)
                 self.assertEqual(bulgu(kok, 'frontend = "Public"'), {}, kural)
+
             for kural in (
                 "a { --x: #abc }", ":root { color: #abc }", ":root { --x: #abc; color: #abc }", ":root, a { --x: #abc }", ":root a { --x: #abc }",
             ):

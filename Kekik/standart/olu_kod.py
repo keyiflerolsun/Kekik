@@ -33,6 +33,7 @@ def unused_classes(sheet, words, prefixes, allowed=frozenset()):
     for selector in SELECTOR.findall(sheet):
         if not selector.strip().startswith("@"):
             found.update(name for name in CLASS_NAME.findall(selector) if name not in words and not name.startswith(prefixes))
+
     return found - set(allowed)
 
 
@@ -68,11 +69,13 @@ def consumer_names():
             nodes = ast.walk(ast.parse(path.read_text("utf-8", errors="replace")))
         except SyntaxError:
             continue
+
         for node in nodes:
             if isinstance(node, ast.ImportFrom):
                 loaded.update(alias.name for alias in node.names)
             elif isinstance(node, (ast.Name, ast.Attribute)):
                 loaded.add(node.id if isinstance(node, ast.Name) else node.attr)
+
     return loaded
 
 
@@ -89,6 +92,7 @@ def dead_exports():
     total   = Counter()
     for words in counted.values():
         total.update(words)
+
     # Kırılım dosyasının `BREAKPOINTS` dizisini depodaki kod değil, kitin kırılım denetimi okur (`breakpoints` ayarı).
     total.update(["BREAKPOINTS"] if scale() else [])
     total.update(WORD.findall(consumer_text(".js", ".mjs", ".py", ".j2")))
@@ -96,6 +100,7 @@ def dead_exports():
     for path in files(".js", front()) if front() else ():
         if not vendored(path) and path in counted and (names := unused_exports(text(path), total - counted[path])):
             found[path] = len(names)
+
     return found
 
 
@@ -106,12 +111,14 @@ def dead_functions():
     for path in files(".py"):
         loaded.update(node.id for node in of_type(path, ast.Name) if isinstance(node.ctx, ast.Load))
         loaded.update(node.attr for node in of_type(path, ast.Attribute))
+
     loaded.update(WORD.findall("\n".join([*map(text, usage_files(".j2")), consumer_text(".j2")])), consumer_names())
     loaded.update(WORD.findall(text(setting("api_doc"))) if setting("api_doc") else ())
     found = {}
     for path in files(".py"):
         if is_test(path):
             continue
+
         defined = {
             node.name
             for node in tree(path).body
@@ -120,4 +127,5 @@ def dead_functions():
         }
         if names := unread_functions(defined, loaded):
             found[path] = len(names)
+
     return found

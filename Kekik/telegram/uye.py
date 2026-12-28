@@ -68,12 +68,15 @@ async def sohbet_adi(event) -> str:
     aramada Telegram sohbetin yalnız türünü bildirir; simgenin yanına türün adı yazılır."""
     if isinstance(event, events.InlineQuery.Event):
         return " ".join(ARAMA_YERI.get(type(event.query.peer_type), ("🔍", "INLINE")))
+
     if getattr(event, "is_private", True):
         return " ".join(OZEL)
+
     try:
         sohbet = await event.get_chat()
     except Exception:
         sohbet = None
+
     simge, tur = KANAL if getattr(sohbet, "broadcast", False) else GRUP
     return f"{simge} {nick_ver(sohbet) or getattr(sohbet, 'title', None) or tur}"
 
@@ -87,6 +90,7 @@ async def kanal_uyesi_mi(client, kanal: str, kisi_id: int) -> bool:
         return False
     except Exception as hata:
         konsol.log("Kanal üyeliği denetlenemedi", {"kanal" : f"@{kanal}", "hata" : f"{type(hata).__name__}: {hata}"}, "uyari")
+
     return True
 
 

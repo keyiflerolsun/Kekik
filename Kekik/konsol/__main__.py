@@ -26,6 +26,7 @@ def status_test(text):
     if match := re.fullmatch(r"([1-5])xx", text):
         low = int(match[1]) * 100
         return lambda code: low <= code < low + 100
+
     if match := re.fullmatch(r"(>=|<=|>|<|=)?(\d{3})", text):
         sign, value = match[1] or "=", int(match[2])
         return {
@@ -35,6 +36,7 @@ def status_test(text):
             "<"  : lambda code: code < value,
             "="  : lambda code: code == value,
         }[sign]
+
     raise ArgumentTypeError(f"geçersiz durum süzgeci: {text!r} (ör. 4xx, 5xx, >=400, 404)")
 
 
@@ -42,6 +44,7 @@ def span(text):
     """`30m`, `2h`, `1d`, `45s` biçimindeki süre."""
     if not (match := re.fullmatch(r"(\d+)([smhd])", text)):
         raise ArgumentTypeError(f"geçersiz süre: {text!r} (ör. 45s, 30m, 2h, 1d)")
+
     return timedelta(seconds=int(match[1]) * SPANS[match[2]])
 
 
@@ -60,6 +63,7 @@ def arguments(argv=None):
     args = parser.parse_args(argv)
     if args.n is not None and args.n < 1:
         parser.error("-n en az 1 olmalı")
+
     return args
 
 
@@ -67,20 +71,25 @@ def parse(raw):
     """Satırdan kayıt; bozuk, yarım ya da görünümü çizilemeyecek kayıt None. Boş satır `""` (sayılmaz)."""
     if not raw.strip():
         return ""
+
     try:
         row = json.loads(raw)
         row["_when"] = datetime.fromisoformat(row["ts"])
     except (ValueError, TypeError, KeyError):
         return None
+
     if row["_when"].tzinfo is None:
         return None
+
     kind = row.get("format")
     if kind in REQUESTS and not (
         isinstance(row.get("url"), str) and isinstance(row.get("kod"), int) and isinstance(row.get("sure_sn"), (int, float))
     ):
         return None
+
     if kind == "olay" and not isinstance(row.get("baslik"), str):
         return None
+
     return row
 
 
@@ -88,16 +97,21 @@ def matcher(args):
     tests = []
     if args.tur:
         tests.append(lambda row: row.get("format") == KINDS[args.tur])
+
     if args.kod:
         tests.append(lambda row: row.get("format") in REQUESTS and args.kod(row["kod"]))
+
     for needle, field in ((args.url, "url"), (args.ip, "ip"), (args.hesap, "hesap")):
         if needle is not None:
             tests.append(lambda row, needle=needle, field=field: isinstance(row.get(field), str) and needle in row[field])
+
     if args.yavas is not None:
         tests.append(lambda row: row.get("format") in REQUESTS and row["sure_sn"] >= args.yavas)
+
     if args.since is not None:
         cutoff = datetime.now(timezone.utc) - args.since
         tests.append(lambda row: row["_when"] >= cutoff)
+
     return lambda row: all(test(row) for test in tests)
 
 
@@ -110,6 +124,7 @@ def request_args(row):
             data = literal_eval(data)
         except (ValueError, TypeError, SyntaxError, MemoryError, RecursionError):
             pass
+
     place = row.get("konum") or ""
     mcp   = row["format"] == "mcp_istek"
     return {
@@ -135,10 +150,12 @@ def render(row):
     kind = row.get("format")
     if kind in REQUESTS:
         return konsol.show(request_text(**request_args(row)), True, when)
+
     if kind == "olay":
         level  = row.get("seviye") if row.get("seviye") in LEVELS else "bilgi"
         fields = row.get("alanlar") if isinstance(row.get("alanlar"), dict) else {}
         return konsol.show(event_text(row["baslik"], fields, level), False, when)
+
     # Bilinmeyen biçim (sonraki sürümün kaydı): düz metni olduğu gibi.
     konsol.show(Text(str(row.get("text", ""))), False, when)
 
@@ -153,6 +170,7 @@ class Reader:
         row = parse(raw.decode("utf-8", "replace"))
         if row is None:
             self.broken += 1
+
         return row or None
 
     def emit(self, raw):
@@ -164,41 +182,48 @@ class Reader:
         end = handle.seek(0, os.SEEK_END)
         pos = end
         while pos > 0:
-            step  = min(BLOCK, pos)
-            pos  -= step
+            step = min(BLOCK, pos)
+            pos -= step
             handle.seek(pos)
             if (cut := handle.read(step).rfind(b"\n")) >= 0:
                 return pos + cut + 1, end
+
         return 0, end
 
     def backwards(self, handle, end):
         """`end`'e kadar olan satırlar sondan başa; dosya BLOCK'luk parçalarla okunur."""
         pos, rest = end, b""
         while pos > 0:
-            step  = min(BLOCK, pos)
-            pos  -= step
+            step = min(BLOCK, pos)
+            pos -= step
             handle.seek(pos)
             *lines, rest = (handle.read(step) + rest).split(b"\n")[::-1]
             yield from lines
+
         yield rest
 
     def history(self, handle, count):
         complete, end = self.complete_end(handle)
         if complete < end and not self.args.f:
             self.broken += 1  # Sondaki yarım satır.
+
         if count is None:
             handle.seek(0)
             while handle.tell() < complete:
                 self.emit(handle.readline())
+
             return complete
+
         rows = []
         for raw in self.backwards(handle, complete):
             if (row := self.take(raw)) and self.match(row):
                 rows.append(row)
                 if len(rows) == count:
                     break
+
         for row in reversed(rows):
             render(row)
+
         return complete
 
     def follow(self, path, handle, pos):
@@ -210,12 +235,15 @@ class Reader:
                 *lines, buffer = (buffer + chunk).split(b"\n")
                 for raw in lines:
                     self.emit(raw)
+
                 continue
+
             try:
                 stat = os.stat(path)
             except FileNotFoundError:
                 time.sleep(POLL)
                 continue
+
             if stat.st_ino != os.fstat(handle.fileno()).st_ino or stat.st_size < handle.tell():
                 handle.close()
                 handle, buffer = open(path, "rb"), b""
@@ -229,6 +257,7 @@ class Reader:
             handle = open(path, "rb")
         except OSError as hata:
             sys.exit(f"{path}: {hata.strerror}")
+
         try:
             pos = self.history(handle, count)
             if self.args.f:

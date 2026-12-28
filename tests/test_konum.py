@@ -44,6 +44,7 @@ class Konum(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(ikisi[0], ikisi[1])
             self.assertEqual(ikisi[0]["ulke"], "Turkey")
             await konum.ip_location("8.8.8.8")
+
         self.assertEqual(len(cagri), 4)
 
     async def test_istek_kaydinda_kapatilir(self):
@@ -67,6 +68,7 @@ class Konum(unittest.IsolatedAsyncioTestCase):
                 add_request_logging(app, record=record, **ayar)
                 async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app, client=("8.8.8.8", 5000)), base_url="http://ornek.com") as client:
                     await client.get("/a")
+
                 await wait_spawned_tasks()
                 self.assertEqual((len(cagri), kayitlar[0]["konum"], "asn" in kayitlar[0]), (soru, konumu, bool(soru)))
                 self.assertEqual(satir.call_args.args[0].fields.get("konum", ""), konumu)
@@ -82,6 +84,7 @@ class Konum(unittest.IsolatedAsyncioTestCase):
             ("ASLAN Telekom", None),
         ):
             self.assertEqual(konum.asn_of({**KONUM, "host" : host}), beklenen, host)
+
         self.assertIsNone(konum.asn_of({"hata" : "Yerel IP"}))
 
     async def test_saglayici_hatasi_nedenle_yazilir(self):

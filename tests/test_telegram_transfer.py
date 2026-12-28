@@ -46,6 +46,7 @@ class Telegram:
     def send(self, request, ordered=False):
         if type(request) in SETUP:
             return asyncio.ensure_future(real(0, SETUP[type(request)]))
+
         self.count += 1
         return asyncio.ensure_future(self.answer(request, self.errors.get(self.count)))
 
@@ -56,12 +57,16 @@ class Telegram:
             await real(self.random.random() / 200)
         finally:
             self.flying -= 1
+
         if isinstance(error, Exception):
             raise error
+
         if isinstance(request, GetFileRequest):
             return File(FileUnknown(), 0, self.content[request.offset:request.offset + request.limit] if error is None else error)
+
         if error is None:
             self.parts[request.file_part] = request.bytes
+
         return error is None
 
 
@@ -75,6 +80,7 @@ class Sender:
     async def connect(self, _):
         if self.telegram.broken.get(self.number) == 0:
             raise ConnectionError("Connection to Telegram failed 5 time(s)")
+
         self.open = True
 
     async def disconnect(self):
@@ -88,8 +94,10 @@ class Sender:
             self.parts += 1
             if self.parts == self.telegram.broken.get(self.number):
                 self.open = False
+
             if not self.open:
                 raise ConnectionError("Cannot send requests while disconnected")
+
         return self.telegram.send(request)
 
 
@@ -133,6 +141,7 @@ class TransferTest(IsolatedAsyncioTestCase):
         def connect(auth_key, **options):
             if "updates_queue" in options:  # İstemcinin kendi merkezine bağlantısı
                 return MagicMock()
+
             senders.append(Sender(telegram, auth_key, len(senders)))
             return senders[-1]
 
@@ -162,9 +171,10 @@ class TransferTest(IsolatedAsyncioTestCase):
         (self.folder / "film.mp4").write_bytes("eski".encode())
         for error in (RuntimeError("koptu"), FileReferenceExpiredError(None), b"kisa"):
             with self.subTest(error=error), self.assertRaises(OSError if isinstance(error, bytes) else type(error)):
-                telegram = Telegram(self.content(9 * PART), {4: error})
+                telegram         = Telegram(self.content(9 * PART), {4: error})
                 telegram.errors |= {number : error for number in range(5, 40)} if isinstance(error, FileReferenceExpiredError) else {}
                 await self.download(telegram)
+
             self.assertEqual([(item.name, item.read_bytes()) for item in self.folder.iterdir()], [("film.mp4", "eski".encode())])
 
     async def test_bekletmede_yalniz_o_parca_yeniden_istenir(self):
@@ -201,6 +211,7 @@ class TransferTest(IsolatedAsyncioTestCase):
         for telegram in (Telegram(self.content(40 * PART), {9 : RuntimeError("koptu")}), Telegram(self.content(40 * PART), broken={0 : 4})):
             with self.subTest(broken=telegram.broken), self.assertRaises((RuntimeError, ConnectionError)):
                 await self.download_far(telegram)
+
             self.assertEqual((list(self.folder.iterdir()), telegram.flying), ([], 0))
 
     async def test_iptal_edilen_indirme_baglanti_ve_dosya_birakmaz(self):
@@ -208,9 +219,11 @@ class TransferTest(IsolatedAsyncioTestCase):
         task     = asyncio.create_task(self.download_far(telegram))
         while telegram.count < 10:
             await real(0)
+
         task.cancel()
         with self.assertRaises(asyncio.CancelledError):
             await task
+
         self.assertLess(telegram.count, 40)
         self.assertEqual((list(self.folder.iterdir()), telegram.flying), ([], 0))
 
@@ -241,6 +254,7 @@ class TransferTest(IsolatedAsyncioTestCase):
         telegram = Telegram(errors={6: False})
         with self.assertRaisesRegex(RuntimeError, "Failed to upload file part"):
             await self.upload(telegram, 40 * PART)
+
         self.assertLess(telegram.count, 15)
         self.assertEqual(telegram.flying, 0)
 

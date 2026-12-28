@@ -63,9 +63,11 @@ def get_sync_redis() -> redis.Redis | None:
     global _sync_pool
     if _paused():
         return None
+
     with _lock:
         if _sync_pool is None:
             _sync_pool = redis.ConnectionPool(**_pool_kwargs())
+
     return redis.Redis(connection_pool=_sync_pool)
 
 
@@ -73,10 +75,12 @@ async def get_async_redis() -> redis.asyncio.Redis | None:
     """Asenkron istemci; Redis ara verdiyse None. Havuz olay döngüsü başınadır: bağlantı açıldığı döngüye bağlıdır."""
     if _paused():
         return None
+
     loop = asyncio.get_running_loop()
     with _lock:
         if (pool := _async_pools.get(loop)) is None:
             pool = _async_pools[loop] = redis.asyncio.ConnectionPool(**_pool_kwargs(asynchronous=True))
+
     return redis.asyncio.Redis(connection_pool=pool)
 
 
@@ -86,6 +90,7 @@ def close_pools() -> None:
     with _lock:
         if _sync_pool is not None:
             _sync_pool.disconnect()
+
         _sync_pool, _down_until = None, 0.0
         _async_pools.clear()
 
@@ -94,6 +99,8 @@ async def aclose_pools() -> None:
     """Bu döngünün asenkron havuzunu kapatır, ötekileri bırakır."""
     with _lock:
         pool = _async_pools.pop(asyncio.get_running_loop(), None)
+
     if pool is not None:
         await pool.disconnect()
+
     close_pools()

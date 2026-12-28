@@ -40,12 +40,14 @@ class AyarOku(TestCase):
             yol.write_text('Telegram:\n    API_ID : 1\n    API_HASH : "gizli-deger"\n', "utf-8")
             with self.assertRaises(ValueError) as hata:
                 Ayar.oku(yol)
+
             self.assertIn("BOT_TOKEN ya da STRING_SESSION gerekir", str(hata.exception))
             self.assertNotIn("gizli-deger", str(hata.exception))
 
             yol.write_text('Telegram:\n    API_HASH : "x"\n    BOT_TOKEN : "1:x"\n', "utf-8")
             with self.assertRaises(ValueError) as hata:
                 Ayar.oku(yol)
+
             self.assertIn("eksik anahtar: API_ID", str(hata.exception))
 
 
@@ -78,6 +80,7 @@ class Tiny(IsolatedAsyncioTestCase):
             if not await db.uye_ver(uye_id):
                 db.db.insert({"uye_id" : uye_id, "uye_nick" : uye_nick, "uye_adi" : uye_adi, "komut_say" : 0})
                 return
+
             db.db.update({"uye_nick" : uye_nick, "uye_adi" : uye_adi}, db.sorgu.uye_id == uye_id)
             db.db.update(increment("komut_say"), db.sorgu.uye_id == uye_id)
 
@@ -96,6 +99,7 @@ class Tiny(IsolatedAsyncioTestCase):
                 uye = rastgele.randint(1, 12), rastgele.choice([None, "@ali", "@ışık"]), rastgele.choice(["Ali", "Çağ 🐦", ""])
                 await eski_ekle(eski_db, *uye)
                 await yeni_db.ekle(*uye)
+
             self.assertEqual(eski.read_bytes(), yeni.read_bytes())
 
             with patch.object(yeni_db.db.storage, "write", wraps=yeni_db.db.storage.write) as yaz:
@@ -115,6 +119,7 @@ class Tiny(IsolatedAsyncioTestCase):
             for yer in ("Kekik.telegram.veri.json.dumps", "Kekik.telegram.veri.os.replace"):
                 with self.subTest(yer), patch(yer, side_effect=OSError("disk doldu")), self.assertRaises(OSError):
                     await db.ekle(5, "@ali", "Ali")
+
                 self.assertEqual(dosya.read_bytes(), onceki)
                 self.assertEqual([yol.name for yol in Path(klasor).iterdir()], ["db.json"])   # yarım dosya kalmaz
 
@@ -151,6 +156,7 @@ class SahteKoleksiyon:
             kayit.update(islem.get("$set", {}))
             for alan, artis in islem.get("$inc", {}).items():
                 kayit[alan] += artis
+
         await asyncio.sleep(0)
         return SimpleNamespace(matched_count=len(self._uyar(sorgu)[:1]))
 
@@ -158,6 +164,7 @@ class SahteKoleksiyon:
         bulunan = self._uyar(sorgu)[:1]
         for kayit in bulunan:
             self.kayitlar.remove(kayit)
+
         return SimpleNamespace(deleted_count=len(bulunan))
 
     def find(self, sorgu, projeksiyon):
@@ -204,9 +211,11 @@ class GetMe(TestCase):
         with patch.object(ayar.urllib.request, "urlopen", return_value=yanit) as acik:
             self.assertEqual(ayar.kullanici_adi("123:gizli"), "keyifRobot")
             self.assertIn("bot123:gizli/getMe", acik.call_args.args[0])
+
         with patch.object(ayar.urllib.request, "urlopen", side_effect=OSError("https://api.telegram.org/bot123:gizli/getMe")):
             with self.assertRaises(RuntimeError) as hata:
                 ayar.kullanici_adi("123:gizli")
+
             self.assertNotIn("gizli", str(hata.exception))
 
 
@@ -232,6 +241,7 @@ class Uye(TestCase):
                     gelen.append(dilim)
                     if not bas:
                         break
+
                 self.assertEqual(gelen, sayfalar)   # tam dolan son sayfadan sonra boş sayfa istenmez
 
     def test_arama_mi(self):

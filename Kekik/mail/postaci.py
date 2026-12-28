@@ -12,8 +12,10 @@ def gecici(hata: BaseException) -> bool:
     """Yeniden denemeye değer hata: 4xx yanıt, bağlantı kopması, ağ ya da zaman aşımı. 5xx (kimlik, alıcı reddi) kalıcıdır."""
     if isinstance(hata, aiosmtplib.SMTPResponseException):
         return 400 <= hata.code < 500
+
     if isinstance(hata, aiosmtplib.SMTPRecipientsRefused):
         return all(400 <= ret.code < 500 for ret in hata.recipients)
+
     return isinstance(hata, OSError)
 
 
@@ -22,9 +24,11 @@ def _adres(eposta: str, ad: str = "") -> Address:
     eposta = (eposta or "").strip()
     if any(karakter in eposta for karakter in "\r\n<>,;"):
         raise ValueError("Geçersiz e-posta adresi")
+
     adres = Address(display_name=" ".join((ad or "").split())[:80], addr_spec=eposta)
     if not adres.username or not adres.domain:
         raise ValueError("Geçersiz e-posta adresi")
+
     return adres
 
 
@@ -42,10 +46,10 @@ class Postaci:
         port        : int,
         kullanici   : str,
         parola      : str,
-        gonderen    : str = "",
-        ad          : str = "",
+        gonderen    : str        = "",
+        ad          : str        = "",
         yanitla     : str | None = None,
-        zaman_asimi : float = 15,
+        zaman_asimi : float      = 15,
     ):
         self.host        = host
         self.port        = port
@@ -64,10 +68,10 @@ class Postaci:
         alici     : str,
         konu      : str,
         html      : str,
-        metin     : str = "",
-        alici_adi : str = "",
-        yanitla   : str | None = None,
-        gizli     : Sequence[str] = (),
+        metin     : str                              = "",
+        alici_adi : str                              = "",
+        yanitla   : str | None                       = None,
+        gizli     : Sequence[str]                    = (),
         ekler     : Sequence[tuple[str, bytes, str]] = (),
     ) -> EmailMessage:
         """İletiyi kurar; geçersiz adres ya da satır sonu taşıyan başlık ValueError verir. Düz metin yoksa konu kullanılır:
@@ -81,6 +85,7 @@ class Postaci:
         ileti["Message-ID"]    = make_msgid(domain=gonderen.domain)
         if yanit := yanitla or self.yanitla:
             ileti["Reply-To"] = _adres(yanit)
+
         if gizli:
             # aiosmtplib Bcc'yi alıcı listesine alır, gönderirken başlıktan siler.
             ileti["Bcc"] = [_adres(adres) for adres in gizli]
@@ -90,6 +95,7 @@ class Postaci:
         for dosya_adi, icerik, mime in ekler:
             ana, alt = mime.split("/", 1)
             ileti.add_attachment(icerik, maintype=ana, subtype=alt, filename=dosya_adi)
+
         return ileti
 
     async def gonder(
@@ -97,10 +103,10 @@ class Postaci:
         alici     : str,
         konu      : str,
         html      : str,
-        metin     : str = "",
-        alici_adi : str = "",
-        yanitla   : str | None = None,
-        gizli     : Sequence[str] = (),
+        metin     : str                              = "",
+        alici_adi : str                              = "",
+        yanitla   : str | None                       = None,
+        gizli     : Sequence[str]                    = (),
         ekler     : Sequence[tuple[str, bytes, str]] = (),
     ) -> bool:
         """İletiyi gönderir; gönderilemezse olayı yazar ve False döner (çağıranın akışı kesilmez). Geçici hatada YENIDEN
@@ -128,6 +134,7 @@ class Postaci:
                 except Exception as hata:
                     if bekle is None or not gecici(hata):
                         raise
+
                     await asyncio.sleep(bekle)
         except Exception as hata:
             konsol.log("E-posta gönderilemedi", {"konu" : konu, "hata" : type(hata).__name__}, "hata")

@@ -24,4 +24,5 @@ def import_aliases():
     for path in files(".py"):
         count  = sum(len(aliased(node)) for node in of_type(path, ast.Import, ast.ImportFrom))
         found |= {path : count} if count else {}
+
     return found

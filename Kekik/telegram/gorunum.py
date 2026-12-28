@@ -42,8 +42,10 @@ def acilis(ad: str, ozet: dict) -> Panel:
                 if gruplar[-1] and dolu + genislik(sutun) > sigan:
                     gruplar.append([])
                     dolu = 0
+
                 gruplar[-1].append(sutun)
                 dolu += genislik(sutun)
+
         return gruplar
 
     def satir_sayisi(gruplar: list) -> int:
@@ -57,8 +59,10 @@ def acilis(ad: str, ozet: dict) -> Panel:
         tablo = Table(box=box.SIMPLE_HEAD, show_edge=False, pad_edge=False, header_style=f"bold {PURPLE}", border_style=COMMENT)
         for baslik, _ in grup:
             tablo.add_column(Text.from_markup(baslik), no_wrap=True, overflow="ellipsis")
+
         for satir in zip_longest(*(adlar for _, adlar in grup), fillvalue=""):
             tablo.add_row(*(Text(f"📂 {ad}" if ad else "", style=COMMENT if ad.startswith("_") else CYAN) for ad in satir))
+
         tablolar.append(tablo)
 
     bilgi = Text.from_markup(
@@ -80,6 +84,7 @@ def _sutun(deger, genislik: int) -> str:
     deger = str(deger)
     if cell_len(deger) > genislik:
         deger = set_cell_size(deger, genislik - 1).rstrip("\u200d") + "…"
+
     return set_cell_size(deger, genislik)
 
 
@@ -89,6 +94,7 @@ def _renkli(metin: str) -> Text:
     ilk, bosluk, kalan = " ".join(metin.split()).partition(" ")
     if ilk[:1] in ("/", "!", ".") and ilk[1:2].isalnum():  # "... tamam" ve "!!!" düz mesajdır.
         return Text.assemble((ilk, f"bold {CORAL}"), bosluk, (kalan, f"bold {CYAN}"))
+
     return Text(ilk + bosluk + kalan, style=f"bold {OLAY_RENGI.get(ilk, '')}".strip())
 
 

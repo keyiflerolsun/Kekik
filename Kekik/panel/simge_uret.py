@@ -30,6 +30,7 @@ def uret(kaynaklar: Iterable[Path], css: Path, font: Path) -> list[str]:
         m = re.search(rf"(?:^|[,}}])\.{re.escape(ad)}(?:,[^{{]*)?\{{--fa:\"(?:\\([0-9a-f]+)|\\?(.))\"", tablo)
         if not m:
             raise ValueError(f"{ad}: Font Awesome {SURUM} solid'de yok")
+
         kod[ad] = m[1] or f"{ord(m[2]):x}"
 
     # Kayıt anı yazı tipine yazılmaz: aynı girdi aynı baytı verir

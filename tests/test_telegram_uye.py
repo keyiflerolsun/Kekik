@@ -34,6 +34,7 @@ class UyelikTesti(IsolatedAsyncioTestCase):
         with patch.object(istemci, "_sender", MagicMock(send=yolla)), patch.object(istemci, "_loop", None), patch("Kekik.telegram.uye.konsol") as konsol:
             for _ in range(3):
                 self.assertTrue(await kanal_uyesi_mi(istemci, "KekikKanal", 9))
+
             self.assertEqual((giden.count("ResolveUsernameRequest"), giden.count("GetParticipantRequest")), (1, 3))
 
             yanitlar["GetParticipantRequest"] = UserNotParticipantError(request=None)

@@ -94,10 +94,12 @@ class KlasorDegisimi(unittest.TestCase):
         # Ayrıcalıksız kullanıcı ad alanı kapalı ortamda (ör. GitHub Actions'ın AppArmor kısıtı) overlayfs bağlanamaz
         if not shutil.which("unshare") or subprocess.run(["unshare", "-rm", "true"], capture_output=True).returncode:
             self.skipTest("kullanıcı ad alanı yok")
+
         with TemporaryDirectory() as tmp:
             kok = Path(tmp)
             for ad in ("alt/paket", "ust", "is", "bir"):
                 (kok / ad).mkdir(parents=True)
+
             (kok / "alt/paket/eski.min.js").write_text("eski")
             kod   = (
                 "from Kekik.paket.derle import swap_dir; from pathlib import Path; b = Path('bir'); (b / '.paket.yeni').mkdir();"
@@ -109,6 +111,7 @@ class KlasorDegisimi(unittest.TestCase):
             sonuc = subprocess.run(["unshare", "-rm", "sh", "-c", komut], cwd=kok, capture_output=True, text=True, env=os.environ | {"PYTHONPATH" : str(ROOT)})
             if sonuc.returncode == 77:
                 self.skipTest("overlayfs bağlanamadı")
+
             self.assertEqual(sonuc.returncode, 0, sonuc.stderr)
             self.assertEqual(sonuc.stdout.strip(), "['paket', 'yeni.min.js']")
 

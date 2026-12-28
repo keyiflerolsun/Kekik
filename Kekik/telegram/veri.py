@@ -55,6 +55,7 @@ def dosya_yaz(yol: str | Path, metin: str) -> None:
             gecici.close()
             if yol.exists():
                 shutil.copymode(yol, gecici.name)
+
             os.replace(gecici.name, yol)
         except BaseException:
             os.unlink(gecici.name)

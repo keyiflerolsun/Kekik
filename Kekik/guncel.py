@@ -25,11 +25,13 @@ def stale(pyproject: str | Path = "pyproject.toml", python: str = sys.executable
     bağımlılık ancak yeni sürüm gerektirirse listeye girer. uv düşerse (ağ, indeks) `RuntimeError`."""
     if not (names := unversioned(pyproject)):
         return []
-    command = ["uv", "pip", "install", "--dry-run", "--no-cache", "--python", python, "-r", str(pyproject)]
+
+    command  = ["uv", "pip", "install", "--dry-run", "--no-cache", "--python", python, "-r", str(pyproject)]
     command += [option for name in names for option in ("--upgrade-package", name)]
-    done = subprocess.run(command, capture_output=True, text=True)
+    done     = subprocess.run(command, capture_output=True, text=True)
     if done.returncode:
         raise RuntimeError(done.stderr.strip() or f"uv çıkış kodu {done.returncode}")
+
     return sorted(CHANGE.findall(done.stderr))
 
 

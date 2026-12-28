@@ -27,10 +27,13 @@ def shown(value):
     # binlik ayraçla okunur ("107.673"); yıl ve HTTP kodu gibi kısa sayılar olduğu gibi kalır.
     if isinstance(value, (list, tuple, set)):
         return ", ".join(map(shown, value))
+
     if isinstance(value, dict):
         return ", ".join(f"{key} {shown(item)}" for key, item in value.items())
+
     if isinstance(value, int) and not isinstance(value, bool) and abs(value) >= 10000:
         return thousands(value)
+
     return str(value)
 
 
@@ -46,6 +49,7 @@ def event_text(title, fields, level, color=None, mark=None):
         text.append(f" · {key}:", style=COMMENT)
         text.append(f" {first}", style=CYAN)
         blocks += [Text(f"\n    {line}", style=CYAN) for line in rest]
+
     return text.append_text(Text("").join(blocks)) if blocks else text
 
 
@@ -63,6 +67,7 @@ class SagKenar:
         yield Text.assemble(self.text, " " * (width + 2 if moves else 2), end="")
         if moves:
             yield Control((ControlType.CURSOR_FORWARD, 999), *[(ControlType.CURSOR_BACKWARD, width - 1)] * (width > 1))
+
         yield Text(self.note, COMMENT)
 
 
@@ -79,6 +84,7 @@ class Konsol(Console):
         # modern terminallerde truecolor açılır (açıkça color_system verilmemişse ve TERM=linux değilse).
         if "color_system" not in kwargs and self.color_system == "standard" and os.environ.get("TERM") != "linux":
             self._color_system = ColorSystem.TRUECOLOR
+
         self.logs    = open_logs()
         self.plain   = Console(file=io.StringIO(), color_system=None, width=200, highlight=False, soft_wrap=True)
         self.request = False
@@ -92,6 +98,7 @@ class Konsol(Console):
         with self:  # rich tamponu: içindeki yazımlar çıkışta birlikte basılır.
             if blank:
                 self.print()
+
             if isinstance(view, (str, Text)):
                 self.print(self.stamped(view, request, when, note), soft_wrap=True)
             else:
@@ -113,6 +120,7 @@ class Konsol(Console):
         # capture thread'e yerel tampon kullanır: eşzamanlı çağrılar birbirinin metnini karıştırmaz.
         with self.plain.capture() as captured:
             self.plain.print(SagKenar(view, note) if note else view)
+
         plain = captured.get().rstrip("\n")
         row   = record(
             plain,
@@ -123,6 +131,7 @@ class Konsol(Console):
             sys.stdout.flush()
         else:
             self.show(view, prepared is True, note=note)
+
         if self.logs:
             write_logs(self.logs, row)
 
@@ -142,6 +151,7 @@ def hata_yakala(kind, hata, iz):
     komut olay değildir ve çıkış kodu sinyalinkidir."""
     if issubclass(kind, KeyboardInterrupt):
         return sys.__excepthook__(kind, hata, iz)
+
     konsol.log("Süreç düştü", {"hata" : f"{kind.__name__}: {hata}", "iz" : "".join(format_exception(kind, hata, iz)).rstrip()}, "hata")
 
 

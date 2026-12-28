@@ -17,7 +17,9 @@ class BuiltOnlyStaticFiles(StaticFiles):
         lower = path.lower()
         if lower.endswith((".css", ".js", ".map")) and not lower.endswith((".min.css", ".min.js")):
             return PlainTextResponse("Not Found", status_code=404)
+
         response = await super().get_response(path, scope)
         if self.immutable and response.status_code == 200 and self.immutable.search(path):
             response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+
         return response

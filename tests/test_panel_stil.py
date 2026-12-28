@@ -231,6 +231,7 @@ class Tema(unittest.TestCase):
             dokunmatik = self.css[dosya].split("@media (pointer: coarse)", 1)[1]
             katman     = next(govde for ad, govde in re.findall(r"([^{}]+)\{([^{}]*)\}", dokunmatik) if secici in ad and "::after" in ad)
             self.assertIn("44px", katman, secici)
+
         self.assertIn("z-index: -1", self.css["liste.css"].split("@media (pointer: coarse)", 1)[1])
 
     def test_palet_aramasi_etiketinde(self):

@@ -15,6 +15,7 @@ class McpGunlugu(unittest.TestCase):
         """Araç çağrısının sonucu ve konsola yazılan olaylar; başka yazıcı (FastMCP'nin kendisi) standart hataya bir şey basmaz."""
         with patch.object(konsol, "log") as log, redirect_stderr(io.StringIO()) as stderr:
             result = call(server, name, arguments)
+
         self.assertEqual(stderr.getvalue(), "")
         return result.structured_content["http_status"], [row.args for row in log.call_args_list if len(row.args) > 1]
 
@@ -23,6 +24,7 @@ class McpGunlugu(unittest.TestCase):
         _, server = build()
         for kod, status in {"yasak" : 403, "yogun" : 429, "yok" : 404}.items():
             self.assertEqual(self.logged(server, "urun_kod_get", {"kod" : kod}), (status, []))
+
         self.assertEqual(self.logged(server, "olmayan", {}), (404, []))
         self.assertEqual(self.logged(server, "urun_kod_get", {}), (422, []))
         for kod, status, title, error in (
@@ -51,6 +53,7 @@ class McpGunlugu(unittest.TestCase):
             ):
                 with patch.object(konsol, "log") as log, redirect_stderr(io.StringIO()) as stderr:
                     result = call(server, "urun_kod_get", {"kod" : kod})
+
                 rows = [row.args[0] for row in log.call_args_list]
                 self.assertEqual((result.structured_content["http_status"], rows, stderr.getvalue()), (status, expected, ""), kod)
 
@@ -61,6 +64,7 @@ class McpGunlugu(unittest.TestCase):
             logger.info("bilgi")
             logger.warning("uyarı")
             logger.error("hata")
+
         self.assertEqual([(row.args[0], row.args[2]) for row in log.call_args_list], [("uyarı", "uyari"), ("hata", "hata")])
         self.assertEqual(stderr.getvalue(), "")
 

@@ -13,6 +13,7 @@ class FakeRedis:
     async def set(self, key, value, ex=None, nx=False):
         if nx and key in self.keys:
             return None
+
         self.keys[key] = value
         return True
 
@@ -38,6 +39,7 @@ class Gorev(unittest.TestCase):
             self.assertIsNone(await job())
             with self.assertRaises(ValueError):
                 await broken()
+
             # Hata kilidi bırakır: sonraki tetik yeniden dener.
             self.assertNotIn("lock:scheduler:a:broken", redis.keys)
 
@@ -70,6 +72,7 @@ class Gorev(unittest.TestCase):
             @scheduler_lock(redis, 60, scope)
             async def flush():
                 calls.append(scope)
+
             return flush
 
         async def run():
@@ -112,6 +115,7 @@ class Gorev(unittest.TestCase):
             task = spawn_task(asyncio.sleep(0))
             while not task.done():
                 await asyncio.sleep(0)
+
             await asyncio.wait_for(wait_spawned_tasks(), 1)
 
         asyncio.run(run())
@@ -139,10 +143,12 @@ class Gorev(unittest.TestCase):
                 await asyncio.sleep(0.01)
                 follower.cancel()
                 results.append(await asyncio.gather(leader, other, follower, return_exceptions=True))
+
             return results
 
         for leader, other, follower in asyncio.run(run()):
             self.assertEqual((leader, other, type(follower)), ("k", "k", asyncio.CancelledError))
+
         self.assertEqual(calls, ["k", "k"])
 
 

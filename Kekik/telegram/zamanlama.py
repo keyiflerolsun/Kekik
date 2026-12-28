@@ -48,6 +48,8 @@ class SurenIsler:
             with suppress(TimeoutError):
                 async with asyncio.timeout(self.bekleme):
                     await self.bitti.wait()
+
         if self.isler:
             konsol.log("Süren iş yarıda kesildi", {"iş" : ", ".join(sorted(self.isler)), "beklenen" : f"{self.bekleme} sn"}, "uyari")
+
         self.zamanlayici.shutdown(wait=False)

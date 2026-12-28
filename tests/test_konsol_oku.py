@@ -83,6 +83,7 @@ class Oku(unittest.TestCase):
                     self.assertEqual(done.returncode, 0, done.stderr)
                     self.assertEqual(heads(done.stdout), expected)
                     self.assertEqual(done.stderr, "")
+
             # MCP kaydının veri alanı sözlüğe çözülür, terminaldeki Parametre görünümüyle basılır.
             self.assertIn("  │ Parametre : source=yargitay", read(path, "--tur", "mcp").stdout)
 
@@ -134,6 +135,7 @@ class Oku(unittest.TestCase):
                     handle.flush()
                     time.sleep(0.6)
                     handle.write(line[20:])
+
                 self.assertIn("GET  404  200ms  /yeni", next(line for line in lines if line.startswith("[")))
             finally:
                 process.kill()

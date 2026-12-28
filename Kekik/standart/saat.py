@@ -23,6 +23,7 @@ def clock_call(node):
             return owner == "time" or owner in LOOPS
         case ast.Call(func=ast.Attribute(attr=name)):
             return name in CLOCKS - {"time"}
+
     return False
 
 
@@ -56,6 +57,7 @@ def names(path):
                     timed.add(node.name)
                     if isinstance(inner.value, ast.Tuple):
                         shapes[node.name] = inner.value.elts
+
         for node in of_type(path, ast.Assign, ast.AugAssign, ast.AnnAssign, ast.Call):
             match node:
                 case ast.Assign(targets=[ast.Tuple(elts=elts)], value=ast.Call(func=ast.Name(id=name))) if len(shapes.get(name, ())) == len(elts):
@@ -68,12 +70,14 @@ def names(path):
                     pairs = [(target, value)]
                 case _:
                     continue
+
             for target, value in pairs:
                 bound = {inner.id for inner in ast.walk(target) if isinstance(inner, ast.Name)}
                 if value is not None and reads_clock(value, timed):
                     timed |= bound
                 elif value is not None and constant(value, numbers):
                     numbers |= bound
+
     return timed, numbers
 
 
@@ -81,6 +85,7 @@ def compares_clock(node, timed, numbers):
     """Eşik sıralama karşılaştırmasıdır (`<`, `>=` …); sahte saatle eşitlik (`== 100`) belirlenimlidir."""
     if not all(isinstance(op, ast.Lt | ast.LtE | ast.Gt | ast.GtE) for op in node.ops):
         return False
+
     operands = [node.left, *node.comparators]
     return any(reads_clock(side, timed) and not ratio(side, timed) for side in operands) and any(constant(side, numbers) for side in operands)
 
@@ -89,6 +94,7 @@ def clock_threshold(path):
     asserts = of_type(path, ast.Assert) if NAMED.search(text(path)) else []
     if not asserts:
         return False
+
     timed, numbers = names(path)
     return any(compares_clock(inner, timed, numbers) for node in asserts for inner in ast.walk(node.test) if isinstance(inner, ast.Compare))
 

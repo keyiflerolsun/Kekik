@@ -105,6 +105,7 @@ def isaretli(veri):
             k : Markup(v) if k in HTML_ALAN and isinstance(v, str) else [[a, Markup(d)] for a, d in v] if k == "alanlar" else isaretli(v)
             for k, v in veri.items()
         }
+
     return [isaretli(v) for v in veri] if isinstance(veri, list) else veri
 
 

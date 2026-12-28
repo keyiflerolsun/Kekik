@@ -42,5 +42,6 @@ def dinleme_iptal(uye_id: int) -> bool:
     yanit = _beklenen.get(uye_id)
     if yanit is None or yanit.done():
         return False
+
     yanit.set_result(None)
     return True

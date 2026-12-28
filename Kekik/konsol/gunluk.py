@@ -62,16 +62,20 @@ def duration_text(seconds):
     micro = round(float(seconds) * 1_000_000)
     if micro < 1000:
         return f"{micro}µs"
+
     if (milli := round(micro / 1000)) < 1000:
         return f"{milli}ms"
+
     if round(micro / 10_000) < 6000:
         return f"{micro / 1_000_000:.2f}s"
+
     total = round(micro / 1_000_000)
     if total >= 3600:
         total = round(total / 60)
         parts = ((total // 60, "sa"), (total % 60, "dk"))
     else:
         parts = ((total // 60, "dk"), (total % 60, "sn"))
+
     return " ".join(f"{value} {unit}" for value, unit in parts if value)
 
 
@@ -118,33 +122,41 @@ def request_text(
     ]
     if total is not None:
         lines[0] += f"  [{COMMENT}]·[/] [bold {ORANGE}]{total} sonuç[/]"
+
     if data:
         pairs = data.items() if isinstance(data, dict) else [(None, data)]
         lines.append(detail("Parametre", f" [{COMMENT}]|[/] ".join(
             f"[{LIME}]{safe(key)}[/][{COMMENT}]=[/][{TEAL}]{short(value)}[/]" if key is not None else f"[{TEAL}]{short(value)}[/]"
             for key, value in pairs
         )))
+
     if account:
         lines.append(detail("Hesap", f"[bold {GOLD}]{safe(account)}[/]"))
+
     if cred:
         lines.append(detail("Cred", f"[{ORANGE}]{safe(cred)}[/]"))
-    client = [f"[{RED}]{safe(ip)}[/]"] if ip else []
+
+    client  = [f"[{RED}]{safe(ip)}[/]"] if ip else []
     client += [f"[{MOSS}]{safe(part)}[/]" for part in location[:-1]] + [f"[{SILVER}]{safe(part)}[/]" for part in location[-1:]]
     if not location and location_note:
         client.append(f"[italic {COMMENT}]{safe(location_note)}[/]")
+
     if client:
         lines.append(detail("İstemci", f" [{COMMENT}]·[/] ".join(client)))
+
     if device:
         lines.append(detail("Cihaz", f"[{MINT}]{safe(device)}[/]"))
+
     if request_id:
         lines.append(detail("Takip ID", f"[{COPPER}]{safe(request_id)}[/]"))
+
     if error:
         lines.append(detail("Hata", f"[bold {RED}]{safe(error)}[/]", RED))
 
     # Alanlar eski düz metin ayrıştırmasıyla aynı: denetim karakteri kaçmış ve kırpılmamış değerler. Süre mikro saniye kesinliğinde
     # saniye: kayıttan yeniden çizilen satır (`python -m Kekik.konsol`) terminaldekiyle aynı µs/ms değerini gösterir.
-    plain  = lambda value: clean(value).strip()
-    fields = {
+    plain    = lambda value: clean(value).strip()
+    fields   = {
         "format"  : "mcp_istek" if mcp else "web_istek",
         "url"     : plain(str(url)[len("MCP » ") :] if mcp else url),
         "metod"   : str(method),
@@ -162,9 +174,10 @@ def request_text(
         "hata"     : error,
         "asn"      : asn,
     }
-    fields |= {name : plain(value) for name, value in optional.items() if value}
+    fields  |= {name : plain(value) for name, value in optional.items() if value}
     if total is not None:
         fields["sonuc"] = int(total)
+
     return RequestLine("\n".join(lines), fields)
 
 def file_logger(name, path, pattern):
@@ -185,6 +198,7 @@ def open_logs():
     (`python -`, `python < betik`) uygulamanın ortamında koşsa da uygulama değildir: olayları dosyaya değil yalnız terminale yazılır."""
     if not (folder := os.environ.get("KEKIK_LOG_DIR")) or sys.argv[0] in ("-", ""):
         return None
+
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     plain   = file_logger("kekik.konsol", folder / "konsol.log", "%(asctime)s | %(message)s")

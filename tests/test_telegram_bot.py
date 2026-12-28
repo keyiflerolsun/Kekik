@@ -48,15 +48,18 @@ class BotKurulumu(IsolatedAsyncioTestCase):
         }.items():
             Path(yol).parent.mkdir(parents=True, exist_ok=True)
             Path(yol).write_text(icerik, "utf-8")
+
         sys.path.insert(0, self.klasor.name)
         self.botlar = []
 
     def tearDown(self):
         for bot in self.botlar:
             bot.client.session.close()
+
         sys.path.remove(self.klasor.name)
         for modul in [ad for ad in sys.modules if ad.startswith("OrnekBot")]:
             del sys.modules[modul]
+
         os.chdir(self.eski)
         self.klasor.cleanup()
 
@@ -98,6 +101,7 @@ class BotTesti(BotKurulumu):
         with patch.object(bot, "eklenti_dosyalari") as tara:
             self.assertTrue(bot.komut_mu("/selam"))
             tara.assert_not_called()
+
         bot.yukle()
         # `yardimci` işaretsiz: bağlanmaz.
         self.assertEqual(self.isleyiciler(bot), {"selam", "start", "buton"})
@@ -113,6 +117,7 @@ class BotTesti(BotKurulumu):
         olay = mesaj()
         with patch("Kekik.telegram.bot.kanal_uyesi_mi", AsyncMock(return_value=False)):
             self.assertFalse(await bot.grup_kontrol(olay))
+
         self.assertEqual(
             olay.reply.await_args.args[0],
             "💬 __Bu komutu kullanabilmek için__ **@KekikKanal** __kanalına katılmanız gerekiyor.. Katıldıktan sonra komutu yeniden gönderin.__"
@@ -180,6 +185,7 @@ class BotTesti(BotKurulumu):
         bot.client.is_user_authorized = AsyncMock(return_value=False)
         with self.assertRaises(RuntimeError):
             await bot._calis()
+
         bot.client.disconnect.assert_awaited_once()
 
     async def test_gorsel_bir_kez_yuklenir(self):
@@ -194,6 +200,7 @@ class BotTesti(BotKurulumu):
         ]
         for _ in range(4):
             await bot.gorsel_yolla(olay, "kapak.png", "Merhaba")
+
         self.assertEqual([cagri.kwargs["file"] for cagri in olay.reply.await_args_list], ["kapak.png", "kopya1", "kopya1", "kapak.png", "kopya2"])
 
     async def test_gorsel_gitmezse_metin_gider(self):

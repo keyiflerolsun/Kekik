@@ -15,8 +15,8 @@ class NaysHash:
     """
     def __init__(
         self,
-        default_key:str="+KbPdSgVkYp3s6v9y=B&E)H@McQfThWm",
-        application_key:str="y3o2R7UZg13nVqFAg+B9IVj61M62CLJSw0kPoy3RBJ9kISt0MSU9BBDy7SBUL7MK"
+        default_key     : str = "+KbPdSgVkYp3s6v9y=B&E)H@McQfThWm",
+        application_key : str = "y3o2R7UZg13nVqFAg+B9IVj61M62CLJSw0kPoy3RBJ9kISt0MSU9BBDy7SBUL7MK"
     ) -> None:
         # HMAC için kullanılacak anahtarı deşifrele
         self.hmac_key = self.decrypt_aes_cbc_pkcs7(

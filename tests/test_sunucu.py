@@ -63,17 +63,20 @@ class Sunucu(unittest.TestCase):
                             pids.add((client.get(url) if client else httpx.get(url, timeout=5)).json())
                         except httpx.HTTPError as hata:
                             failures.append(type(hata).__name__)
+
                         slowest = max(slowest, monotonic() - began)
 
                 workers = [threading.Thread(target=load, args=(client,)) for client in (None, httpx.Client(timeout=5))]
                 for worker in workers:
                     worker.start()
+
                 sleep(0.5)
                 proc.send_signal(signal.SIGHUP)
                 deadline = monotonic() + 30
                 while httpx.get(url, timeout=5).json() == first:
                     self.assertLess(monotonic(), deadline, "işçi yenilenmedi")
                     sleep(0.1)
+
                 sleep(0.5)
                 stop.set()
                 for worker in workers:

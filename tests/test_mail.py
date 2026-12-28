@@ -16,6 +16,7 @@ class Mail(IsolatedAsyncioTestCase):
         with patch("Kekik.mail.postaci.aiosmtplib.send", new=AsyncMock(side_effect=yan_etki)) as send, \
              patch("Kekik.mail.postaci.asyncio.sleep", new=AsyncMock()) as uyku:
             sonuc = await postaci.gonder(*args, **kwargs)
+
         return sonuc, send, uyku
 
     async def test_ileti_465(self):
@@ -52,6 +53,7 @@ class Mail(IsolatedAsyncioTestCase):
             sonuc, send, _ = await self.gonder(P587, kotu, "Konu", "<p>x</p>")
             self.assertFalse(sonuc, kotu)
             send.assert_not_called()
+
         sonuc, send, _ = await self.gonder(P587, "a@b.com", "Konu", "<p>x</p>", yanitla="c@d.com\nBcc: x@y.com")
         self.assertFalse(sonuc)
         send.assert_not_called()

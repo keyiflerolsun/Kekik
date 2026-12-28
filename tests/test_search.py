@@ -38,6 +38,7 @@ class Arama(unittest.TestCase):
     def test_sira_ve_isaret_onemsiz(self):
         for sorgu in ("madonna kurk", "KÜRK MADONNA", "  mantolu   ali "):
             self.assertEqual(ara(sorgu, ADLAR), [ADLAR[2]], sorgu)
+
         for sorgu in ("", "  ", "madonna zambak", "\u0308"):
             self.assertEqual(ara(sorgu, ADLAR), [], sorgu)
 
@@ -113,6 +114,7 @@ class Oneri(unittest.TestCase):
         self.assertEqual(self._oner("dostoyevsky"), ["dostoyevski"])
         for ad in ("Dostoyevski - Budala", "Listede Olmayan", ""):
             self.onerici.remove(ad)
+
         self.assertEqual(self._oner("dostoyevsky"), [])
 
 

@@ -61,11 +61,11 @@ def kekik_cache[F: Callable[..., Any]](
 
 
 def _wrap_sync(
-    func: Callable,
-    ttl: int | None,
-    unless: Callable | None,
-    use_redis: bool,
-    max_size: int,
+    func      : Callable,
+    ttl       : int | None,
+    unless    : Callable | None,
+    use_redis : bool,
+    max_size  : int,
 ) -> Callable:
     """Senkron fonksiyonu cache wrapper'ı ile sar."""
 
@@ -98,11 +98,11 @@ def _wrap_sync(
 
 
 def _wrap_async(
-    func: Callable,
-    ttl: int | None,
-    unless: Callable | None,
-    use_redis: bool,
-    max_size: int,
+    func      : Callable,
+    ttl       : int | None,
+    unless    : Callable | None,
+    use_redis : bool,
+    max_size  : int,
 ) -> Callable:
     """Asenkron fonksiyonu cache wrapper'ı ile sar."""
 

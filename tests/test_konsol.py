@@ -197,6 +197,7 @@ class Konsol(unittest.TestCase):
             self.assertEqual(done.returncode, 0, done.stderr)
             plain = (Path(folder) / "konsol.log").read_text("utf-8")
             [row] = rows(folder)
+
         body = plain.split(" | ", 1)[1]
         self.assertEqual(body.splitlines(), [
             "GET  200  123ms  /ara  · 7 sonuç",
@@ -213,10 +214,11 @@ class Konsol(unittest.TestCase):
 
     def test_istek_alanlari_esdeger(self):
         # Aynı çağrının jsonl alanları eski ayrıştırmayla birebir: GET parametresiz, parametreli, 4xx, 5xx + hata, istek kimlikli, konumsuz.
-        code = "from Kekik.konsol import request_text\nimport json\nfor case in [" + ", ".join(case for case, _ in CASES) + "]:\n"
+        code  = "from Kekik.konsol import request_text\nimport json\nfor case in [" + ", ".join(case for case, _ in CASES) + "]:\n"
         code += "    print(json.dumps(request_text(**case).fields, ensure_ascii=False))"
         with TemporaryDirectory() as folder:
             done = run(code, folder)
+
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual([json.loads(line) for line in done.stdout.splitlines()], [fields for _, fields in CASES])
 
@@ -224,6 +226,7 @@ class Konsol(unittest.TestCase):
         # Gövde sözlük değilse (ham metin) tek değer yazılır; eski ayrıştırma boş cihazlı bu satırda bütün alanları kaybediyordu.
         with TemporaryDirectory() as folder:
             done = run("from Kekik.konsol import request_text\nprint(request_text('/a', 'GET', 500, 1, '192.0.2.7', '', 'ham gövde').fields)", folder)
+
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(eval(done.stdout), {
             "format" : "web_istek", "url" : "/a", "metod" : "GET", "kod" : 500, "sure_sn" : 1.0, "ip" : "192.0.2.7", "cihaz" : "", "veri" : "ham gövde",
@@ -250,6 +253,7 @@ class Konsol(unittest.TestCase):
 
         for status, color in ((200, "bold #50fa7b"), (307, "bold #8acefb"), (404, "bold #f1fa8c"), (502, "bold #ff5555")):
             self.assertIn(f"[{color}]{status}[/]", head(status, 0.1))
+
         for seconds, color in ((0.999, "bold #60a5fa"), (1, "bold #f1fa8c"), (2.9, "bold #f1fa8c"), (3, "bold #ff5555")):
             self.assertIn(f"[{color}]", head(200, seconds).split("[/]")[2])
 
@@ -316,6 +320,7 @@ class Konsol(unittest.TestCase):
             self.assertEqual(done.returncode, 0, done.stderr)
             request, event = rows(folder)
             plain = (Path(folder) / "konsol.log").read_text("utf-8")
+
         self.assertEqual(
             (request["url"], request["ip"], request["cihaz"]),
             ("/a b\\x0a  ip   : 1.1.1.1", "192.0.2.7\\x1b[2J", "x\\x0d")

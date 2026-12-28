@@ -99,8 +99,10 @@ class KapanisTesti(TestCase):
                 satirlar.append(satir.strip())
                 if satir.strip() == "tur başladı":
                     break
+
             for sinyal in sinyaller:
                 surec.send_signal(sinyal)
+
             kalan, _ = surec.communicate(timeout=20)
             self.assertEqual(surec.returncode, 0, "\n".join(satirlar) + kalan)
             return satirlar[-1:] + kalan.splitlines()

@@ -52,6 +52,7 @@ def _sor(servis: tuple, enlem: float, boylam: float) -> Adres | None:
     istek                                  = Request(f"{adres}?{urlencode(sorgu | {'lat' : enlem, 'lon' : boylam})}", headers={"User-Agent" : "Kekik"})
     with urlopen(istek, timeout=ZAMAN_ASIMI) as yanit:
         veri = yer(json.load(yanit))
+
     if not veri:  # Adresi olmayan nokta (açık deniz)
         return None
 
@@ -59,6 +60,7 @@ def _sor(servis: tuple, enlem: float, boylam: float) -> Adres | None:
     turkiye           = str(veri.get(ulke_kodu)).lower() == "tr"
     if turkiye and il and ilce in (il, f"{il} Merkez"):  # Merkez ilçe "Tokat Merkez" ya da yalnız "Tokat" diye gelir.
         ilce = "Merkez"
+
     return Adres(veri.get("country"), il, ilce, mahalle, turkiye)
 
 
@@ -74,9 +76,12 @@ async def _adres_bul(enlem: float, boylam: float) -> Adres | None:
         except Exception as hata:
             konsol.log("Konum servisi yanıt vermedi", {"servis" : servis[0].split("/")[2], "hata" : f"{type(hata).__name__}: {hata}"}, "uyari")
             continue
+
         if adres and (adres.ilce or not adres.turkiye):
             return adres
+
         bulunan = bulunan or adres
+
     return bulunan
 
 
@@ -87,5 +92,6 @@ async def konum_adresi(enlem: float, boylam: float) -> Adres | None:
         gorev = _sorgular[nokta] = asyncio.create_task(_adres_bul(*nokta))
         while len(_sorgular) > 64:
             _sorgular.popitem(last=False)
+
     # Bekleyenlerden biri vazgeçerse öteki yanıtsız kalmasın.
     return await asyncio.shield(gorev)

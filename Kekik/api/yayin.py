@@ -33,6 +33,7 @@ class Signal:
     def waking(self, wake: asyncio.Event):
         with self.lock:
             self.wakes[wake] = asyncio.get_running_loop()
+
         try:
             yield
         finally:
@@ -54,6 +55,7 @@ async def beats(signal: Signal, closing: Signal, read: Callable[[], Awaitable[It
             yield b"".join(event(*row) for row in await read()) + event("nabiz", f"{time.time():.3f}")
             if closing.count:
                 return
+
             with suppress(TimeoutError):
                 await asyncio.wait_for(wake.wait(), heartbeat)
 

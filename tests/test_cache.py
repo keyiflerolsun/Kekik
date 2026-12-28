@@ -27,8 +27,10 @@ class FakeRedis:
                 for _ in range(int(line[1:])):
                     size = int((await reader.readline())[1:])
                     args.append((await reader.readexactly(size + 2))[:-2])
+
                 if self.silent:
                     continue
+
                 command = args[0].upper()
                 if command == b"HELLO":
                     writer.write(b"%1\r\n$5\r\nproto\r\n:3\r\n")
@@ -38,7 +40,9 @@ class FakeRedis:
                 else:
                     if command == b"SET":
                         self.data[args[1]] = args[2]
+
                     writer.write(b"+OK\r\n")
+
                 await writer.drain()
         except (ConnectionError, asyncio.IncompleteReadError):
             pass
@@ -59,6 +63,7 @@ class Cache(unittest.TestCase):
         self.assertEqual(deserialize(serialize({"a" : [1, "ş"]})), {"a" : [1, "ş"]})
         with self.assertRaises(TypeError):
             serialize(Nesne())
+
         with self.assertRaises(ValueError):
             deserialize(b"\x80\x04N.")
 
@@ -76,6 +81,7 @@ class Cache(unittest.TestCase):
         self.assertEqual((area(1), area(1)), (4, 4))
         with self.assertRaises(TypeError):
             make_cache_key(area, (first,), {})
+
         self.assertIn("decimal.Decimal:1.5", make_cache_key(area, (__import__("decimal").Decimal("1.5"),), {}))
 
     def test_yontemde_nesne_anahtara_girmez(self):
@@ -95,11 +101,13 @@ class Cache(unittest.TestCase):
         cache.set("eski", 1)
         for _ in range(3):
             cache.get("eski")
+
         cache.set("b", 2)
         cache.set("c", 3)
         self.assertEqual((cache.get("b"), cache.get("c")), (2, 3))
         with self.assertRaises(KeyError):
             cache.get("eski")
+
         # Okuma ve yeniden yazım değeri tazeler, var olan anahtarın yazımı kimseyi düşürmez.
         cache.get("b")
         cache.set("d", 4)

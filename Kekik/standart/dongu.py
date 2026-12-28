@@ -30,4 +30,5 @@ def heavy_calls():
     for path in files(".py"):
         if not is_test(path) and (count := sum(len(blocking_calls(node)) for node in of_type(path, ast.AsyncFunctionDef))):
             found[path] = count
+
     return found

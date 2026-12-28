@@ -121,4 +121,5 @@ def unescaped_environments():
     for path in files(".py") if files(".j2") else ():
         count  = unescaped(of_type(path, ast.Call, ast.Attribute, ast.keyword))
         found |= {path : count} if count else {}
+
     return found

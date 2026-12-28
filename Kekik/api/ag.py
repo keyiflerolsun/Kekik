@@ -51,18 +51,21 @@ class GlobalClient:
     def __new__(cls):
         if cls._instance is None:
             cls._instance = super().__new__(cls)
+
         return cls._instance
 
     @property
     def client(self) -> httpx.AsyncClient:
         if self._client is None:
             raise RuntimeError("GlobalClient henüz başlatılmadı! lifespan içinde 'start()' çağrılmalı.")
+
         return self._client
 
     @property
     def limiter(self) -> RequestLimiter:
         if self._limiter is None:
             self._limiter = RequestLimiter()
+
         return self._limiter
 
     def client_options(self, limits: httpx.Limits) -> dict:
@@ -88,6 +91,7 @@ class GlobalClient:
         if self._client:
             await self._client.aclose()
             self._client = None
+
         self._limiter = None
 
     async def fetch(self, url: str, method: str = "GET", **kwargs) -> httpx.Response:

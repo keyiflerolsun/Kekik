@@ -88,6 +88,7 @@ class SifrelemeTesti(TestCase):
                 for args in ((key,) if iv else (key, bytes(8)), (key[:5] if "AES" in sinif.__name__ else b"abc", *iv)):
                     with self.assertRaises(ValueError):
                         sinif.encrypt(plain, *args)
+
                 if sinif.PADDED:
                     # Dolgusuz, boş ve yarım bloklu veri çözülmüş sayılmaz
                     for data in (HEX(cipher), b"", HEX(cipher)[:5]):
@@ -128,6 +129,7 @@ class SifrelemeTesti(TestCase):
                     ham = key.encode() if isinstance(key, str) else key
                     self.assertEqual(XOR.encrypt(data, key), bytes(b ^ ham[i % len(ham)] for i, b in enumerate(data)))
                     self.assertEqual(XOR.decrypt(XOR.encrypt(data, key), key), data)
+
         # Baştaki sıfır baytlar uzunluktan düşmez
         self.assertEqual(XOR.encrypt(b"aab", b"aa"), b"\0\0\x03")
         with self.assertRaises(ValueError):
@@ -158,6 +160,7 @@ class SifrelemeTesti(TestCase):
             with self.subTest(text=text):
                 self.assertEqual(StringCodec.b64url_encode(data), text)
                 self.assertEqual(StringCodec.b64url_decode(text), data)
+
         self.assertEqual(StringCodec.b64url_decode("+//+"), b"\xfb\xff\xfe")
         self.assertEqual(StringCodec.b64url_decode("Zg=="), b"f")
 

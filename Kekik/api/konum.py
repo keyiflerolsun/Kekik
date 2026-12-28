@@ -40,10 +40,13 @@ async def _locate(ip: str) -> dict[str, str]:
         except Exception as hata:
             nedenler.append(f"{ad}: {type(hata).__name__}")
             continue
+
         if kayit_yok(veri):
             nedenler.append(f"{ad}: kayıt yok")
             continue
+
         return {alan : veri.get(kaynak) or "" for alan, kaynak in zip(_FIELDS, alanlar, strict=True)}
+
     return {"hata" : "Konum bulunamadı (" + "; ".join(nedenler) + ")"}
 
 
@@ -54,6 +57,7 @@ async def ip_location(ip: str) -> dict[str, str]:
     geçersiz IP dışarı sorulmaz: ip-api boş IP'de sunucunun kendi konumunu döner."""
     if (kayit := _LOCATIONS.get(ip)) and kayit[0] > monotonic():
         return kayit[1]
+
     try:
         if not ip_address(ip).is_global:
             return {"hata" : "Yerel IP"}
@@ -65,12 +69,14 @@ async def ip_location(ip: str) -> dict[str, str]:
         _LOCATIONS.pop(ip, None)
         _LOCATIONS[ip] = (monotonic() + LOCATION_TTL, veri)
         prune_bounded_cache(_LOCATIONS, LOCATION_LIMIT)
+
     return veri
 
 
 def location_parts(detay: dict[str, str]) -> tuple[str, ...]:
     if "hata" in detay or not detay.get("ulke"):
         return ()
+
     il   = detay["il"].replace(" Province", "")
     ilce = detay["ilce"]
     return (detay["ulke"], il, *([ilce] if il != ilce else []), " ".join(detay["host"].split()[1:4]))

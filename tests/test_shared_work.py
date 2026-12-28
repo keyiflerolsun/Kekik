@@ -37,6 +37,7 @@ class OrtakIs(unittest.TestCase):
             bekleyenler = [asyncio.create_task(islev("k")) for _ in range(2)]
             with self.assertRaises(TimeoutError):
                 await baslatan
+
             self.assertEqual(await asyncio.gather(*bekleyenler, islev("k")), ["k"] * 3)
             self.assertEqual(cagri, ["k"])
 
@@ -81,6 +82,7 @@ class OrtakIs(unittest.TestCase):
             self.assertEqual([type(s) for s in sonuc], [asyncio.CancelledError, ValueError, ValueError])
             with self.assertRaises(ValueError) as hata:
                 await islev("k")
+
             self.assertEqual(hata.exception.args, (2,))
 
         self.dene(senaryo, getir)

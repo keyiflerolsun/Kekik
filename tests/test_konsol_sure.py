@@ -20,6 +20,7 @@ class SurelerTesti(TestCase):
                     for ad, gecen in adimlar:
                         with sure.adim(ad):
                             saat[0] += gecen
+
                     saat[0] = 100.0 + toplam
                     if hata:
                         raise hata
@@ -27,6 +28,7 @@ class SurelerTesti(TestCase):
                 self.assertIs(yukselen, hata)
             else:
                 self.assertIsNone(hata)
+
         yaz.assert_called_once()
         baslik, alanlar = yaz.call_args.args
         self.assertEqual(baslik, "Süreler")
@@ -44,6 +46,7 @@ class SurelerTesti(TestCase):
                 metin, alanlar = self._kos([("kaynak", 100)], toplam)
                 self.assertEqual("öteki" in metin, var, metin)
                 self.assertNotIn("öteki", str(alanlar))
+
         self.assertTrue(self._kos([], 8000)[0].endswith("Gece koşusu 2 sa 13 dk"))
 
     def test_es_zamanli_adimlar(self):
@@ -64,6 +67,7 @@ class SurelerTesti(TestCase):
     def test_dusen_adim_da_olculur(self):
         with patch("Kekik.konsol.sure.konsol.log") as yaz, self.assertRaises(OSError), Sureler("iş") as sure, sure.adim("ağ"):
             raise OSError("yok")
+
         self.assertIn("ağ", yaz.call_args.args[1]["adımlar"])
 
     def test_threadlerde_adim_kaybolmaz(self):
@@ -74,6 +78,7 @@ class SurelerTesti(TestCase):
         with patch("Kekik.konsol.sure.konsol.log"), patch("Kekik.konsol.sure.perf_counter", iter(range(10 ** 6)).__next__):
             with Sureler("iş") as sure, ThreadPoolExecutor(8) as havuz:
                 list(havuz.map(kos, range(500)))
+
         self.assertGreaterEqual(sure.adimlar["a"], 500)
 
     def test_sure_metni(self):

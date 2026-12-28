@@ -21,6 +21,7 @@ def kullanilan(kaynaklar: Iterable[Path]) -> list[str]:
     adlar = set()
     for yol in kaynaklar:
         adlar |= set(AD_RE.findall(Path(yol).read_text()))
+
     return sorted(adlar - SINIF)
 
 

@@ -53,8 +53,10 @@ class Suggester:
         index = next((owner for owner in self._owners.get(fold(parts[0]), ()) if self._names[owner] == name), None) if parts else None
         if index is None:
             return
+
         for word in parts:
             self._spellings[fold(word)][lower(word)] -= 1
+
         for key in set(map(fold, parts)):
             self._owners[key].discard(index)
             if not self._owners[key]:  # Adlarda kalmayan sözcük var sayılırsa yakını aranmaz
@@ -65,26 +67,31 @@ class Suggester:
         bir yanlış denenir."""
         if word in self._owners:
             return [(word, 0)]
+
         found, limit = {}, _allowance(word) or int(anchored and len(word) == MIN_WORD and not word.isdigit())
         if limit:
             near  = process.extract(word, self._owners.keys(), scorer=OSA.distance, score_cutoff=limit, limit=60)
             found = {key : int(cost) for key, cost, _ in near if len(key) >= MIN_WORD and key[0] == word[0]}
             best  = min(found.values(), default=0)
             found = {key : cost for key, cost in found.items() if cost == best}
+
         for end in range(len(word) - 1, MIN_WORD - 1, -1):
             if word[:end] in self._owners and SUFFIX.fullmatch(word[end:]):
                 found[word[:end]] = 1
                 break
+
         return sorted(found.items(), key=lambda pair: (pair[1], -len(self._owners[pair[0]])))[:12]
 
     def _spell(self, keys: tuple[str, ...], owners: set[int]) -> str:
         """Gösterilen yazılış. Sözcükler aynı addan alınır: ad "Cennetin Dogusu" ise başka addaki "doğuşu" yazılmaz."""
         if len(keys) == 1:
             return self._spellings[keys[0]].most_common(1)[0][0]
+
         found = Counter()
         for owner in sorted(owners):
             forms = {fold(word) : lower(word) for word in words(self._names[owner])}
             found[" ".join(forms[key] for key in keys)] += 1
+
         return found.most_common(1)[0][0]
 
     def _flagged(self, text: str) -> set[str]:

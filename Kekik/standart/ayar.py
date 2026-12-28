@@ -52,6 +52,7 @@ def package_root(package):
     spec = find_spec(package)
     if spec is None or not spec.submodule_search_locations:
         raise ValueError(f"{FILE}: paket bulunamadı: {package}")
+
     return Path(next(iter(spec.submodule_search_locations)))
 
 
@@ -72,10 +73,12 @@ def projects(repo):
     data = tomllib.loads((repo / FILE).read_text("utf-8")) if (repo / FILE).is_file() else {}
     if unknown := set(data) - {"team_traces", "project"}:
         raise ValueError(f"{FILE}: bilinmeyen anahtar: {', '.join(sorted(unknown))}")
+
     found = []
     for entry in data.get("project", [{}]):
         if unknown := set(entry) - set(DEFAULTS):
             raise ValueError(f"{FILE}: bilinmeyen proje anahtarı: {', '.join(sorted(unknown))}")
+
         merged = {**DEFAULTS, **entry, "team_traces" : data.get("team_traces", [])}
         # Kitin JS'i ve şablonu ürün CSS'inin sınıfını yazabilir. Token'ları kurulu paketten alan proje o paketin kitini tüketir; kendi
         # token'ıyla çizen proje kiti adıyla söyler
@@ -85,4 +88,5 @@ def projects(repo):
         # Kardeşler kendiliğinden sayılmaz: aynı adlı dosyaları olan uygulamalar birbirinin ölü kodunu gizlerdi
         merged["consumers"] = [repo / consumer for consumer in merged["consumers"]]
         found.append((repo / merged["root"], merged))
+
     return found

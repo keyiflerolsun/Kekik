@@ -75,6 +75,7 @@ def consumer_files(suffix):
     for repo in CONTEXT.consumers:
         listed = subprocess.run(["git", "ls-files", "-z"], cwd=repo, capture_output=True, check=True).stdout.decode("utf-8")
         found += [repo / path for path in listed.split("\0") if path.endswith(suffix) and (repo / path).is_file()]
+
     return tuple(found)
 
 
@@ -98,14 +99,17 @@ def continued(path):
     for tok in tokenize.generate_tokens(io.StringIO(text(path)).readline):
         if tok.type in (tokenize.NL, tokenize.NEWLINE, tokenize.COMMENT, tokenize.INDENT, tokenize.DEDENT):
             continue
+
         if tok.start[0] not in seen:
             seen.add(tok.start[0])
             if depth > 0:
                 rows.add(tok.start[0])
+
         if tok.type == tokenize.OP and tok.string in "([{":
             depth += 1
         elif tok.type == tokenize.OP and tok.string in ")]}":
             depth -= 1
+
     return frozenset(rows)
 
 
@@ -117,6 +121,7 @@ def logical(path):
             out[-1] += " " + line.strip()
         else:
             out.append(line)
+
     return "\n".join(out)
 
 
@@ -136,6 +141,7 @@ def nodes(path):
         index[kind].append(node)
         if nested and kind in IMPORTS:
             inside.append(node)
+
         nested = nested or kind in FUNCTIONS
         for field in node._fields:
             value = getattr(node, field, None)
@@ -143,6 +149,7 @@ def nodes(path):
                 stack += [(item, nested) for item in value if isinstance(item, ast.AST)]
             elif isinstance(value, ast.AST) and field != "ctx":
                 stack.append((value, nested))
+
     return index, inside
 
 
@@ -171,5 +178,6 @@ def absolute(importer, node):
     """`from ..x import y`'nin mutlak modülü; göreli yol içe aktaran dosyanın paketinden çözülür."""
     if not node.level:
         return node.module
+
     package = importer.split("/")[:-node.level]
     return ".".join([*package, node.module] if node.module else package)

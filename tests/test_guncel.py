@@ -25,6 +25,7 @@ def wheel(folder: Path, name: str, version: str):
             archive.writestr(path, text)
             digest = base64.urlsafe_b64encode(hashlib.sha256(text.encode()).digest()).rstrip(b"=").decode()
             record.append(f"{path},sha256={digest},{len(text)}")
+
         archive.writestr(f"{info}/RECORD", "\n".join([*record, f"{info}/RECORD,,"]) + "\n")
 
 
@@ -43,6 +44,7 @@ class Guncel(unittest.TestCase):
             (index / name).mkdir(parents=True)
             for version in versions:
                 wheel(index / name, name, version)
+
         publish(index, "ornekpaket", ["5.0.0"])
         publish(index, "sabitpaket", ["1.0.0", "2.0.0"])
 

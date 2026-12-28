@@ -12,6 +12,7 @@ async def shared_work[T](pending: dict, key: Hashable, work: Callable[[], Awaita
     iş iptal edilir, sahipsiz sürmez."""
     if (entry := pending.get(key)) is None:
         entry = pending[key] = {"task" : asyncio.ensure_future(work()), "waiters" : 0}
+
     task              = entry["task"]
     entry["waiters"] += 1
     try:
@@ -23,6 +24,7 @@ async def shared_work[T](pending: dict, key: Hashable, work: Callable[[], Awaita
         if not entry["waiters"]:
             if pending.get(key) is entry:
                 del pending[key]
+
             if not task.done():
                 task.cancel()
                 await asyncio.gather(task, return_exceptions=True)

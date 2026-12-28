@@ -56,6 +56,7 @@ def masked_data(veri):
     yazan uygulama `request.state.veri`'yi bundan geçirir."""
     if isinstance(veri, dict):
         return {ad : "***" if SECRET_FIELDS.search(str(ad)) else masked_data(deger) for ad, deger in veri.items()}
+
     return [masked_data(deger) for deger in veri] if isinstance(veri, list) else veri
 
 
@@ -64,39 +65,46 @@ async def _request_data(request: Request) -> dict:
     # hiç okunmaz.
     if veri := dict(request.query_params):
         return veri
+
     if request.url.path.startswith("/mcp"):
         return {}
+
     try:
         boy = int(request.headers.get("Content-Length", ""))
     except ValueError:
         return {}
+
     if not 0 < boy <= BODY_LIMIT:
         return {}
+
     tur = request.headers.get("Content-Type", "").split(";")[0].strip().lower()
     if tur not in ("application/json", "application/x-www-form-urlencoded"):
         return {}
+
     try:
         # Önce gövde önbelleğe alınır: `form()` akışı önbelleğe almadan tüketir, rota da formu boş okurdu.
         await request.body()
         if tur == "application/json":
             return await request.json()
+
         return dict(await request.form())
     except Exception:
         pass
+
     return {}
 
 
 def add_request_logging(
     app        : FastAPI,
-    record     : Callable[[dict], Awaitable] | None = None,
-    long_paths : tuple[str, ...] = (),
-    skip_paths : tuple[str, ...] = (),
-    skip       : Callable[[Request, Response], bool] | None = None,
+    record     : Callable[[dict], Awaitable] | None                           = None,
+    long_paths : tuple[str, ...]                                              = (),
+    skip_paths : tuple[str, ...]                                              = (),
+    skip       : Callable[[Request, Response], bool] | None                   = None,
     fields     : Callable[[Request, Response], Awaitable[dict | None]] | None = None,
-    timeout    : float | None = TIMEOUT,
-    api_keys   : bool = True,
-    location   : bool = True,
-    unrecorded : tuple[str, ...] = (),
+    timeout    : float | None                                                 = TIMEOUT,
+    api_keys   : bool                                                         = True,
+    location   : bool                                                         = True,
+    unrecorded : tuple[str, ...]                                              = (),
 ):
     """Her isteği süresi, IP'si, cihazı, konumu ve verisiyle konsola yazan middleware; `record` verilirse kaydı ona da verir (yolu
     `unrecorded` öneklerinden biriyle başlayan istek, ör. yönetim sayfaları, kaydedilmez). İstek `timeout` sn'de (yolu `LONG_PATHS` ya
@@ -144,6 +152,7 @@ def add_request_logging(
         try:
             async with asyncio.timeout(sure) as sinir:
                 response = await call_next(request)
+
             log["kod"] = response.status_code if response else 502
             if not response:
                 response = JSONResponse(status_code=502, content={"ups" : "Yanıt Gelmedi..", "hata" : "Yanıt alınamadı, tekrar deneyin."})
@@ -161,6 +170,7 @@ def add_request_logging(
             if isinstance(exc, RuntimeError) and "No response returned" in str(exc):
                 konsol.log("Yanıt yok", {"yol" : yol}, "uyari")
                 return Response(status_code=204)
+
             log["kod"] = 500
             response   = JSONResponse(status_code=500, content={"ups" : "Sunucu Hatası..", "hata" : "Sunucu hatası, tekrar deneyin."})
             konsol.log("Beklenmeyen hata", {"yol" : yol, **failure(exc)}, "hata")
@@ -173,8 +183,10 @@ def add_request_logging(
         # Geçerli anahtarda kimlik adı, reddedilen anahtarda (401/403/429) maskeli anahtar gösterilir.
         if api_keys and (api_key := request.headers.get("X-API-Key")):
             log["cred"] = getattr(request.state, "cred_name", None) or f"{api_key[:12]}… ✗"
+
         if log["host"] == "fastapi":
             log["mcp"] = getattr(request.scope.get("route"), "operation_id", None) or yol
+
         kayit = None if yol.startswith(unrecorded) else record
         spawn_task(_write(log, request, response, parsed_ua, kayit, fields, location))
         return response
@@ -185,6 +197,7 @@ async def _write(log: dict, request: Request, response: Response, parsed_ua, rec
     url   = log["url"].replace(request.url.scheme, proto) if proto else log["url"]
     if url == f"http://127.0.0.1:{request.url.port}{HEALTH_PATH}":
         return
+
     if log.get("mcp"):
         url = f"MCP » {log['mcp']}"
 
@@ -206,6 +219,7 @@ async def _write(log: dict, request: Request, response: Response, parsed_ua, rec
 
     if record is None:
         return
+
     try:
         await record(request_document(log, detay, parsed_ua, request.headers.get("User-Agent", "")))
     except Exception as hata:

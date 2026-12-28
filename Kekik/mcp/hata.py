@@ -23,6 +23,7 @@ def error_data(status, message, code=None, retry_after=None, **extra):
     data = {"code" : code, "http_status" : status, "message" : message, "retryable" : code in RETRYABLE}
     if retry_after:
         data["retry_after"] = retry_after
+
     return data | extra
 
 
@@ -39,13 +40,16 @@ def body_message(response):
         body = response.json()
     except ValueError:
         return response.text[:MESSAGE] or response.reason_phrase, None
+
     if not isinstance(body, dict):
         return str(body)[:MESSAGE], None
+
     # 5xx gövdesindeki `error` ham istisna metni taşıyabilir: istemciye geçmez.
     keys   = ("message", "detail", "hata") + (("error", "usage") if response.status_code < 500 else ())
     detail = next((body[key] for key in keys if body.get(key)), response.reason_phrase)
     if isinstance(detail, list):
         detail = "; ".join(f"{'.'.join(map(str, item.get('loc', ())[1:]))}: {item.get('msg')}" if isinstance(item, dict) else str(item) for item in detail)
+
     code = body.get("code")
     return str(detail)[:MESSAGE], code if isinstance(code, str) else None
 
@@ -88,21 +92,26 @@ class ToolErrors(Middleware):
         except Exception as hata:
             if isinstance(hata, NotFoundError):
                 return error_result(404, "Araç bulunamadı.")
+
             chain = list(causes(hata))
             if response := next((response for item in chain if hasattr(response := getattr(item, "response", None), "status_code")), None):
                 message, code = body_message(response)
                 return error_result(response.status_code, message, code, response.headers.get("retry-after"))
+
             if isinstance(hata, ValidationError):
                 # Eksik yol parametresini FastMCP kendi metniyle bildirir, altında pydantic hatası yoktur.
                 if not isinstance(cause := hata.__cause__, pydantic.ValidationError):
                     return error_result(422, str(hata))
+
                 errors = cause.errors(include_url=False, include_input=False)
                 fields = sorted({".".join(map(str, error["loc"])) for error in errors if error.get("loc")})
                 return error_result(422, "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in errors), fields=fields)
+
             # FastMCP aracın istisnasını kendi ToolError'ıyla sarar: günlüğe sarılan yazılır.
             fields = {"araç" : context.message.name, **failure(hata.__cause__ or hata)}
             if any(timed_out(item) for item in chain):
                 konsol.log("MCP aracı zaman aşımına uğradı", fields, "hata")
                 return error_result(504, "API ucu zamanında yanıt vermedi.")
+
             konsol.log("MCP aracı düştü", fields, "hata")
             return error_result(500, "Beklenmeyen bir hata oluştu.")

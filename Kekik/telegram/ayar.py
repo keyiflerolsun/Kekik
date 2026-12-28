@@ -29,6 +29,7 @@ class Ayar:
         telegram = ham.get("Telegram") or {}
         if eksik := [anahtar for anahtar in ZORUNLU if not telegram.get(anahtar)]:
             raise ValueError(f"{yol}: Telegram bölümünde eksik anahtar: {', '.join(eksik)}")
+
         if not telegram.get("BOT_TOKEN") and not telegram.get("STRING_SESSION"):
             raise ValueError(f"{yol}: Telegram bölümünde BOT_TOKEN ya da STRING_SESSION gerekir")
 
@@ -52,6 +53,8 @@ def kullanici_adi(bot_token: str) -> str:
             veri = json.load(yanit)
     except Exception as hata:
         raise RuntimeError(f"Bot kullanıcı adı alınamadı (getMe): {type(hata).__name__}") from None
+
     if not veri.get("ok") or not (veri.get("result") or {}).get("username"):
         raise RuntimeError("Bot kullanıcı adı alınamadı (getMe): token geçersiz")
+
     return veri["result"]["username"]

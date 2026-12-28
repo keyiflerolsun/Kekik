@@ -83,6 +83,7 @@ class DosyaYazTesti(TestCase):
             bag.symlink_to(dosya)
             with patch("Kekik.telegram.veri.os.fsync", side_effect=OSError("disk doldu")), self.assertRaises(OSError):
                 dosya_yaz(bag, "yarım")
+
             self.assertEqual((dosya.read_text("utf-8"), sorted(os.listdir(klasor))), ("eski", ["ayar.yml", "bag.yml"]))
 
             dosya_yaz(bag, "yeni ğ")

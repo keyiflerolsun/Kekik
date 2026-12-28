@@ -44,11 +44,13 @@ class Gunluk:
         mesaj = event.message
         if not event.is_private or str(mesaj.via_bot_id) == self.ayar.bot_token.split(":")[0]:
             return False
+
         return not (isinstance(event, events.MessageEdited.Event) and (mesaj.edit_hide or mesaj.geo))
 
     def _ilk_mi(self, *anahtar) -> bool:
         if anahtar in self._yazilan:
             return False
+
         self._yazilan.append(anahtar)
         return True
 
@@ -65,6 +67,7 @@ class Gunluk:
         mesaj = getattr(event, "message", None) if isinstance(event, events.NewMessage.Event) else None
         if self._girdi and mesaj and not self._ilk_mi(event.chat_id, mesaj.id, mesaj.edit_date):
             return
+
         if mesaj and mesaj.geo:
             self._arkada(self._konumu_yaz(event, mesaj, self._sonucu_bekle(event)))  # adres geç gelir, eklenti sonucu ondan önce bildirebilir
         elif ileti := await self._yaz(event, olay_metni(event), mesaj):
@@ -77,14 +80,17 @@ class Gunluk:
         """Üyenin yeni sorgusu bekleyen öncekinin yerine geçer. Boş sorgu ve sonuçların devamı (`offset`) yeni arama değildir."""
         if not event.text.strip() or event.offset:
             return
+
         if onceki := self._aramalar.get(event.sender_id):
             onceki.cancel()
+
         self._aramalar[event.sender_id] = self._arkada(self._aramayi_ilet(event, *ileti))
 
     async def _aramayi_ilet(self, event, *ileti) -> None:
         with suppress(TimeoutError):
             async with asyncio.timeout(ARAMA_BEKLEME):
                 await self._kapaniyor.wait()
+
         del self._aramalar[event.sender_id]
         await self._gunluge_ilet(event.client, *ileti)
 
@@ -114,10 +120,12 @@ class Gunluk:
         alanlar  = {"kişi" : kisi_adi, "id" : str(uye_id), "sohbet" : sohbet}
         if event.text.strip() if inline else mesaj is not None and arama_mi(event):
             arama = self._sonucu_bekle(event)
+
         if arama:
             self._arkada(self._sonucla_yaz((event.chat_id, event.id), *arama, yaz, alanlar, gorunum))
         else:
             yaz(alanlar, prepared=gorunum)
+
         if not self.ayar.log_id:
             return None
 
@@ -125,12 +133,15 @@ class Gunluk:
         # Albüm mesaj mesaj gelir: terminalde her parça bir satır, LOG_ID'de tek ileti ve parçaların aslı (Telegram gruba dakikada ~20 ileti alır).
         if self._girdi and medya and medya.grouped_id and not self._ilk_mi("albüm", medya.grouped_id):
             return None, medya
+
         # Etiket yerine tek simge: hepsi aynı genişlikte olduğundan değerler alt alta hizalı başlar.
         simge, _, icerik = metin.partition(" ")
         if simge not in SIMGELER:
             simge, icerik = "📝", metin
+
         if len(icerik) > METIN_SINIRI:  # Sığmayan yazının tamamı, mesajın aslı iletilerek gider.
             icerik, medya = f"{icerik[:METIN_SINIRI]}…", mesaj
+
         nereden = f"\n{ILETILEN} {kaynak}" if kaynak else ""
         return f"👤 {mansiyon(kisi) if kisi else uye_adi}\n🆔 `{uye_id}`\n{sohbet}{nereden}\n{simge} `{icerik}`", medya
 
@@ -138,6 +149,7 @@ class Gunluk:
         """(bildirilecek sonuç, aramanın başı); `sonuc_gunlugu` kapalıysa None."""
         if not self._sonuclu:
             return None
+
         bekleyen = self._sonuclar[event.chat_id, event.id] = asyncio.get_running_loop().create_future()
         return bekleyen, monotonic()
 
@@ -162,12 +174,14 @@ class Gunluk:
         kapanis.cancel()
         if self._sonuclar.get(kimlik) is bekleyen:  # düzenlenen mesaj aynı kimlikle yeni arama açar
             del self._sonuclar[kimlik]
+
         sayi, bitis = bekleyen.result() if bekleyen.done() else (None, None)
         olcum       = None
         if sayi is not None:
-            sure        = bitis - basla
-            alanlar    |= {"sonuç" : sayi, "süre_sn" : round(sure, 3)}
-            olcum       = f"{sayi} sonuç · {duration_text(sure)}"
+            sure     = bitis - basla
+            alanlar |= {"sonuç" : sayi, "süre_sn" : round(sure, 3)}
+            olcum    = f"{sayi} sonuç · {duration_text(sure)}"
+
         yaz(alanlar, prepared=gorunum, note=olcum)
 
     async def _gunluge_ilet(self, istemci, metin: str | None, medya=None) -> None:
@@ -175,6 +189,7 @@ class Gunluk:
         try:
             if metin:
                 await istemci.send_message(self.ayar.log_id, metin)
+
             if medya:
                 await istemci.forward_messages(self.ayar.log_id, medya)
         except Exception as hata:

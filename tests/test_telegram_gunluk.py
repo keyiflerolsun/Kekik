@@ -65,6 +65,7 @@ class GunlukTesti(GunlukKurulumu):
         olay.client.send_message.side_effect = yavas
         async with asyncio.timeout(1):
             await bot.log_yolla(olay)
+
         await asyncio.sleep(0)
         olay.client.send_message.assert_awaited_once()   # gönderim başladı, sürüyor
         self.assertEqual(len(bot._gunlukler), 1)
@@ -78,6 +79,7 @@ class GunlukTesti(GunlukKurulumu):
         with patch("Kekik.telegram.gunluk.konsol.log") as yaz:
             await bot.log_yolla(olay)
             await asyncio.wait(bot._gunlukler)
+
         self.assertEqual(yaz.call_args.args[:2], ("Günlük iletisi gönderilemedi", {"hata" : "ConnectionError: kapalı"}))
 
     async def test_kapanista_bekleyen_gunluk_gider(self):
@@ -118,6 +120,7 @@ class GunlukTesti(GunlukKurulumu):
             basla = monotonic()
             await bot._calis()
             sure  = monotonic() - basla
+
         self.assertLess(sure, 2)
         self.assertEqual([cagri.args[1] for cagri in yaz.call_args_list if cagri.args[0] == "Günlük iletileri gönderilemeden kapandı"], [{"kalan" : 1}])
         self.assertEqual((sira, bot._gunlukler), (["kopar"], set()))
@@ -136,6 +139,7 @@ class GunlukTesti(GunlukKurulumu):
             with self.subTest(sohbet), patch("Kekik.telegram.gunluk.konsol.log") as yaz:
                 await bot.log_yolla(self._arama(tur=tur))
                 self.assertEqual(yaz.call_args.args, ("🔍 kitap", {"kişi" : "@kisi", "id" : "9", "sohbet" : sohbet}))
+
         bot.db.ekle.assert_not_awaited()
 
     async def test_inline_son_hali_gider(self):
@@ -148,10 +152,12 @@ class GunlukTesti(GunlukKurulumu):
                 self._arama("kitap", offset="50"), self._arama(" ")
             ):
                 await bot.log_yolla(olay)
+
             self.istemci.send_message.assert_not_awaited()
             await asyncio.wait(bot._gunlukler)
             await bot.log_yolla(self._arama("defter"))
             await asyncio.wait(bot._gunlukler)
+
         # Yavaş makinede asyncio'nun kendi uyarısı da konsola düşer; yalnız sorgu satırları sayılır.
         self.assertEqual(sum(cagri.args[0].startswith("🔍") for cagri in yaz.call_args_list), 7)
         self.assertEqual([cagri.args[1] for cagri in self.istemci.send_message.await_args_list], [

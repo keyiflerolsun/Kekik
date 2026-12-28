@@ -69,6 +69,7 @@ def basla(app: str, proje: str, host: str, port: int, workers: int, **options):
     ]
     for satir in satirlar:
         satir.justify = "center"
+
     konsol.log(
         "Sunucu başladı",
         {"proje" : proje, "python" : surum, "adres" : f"{host}:{port}", "işçi" : workers},

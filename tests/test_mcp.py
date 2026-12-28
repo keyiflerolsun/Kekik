@@ -20,16 +20,22 @@ def build(**mount):
     async def urun(kod: str, adet: int = 1):
         if kod == "yok":
             raise HTTPException(404, "Ürün bulunamadı.")
+
         if kod == "yogun":
             return JSONResponse({"message" : "Çok sık istek.", "code" : "RATE_LIMIT"}, status_code=429, headers={"Retry-After" : "7"})
+
         if kod == "yasak":
             raise HTTPException(403, "Yetki yok.")
+
         if kod == "bakim":
             raise HTTPException(503, "Bakımda.")
+
         if kod == "gec":
             raise TimeoutError("kaynak 192.0.2.1")
+
         if kod == "patla":
             raise RuntimeError("iç ayrıntı 192.0.2.1")
+
         return {"kod" : kod, "adet" : adet}
 
     @api.get("/baslik")
@@ -44,12 +50,13 @@ def build(**mount):
 
     @api.get("/fiyat")
     async def fiyat(
-        gun: Annotated[str, Query(description="Gün, YYYY-AA-GG", json_schema_extra=REQUIRED)] = None,
-        dil: str = "tr",
-        anahtar: str | None = Header(None, alias="X-API-Key")
+        gun     : Annotated[str, Query(description="Gün, YYYY-AA-GG", json_schema_extra=REQUIRED)] = None,
+        dil     : str                                                                              = "tr",
+        anahtar : str | None                                                                       = Header(None, alias="X-API-Key")
     ):
         if not gun:
             return JSONResponse({"success" : False, "usage" : "/api/v1/fiyat?gun=2026-01-13"}, status_code=410)
+
         return {"gun" : gun, "anahtar" : anahtar}
 
     @api.get("/ret/{alan}/{durum}")
@@ -77,6 +84,7 @@ def call(server, name, arguments):
     async def run():
         async with Client(server) as client:
             return await client.call_tool(name, arguments, raise_on_error=False)
+
     return asyncio.run(run())
 
 
@@ -86,6 +94,7 @@ class Mcp(unittest.TestCase):
         async def names():
             async with Client(server) as client:
                 return sorted(tool.name for tool in await client.list_tools())
+
         self.assertEqual(asyncio.run(names()), ["adres_get", "baslik_get", "fiyat_get", "ret_alan_durum_get", "urun_kod_get"])
 
     def test_basari(self):
@@ -128,6 +137,7 @@ class Mcp(unittest.TestCase):
         async def schema():
             async with Client(server) as client:
                 return next(tool.input_schema for tool in await client.list_tools() if tool.name == "fiyat_get")
+
         sema = asyncio.run(schema())
         self.assertEqual((sorted(sema["properties"]), sema["required"]), (["dil", "gun"], ["gun"]))
         self.assertIn("YYYY-AA-GG", str(sema["properties"]["gun"]))
@@ -156,7 +166,9 @@ class Mcp(unittest.TestCase):
                 with self.assertRaisesRegex(MCPError, "Method not found"):
                     async with client.listen(tools_list_changed=True):
                         pass
+
                 return len(await client.list_tools()), (await client.call_tool("urun_kod_get", {"kod" : "elma"})).structured_content["kod"]
+
         self.assertEqual(asyncio.run(run()), (5, "elma"))
 
     def test_dogrulama(self):
@@ -206,6 +218,7 @@ class Mcp(unittest.TestCase):
         body    = {"jsonrpc" : "2.0", "id" : 1, "method" : "tools/call", "params" : {"name" : "baslik_get", "arguments" : {}}}
         with TestClient(app) as client:
             result = client.post("/mcp", json=body, headers=headers).json()["result"]["structuredContent"]
+
         self.assertEqual(
             result,
             {"user-agent" : "istemci/1", "x-api-key" : "anahtar", "x-forwarded-for" : "203.0.113.9", "cookie" : None, "authorization" : None}
@@ -219,6 +232,7 @@ class Mcp(unittest.TestCase):
         with TestClient(app, client=("198.51.100.7", 50000)) as client:
             direct = client.get("/api/v1/adres", headers=headers).json()
             tool   = client.post("/mcp", json=body, headers=headers).json()["result"]["structuredContent"]
+
         self.assertEqual((direct, tool), ({"ip" : "198.51.100.7"}, {"ip" : "198.51.100.7"}))
 
     def test_parcali_govde(self):
@@ -226,6 +240,7 @@ class Mcp(unittest.TestCase):
         app, _ = build(body_limit=10)
         with TestClient(app) as client:
             response = client.post("/mcp", content=iter([b"x" * 6, b"x" * 6]), headers={"content-type" : "application/json"})
+
         self.assertEqual(response.status_code, 413)
 
     def test_baglama_secenekleri(self):

@@ -82,6 +82,7 @@ def _is_method_call(args) -> bool:
     """İlk argüman bir instance mı kontrol et (self)"""
     if not args:
         return False
+
     first_arg = args[0]
     # __dict__ veya __slots__ varsa muhtemelen bir instance
     return hasattr(first_arg, '__dict__') or hasattr(first_arg, '__slots__')
@@ -91,15 +92,18 @@ def _singleton_store(args, lock_attr, tasks_attr, standalone):
     """Kilit ve görev sözlüğü: class metodunda instance üzerinde (yoksa kurulur), standalone fonksiyonda dekoratörün ortak deposu."""
     if not _is_method_call(args):
         return standalone
+
     self = args[0]
     lock = getattr(self, lock_attr, None)
     if lock is None:
         lock = asyncio.Lock()
         setattr(self, lock_attr, lock)
+
     tasks = getattr(self, tasks_attr, None)
     if tasks is None:
         tasks = {}
         setattr(self, tasks_attr, tasks)
+
     return lock, tasks
 
 
@@ -112,6 +116,7 @@ async def _shared_result(name, key, task, lock, tasks, timeout):
     except asyncio.CancelledError:
         if asyncio.current_task().cancelling() or not task.cancelled():
             raise
+
         konsol.log("Görev düştü", {"görev" : name, "hata" : "başka bekleyenin süre aşımında iptal edildi"}, "hata")
         return None
     except Exception as exc:
@@ -184,6 +189,7 @@ def scheduler_lock(redis, ttl_seconds: int, scope: str):
             key = f"lock:scheduler:{scope}:{func.__name__}"
             if not await redis.set(key, "locked", ex=ttl_seconds, nx=True):
                 return None
+
             try:
                 return await func(*args, **kwargs)
             except (Exception, asyncio.CancelledError):
@@ -191,4 +197,5 @@ def scheduler_lock(redis, ttl_seconds: int, scope: str):
                 raise
 
         return wrapper
+
     return decorator

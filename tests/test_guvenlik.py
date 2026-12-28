@@ -26,6 +26,7 @@ def client(**options):
     @app.get("/api/git")
     async def go():
         return RedirectResponse("/")
+
     return httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://test")
 
 
@@ -48,6 +49,7 @@ class GuvenlikTesti(IsolatedAsyncioTestCase):
     def test_acilis_satiri(self):
         with konsol.capture() as screen:
             log_worker_ready(monotonic() - 2, monotonic() - 1)
+
         for text in ("İşçi açıldı", "1.00 sn"):
             self.assertIn(text, screen.get())
 

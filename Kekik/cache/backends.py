@@ -49,6 +49,7 @@ class _MemoryStore:
         """Key'in süresinin dolup dolmadığını kontrol et."""
         if self._ttl is None:
             return False
+
         timestamp = self._times.get(key)
         return timestamp is not None and (time.time() - timestamp > self._ttl)
 

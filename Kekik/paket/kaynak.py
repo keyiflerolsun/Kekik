@@ -21,6 +21,7 @@ def sources(folder: Path, suffix: str) -> list[Path]:
     """Klasörün derlenecek kaynakları: `.min` çıktılar, paket klasörü ve vendor dışında."""
     if not folder.is_dir():
         return []
+
     return sorted(
         path for path in folder.rglob(f"*{suffix}")
         if not path.name.endswith(MINIFIED) and not {PACKAGE, VENDOR} & set(path.relative_to(folder).parts[:-1])
@@ -33,7 +34,9 @@ def local_imports(path: Path, pattern: re.Pattern) -> set[Path]:
     for name in pattern.findall(path.read_text("utf-8")):
         if name.endswith(MINIFIED):
             raise RuntimeError(f"{path}: derlenmiş dosya içe aktarılıyor ({name}); kaynağı (.js/.css) içe aktarın")
+
         targets.add((path.parent / name).resolve())
+
     return targets
 
 

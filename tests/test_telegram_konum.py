@@ -32,6 +32,7 @@ class KonumTesti(IsolatedAsyncioTestCase):
         time.sleep(self.gecikme)
         if isinstance(yanit := self.yanit[ad], Exception):
             raise yanit
+
         return BytesIO(json.dumps(yanit).encode())
 
     async def test_adres(self):
@@ -49,6 +50,7 @@ class KonumTesti(IsolatedAsyncioTestCase):
                 self.yanit["nominatim"] = _nominatim(**adres)
                 bulunan                 = await konum_adresi(41.036912, 28.985034)
                 self.assertEqual((bulunan.ilce, str(bulunan), bulunan.turkiye), (ilce, yazi, "country" not in adres))
+
         self.assertTrue(all("nominatim" in url and "lat=41.037&lon=28.985" in url for url in self.sorulan))
 
     async def test_yedek(self):

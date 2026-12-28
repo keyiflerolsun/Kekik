@@ -12,6 +12,7 @@ def _decoded(data) -> tuple[bool, Any]:
     """Redis'ten okunan değer: (bulundu mu, değer); boş ya da çözülemeyen değer bulunmamış sayılır, bellek denenir."""
     if data is None:
         return False, None
+
     try:
         return True, deserialize(data)
     except ValueError:

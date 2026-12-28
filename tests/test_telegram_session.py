@@ -24,22 +24,27 @@ class SessionTest(unittest.TestCase):
         """`answers` klavyeden gelenler, `replies` giriş isteklerine sırayla Telegram'ın yanıtlarıdır. (çıkış kodu, ekran) döner."""
         with open("AYAR.yml", "w", encoding="utf-8") as file:
             file.write(config)
+
         answers, replies = iter(answers), iter(replies)
 
         async def request(client, call, *args, **kwargs):
             if isinstance(call, functions.users.GetUsersRequest):
                 raise errors.UnauthorizedError(call, "AUTH_KEY_UNREGISTERED")
+
             if isinstance(call, functions.account.GetPasswordRequest):
                 return None
+
             reply = next(replies)
             if isinstance(reply, type):
                 raise reply(call)
+
             return reply
 
         def answer(*_, **__):
             value = next(answers)
             if isinstance(value, type):
                 raise value
+
             return value
 
         client = Kekik.telegram.session.TelegramClient
@@ -55,6 +60,7 @@ class SessionTest(unittest.TestCase):
             Kekik.telegram.session.konsol.capture() as screen
         ):
             code = Kekik.telegram.session.main()
+
         return code, screen.get()
 
     @staticmethod
@@ -79,6 +85,7 @@ class SessionTest(unittest.TestCase):
         self.assertEqual(code, 0, screen)
         for text in ("Telefon numarası geçersiz", "Telegram uygulaması", "Kod yanlış", "Parola yanlış", "@deneme"):
             self.assertIn(text, screen)
+
         self.assertIn(f'STRING_SESSION : "{"DIZE" * 90}"\n', screen)
 
     def test_collectible_username_is_shown(self):

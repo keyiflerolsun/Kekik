@@ -52,6 +52,7 @@ def python_comments(source):
         tree  = ast.parse(source)
     except (SyntaxError, tokenize.TokenError):
         return []
+
     return found + [doc for node in ast.walk(tree) if isinstance(node, OWNERS) and (doc := ast.get_docstring(node, clean=False))]
 
 
@@ -64,6 +65,7 @@ def comments(path, source):
         case "sheet":  return BLOCK.findall(source)
         case "markup": return MARKUP.findall(source)
         case "hash":   return HASH.findall(source)
+
     return []
 
 
@@ -89,4 +91,5 @@ def comment_traces():
         if Path(path).suffix in KINDS or Path(path).name == "Dockerfile":
             if count := len(traces(path, readable(path), path in calendar)):
                 found[path] = count
+
     return found

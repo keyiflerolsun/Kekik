@@ -52,6 +52,7 @@ def broken_width(query, body, scale, strict):
     sizes      = [name == "font-size" and value.strip() != "0" for name, value in pairs]
     if conditions and sizes and all(sizes) and not any(IN_EM.search(condition) for condition in conditions):
         return off_scale(IN_PX.sub(lambda px: f"{float(px[1]) / ROOT_PX:g}em", query), scale)
+
     return off_scale(query, scale) or strict and bool(conditions) and any(sizes)
 
 

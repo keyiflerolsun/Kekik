@@ -49,6 +49,7 @@ class Komutlar:
         komut = yazilan_komut(metin)
         if komut is None or event.sender_id in self.ayar.yetkili or not (event.is_private or komut[1]):
             return False
+
         return self.komut_mu(metin) and not self.komut(*self.komutlar).match(metin)
 
     async def _tanimsiz_komut(self, event) -> None:

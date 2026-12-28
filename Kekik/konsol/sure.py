@@ -46,6 +46,7 @@ class Sureler:
         baslik  = f"{self.ad} {duration_text(toplam)}"
         if sirali and oteki > toplam * OTEKI:
             gorunum["öteki"] = duration_text(oteki)
+
         if oteki < 0:
             baslik += " (eşzamanlı)"
 
@@ -54,4 +55,5 @@ class Sureler:
             kayit["durum"] = "yarıda kesildi"
         elif tur:
             gorunum["hata"] = kayit["hata"] = f"{tur.__name__}: {hata}"
+
         konsol.log("Süreler", kayit, prepared=event_text(baslik, gorunum, "bilgi"))

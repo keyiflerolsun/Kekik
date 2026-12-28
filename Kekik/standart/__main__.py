@@ -19,10 +19,12 @@ def main():
     repo  = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
     if not repo.is_dir():
         sys.exit(__doc__)
+
     found = denetle(repo)
     for project, checks in found.items():
         for name, result in checks.items():
             print(f"{project.relative_to(repo).as_posix() or '.'}  {name:<26} {ozet(result)}")
+
     return 1 if any(found.values()) else 0
 
 

@@ -24,6 +24,7 @@ class Derleme(unittest.TestCase):
                 path = Path(folder, "Public", name)
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, "utf-8")
+
             result = build(folder)
             self.assertEqual(result.returncode, 0, result.stderr)
             static = Path(folder, "Public/Ornek/Static")
@@ -34,6 +35,7 @@ class Derleme(unittest.TestCase):
             self.assertEqual(sorted(re.sub(r"-[A-Z0-9]{8}", "", name) for name in fonts), ["jakarta-latin-ext.woff2", "jakarta-latin.woff2"])
             for name in fonts:
                 self.assertIn(f'url("./{name}")', css)
+
             self.assertIn("kp-kart", (static / "JS/paket/sayfa.min.js").read_text("utf-8"))
 
 
@@ -238,16 +240,18 @@ class Kurallar(unittest.TestCase):
             text = re.sub(r"/\*.*?\*/|url\([^)]*\)", "", path.read_text("utf-8"), flags=re.S)
             for name in re.findall(r"(?<![\w-])\.([A-Za-z_][\w-]*)", text):
                 self.assertTrue(name.startswith("kp-"), f"{path.name}: .{name}")
+
             for name in re.findall(r"(--[\w-]+)\s*:", text):
                 self.assertTrue(name.startswith("--kp-"), f"{path.name}: {name}")
+
             for name in re.findall(r"@keyframes\s+([\w-]+)", text):
                 self.assertTrue(name.startswith("kp-"), f"{path.name}: @keyframes {name}")
 
     def test_js_sinif_oneki(self):
         "JS'in yazdığı sınıflar da önekli: class özniteliği, classList ve seçici. Font Awesome simge sınıfı (fa-) ürünün alt kümesinden gelir."
         for path in self.files(".js"):
-            text = re.sub(r"\$\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}", " ", path.read_text("utf-8"))
-            names = [n for v in re.findall(r'class="([^"]*)"', text) for n in v.split()]
+            text   = re.sub(r"\$\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}", " ", path.read_text("utf-8"))
+            names  = [n for v in re.findall(r'class="([^"]*)"', text) for n in v.split()]
             names += re.findall(r'classList\.(?:add|remove|toggle|contains)\("([^"]+)"', text)
             names += re.findall(r'(?:querySelector(?:All)?|closest|matches)\?*\.?\("[^"]*?\.([A-Za-z_][\w-]*)', text)
             for name in names:

@@ -39,6 +39,7 @@ def operation_id(route) -> str:
     slug   = re.sub(r"[{}]", "", route.path[api.end():] if api else route.path).strip("/").replace("/", "_")
     if api:
         return f"{slug or route.name}_{method}"
+
     return f"{route.name}_{slug}_{method}" if slug else f"{route.name}_{method}"
 
 
@@ -58,8 +59,10 @@ def as_caller(app):
             peer = get_http_request().client
         except RuntimeError:
             peer = None
+
         if peer is not None and scope["type"] == "http":
             scope = dict(scope, client=(peer.host, peer.port))
+
         await app(scope, receive, send)
 
     return asgi
@@ -96,9 +99,11 @@ class Endpoint(Scoped):
                 response = self.refuse(Request(scope), 405, "Bu adres yalnız POST isteğiyle kullanılır.")
                 response.headers["Allow"] = "POST"
                 return await response(scope, receive, send)
+
             length = dict(scope["headers"]).get(b"content-length", b"")
             if length.isdigit() and int(length) > self.body_limit:
                 return await self.refuse(Request(scope), 413, "İstek gövdesi çok büyük.")(scope, receive, send)
+
         await super().__call__(scope, receive, send)
 
 
@@ -112,10 +117,11 @@ def mount_mcp(app, server: FastMCP, refuse=refuse, body_limit: int = DEFAULT_MAX
     mcp_app = server.http_app(path=PATH, stateless_http=True, json_response=True, transport="http", max_request_body_size=body_limit)
     routes  = []
     for route in mcp_app.routes:
-        endpoint  = Endpoint(mcp_app, refuse, body_limit) if route.path == PATH else Scoped(mcp_app, route.path)
-        routes   += [Route(route.path, endpoint=endpoint, name=f"mcp:{route.path}")]
+        endpoint = Endpoint(mcp_app, refuse, body_limit) if route.path == PATH else Scoped(mcp_app, route.path)
+        routes  += [Route(route.path, endpoint=endpoint, name=f"mcp:{route.path}")]
         if route.path == PATH and slash:
             routes += [Route(PATH + "/", endpoint=endpoint, name=f"mcp:{PATH}/")]
+
     # Sabit yollar uygulamanın rotalarından önce: uygulamanın genel yolu (`/{dil}` gibi) `/mcp`'yi önce yakalamasın.
     app.router.routes[:0] = routes
     app.router.lifespan_context = combine_lifespans(app.router.lifespan_context, mcp_app.lifespan)
@@ -130,10 +136,12 @@ def tool_spec(spec: dict) -> dict:
         for operation in path.values():
             if not isinstance(operation, dict) or "parameters" not in operation:
                 continue
+
             operation["parameters"] = [parameter for parameter in operation["parameters"] if parameter.get("in") != "header"]
             for parameter in operation["parameters"]:
                 if parameter.get("schema", {}).pop("x-required", False):
                     parameter["required"] = True
+
     return spec
 
 

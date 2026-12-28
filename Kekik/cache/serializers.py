@@ -45,6 +45,7 @@ def normalize_value(value: Any) -> Any:
     kind = type(value)
     if kind.__str__ is object.__str__ and kind.__repr__ is object.__repr__:
         raise TypeError(f"{kind.__name__} önbellek anahtarına çevrilemez")
+
     return f"{kind.__module__}.{kind.__qualname__}:{value}"
 
 
@@ -58,6 +59,7 @@ def _filter_self_from_args(func: Callable, args: tuple) -> tuple:
             return args[1:]
     except (ValueError, TypeError):
         pass
+
     return args
 
 
@@ -82,6 +84,6 @@ def make_cache_key(func: Callable, args: tuple, kwargs: dict) -> str:
     # Kwargs ekle
     if kwargs:
         norm_kwargs = {k : normalize_value(v) for k, v in kwargs.items()}
-        base_key += f":{sorted(norm_kwargs.items())}"
+        base_key   += f":{sorted(norm_kwargs.items())}"
 
     return base_key

@@ -50,4 +50,5 @@ def denetle(repo, extra=None, consumers=(), patterns=()):
         open_project(project, {**settings, "team_traces" : [*settings["team_traces"], *patterns]}, [*settings["consumers"], *consumers])
         checks          = {**CHECKS, **(extra(project) if extra else {})}
         found[project]  = {name : result for name, check in sorted(checks.items()) if (result := check())}
+
     return found

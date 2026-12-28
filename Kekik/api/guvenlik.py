@@ -24,6 +24,7 @@ class SecurityHeaders:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
+
         headers = self.headers | ({"X-Robots-Tag" : "noindex, nofollow"} if scope["path"].startswith(self.noindex) else {})
 
         async def send_headers(message):
@@ -32,6 +33,7 @@ class SecurityHeaders:
                 sent.update(headers)
                 for name in SOFTWARE_HEADERS:
                     del sent[name]
+
             await send(message)
 
         await self.app(scope, receive, send_headers)

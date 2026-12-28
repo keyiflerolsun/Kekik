@@ -37,6 +37,7 @@ class IletimTesti(BotKurulumu):
                 bot.db.db.close()
                 bot.db = TinyUyeDB("uye.json", "OrnekDB")
                 self.assertEqual(await bot.ileten_uye(yetkili, kopya), 9)
+
         self.assertEqual(await bot.db.tum_uyeler(), {})
 
     async def test_kaydi_olmayan_kopya(self):

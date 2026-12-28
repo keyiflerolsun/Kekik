@@ -20,18 +20,21 @@ def str2datetime(date_str: str) -> datetime:
     dt = datetime.fromisoformat(date_str)
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
+
     return dt.astimezone(timezone.utc)
 
 def to_turkey_time(dt: datetime) -> datetime:
     """UTC datetime objesini İstanbul zamanına çevirir"""
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
+
     return dt.astimezone(TURKEY_TZ)
 
 def to_usa_time(dt: datetime) -> datetime:
     """UTC datetime objesini Amerika Doğu Zamanına çevirir (yaz saatiyle)"""
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
+
     return dt.astimezone(USA_TZ)
 
 def turkey_date_to_utc(date_str: str) -> datetime:
