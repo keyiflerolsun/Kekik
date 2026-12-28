@@ -411,6 +411,13 @@ bot.sonuc(event, len(sonuclar))  # aramanın günlük satırına ve terminalin s
 
 adres = await konum_adresi(41.037, 28.985)  # adres.il, adres.ilce, adres.mahalle; bulunamazsa None
 ```
+```python
+from Kekik.telegram import fast_download, fast_upload
+
+yol   = await fast_download(client, mesaj, "film.mp4", progress)  # progress(inen, toplam); yarıda kalırsa dosya bırakmaz
+dosya = await fast_upload(client, yol, progress)
+await client.send_file(sohbet, dosya)
+```
 
 ### **[ses_fetis](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/ses_fetis.py)**
 Mikrofondan yazıya `ses2yazi(n_saniye)`, ses dosyasından yazıya `dosya2yazi(yol)`, yazıdan ince sesli mp3 `inceses(metin, ad)`.
