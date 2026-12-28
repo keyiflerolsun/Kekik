@@ -90,7 +90,7 @@ def makefile_findings(text: str) -> list[str]:
     if re.search(r"\\(?:033|e|x1b)\[", text):
         findings.append("kendi rengini tanımlıyor; renk KekikStil.sh'tan gelir")
     if "~/.local/lib/KekikStil.sh" in text and STYLE_URL not in text:
-        findings.append("KekikStil.sh yoksa indirmiyor (STIL satırı shell_style.md'deki gibi olmalı)")
+        findings.append(f"KekikStil.sh yoksa indirmiyor (STIL satırı dosyayı {STYLE_URL} adresinden almalı)")
     return findings
 
 
