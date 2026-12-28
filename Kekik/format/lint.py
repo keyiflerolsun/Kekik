@@ -28,6 +28,7 @@ def _imported_names(tree):
             names |= {alias.asname or alias.name : node.lineno for alias in node.names if alias.name != "*"}
         elif isinstance(node, ast.Import):
             names |= {alias.asname or alias.name.split(".")[0] : node.lineno for alias in node.names}
+
     return names
 
 
@@ -37,6 +38,7 @@ def _used_names(tree):
     for node in ast.walk(tree):
         if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == "__all__" for target in node.targets):
             used |= {item.value for item in ast.walk(node.value) if isinstance(item, ast.Constant) and isinstance(item.value, str)}
+
     return used
 
 
@@ -45,11 +47,13 @@ def unused_imports(file_path, lines, offset):
     içe aktarımın kendisi iştir."""
     if os.path.basename(file_path) == "__init__.py":
         return []
+
     source = "".join(lines)
     try:
         tree = ast.parse(source)
     except SyntaxError:
         return []
+
     kept = {number for number, line in enumerate(source.splitlines(), 1) if "noqa" in line or reasoned(line, r"#\s*py_format:\s*yan-etki")}
     used = _used_names(tree)
     # Metin içindeki tip ve f-string adı da kullanımdır: import satırları dışındaki ham kaynak taranır
@@ -66,14 +70,17 @@ def pyflakes(file_paths):
     found = {path : [] for path in file_paths}
     if not file_paths:
         return found
+
     try:
         proc = subprocess.run(["uvx", "pyflakes", *file_paths], capture_output=True, text=True, timeout=60)
     except (OSError, subprocess.TimeoutExpired):
         return None
+
     for line in proc.stdout.splitlines():
         path, _, message = line.partition(".py:")
         if f"{path}.py" in found and "imported but unused" not in line and "unable to detect undefined names" not in line:
             found[f"{path}.py"].append(message.strip())
+
     return {path : _without_fixtures(path, messages) for path, messages in found.items()}
 
 
@@ -82,11 +89,13 @@ def _without_fixtures(file_path, messages):
     name = os.path.basename(file_path)
     if not (name.startswith("test_") or name == "conftest.py") or not any("redefinition of unused" in message for message in messages):
         return messages
+
     try:
         with open(file_path, encoding="utf-8") as file:
             tree = ast.parse(file.read())
     except (SyntaxError, OSError, UnicodeDecodeError):
         return messages
+
     signatures = [node.args for node in ast.walk(tree) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))]
     params     = {(str(arg.lineno), str(arg.col_offset + 1), arg.arg) for args in signatures for arg in [*args.posonlyargs, *args.args, *args.kwonlyargs]}
     found      = [re.match(r"(\d+):(\d+):\s*redefinition of unused '(\w+)'", message) for message in messages]
@@ -102,18 +111,23 @@ def _style_lines(lines, offset):
         indent   = len(line) - len(line.lstrip())
         if in_string[k] or (line.count('"""') + line.count("'''")) % 2:
             continue
+
         if re.match(r"(async\s+def|def|class)\b", stripped):
             body = indent + 4
         elif stripped and indent < body and not stripped.startswith(("#", '"', "'", ")", "]", "}")):
             body = 0
+
         if re.match(r"from\s+typing\s+import\b", stripped):
             names = stripped.split("import", 1)[1]
             if "(" in names:
                 names += "".join(lines[k + 1:k + 2 + next((i for i, rest in enumerate(lines[k + 1:]) if ")" in rest), 0)])
+
             if set(re.findall(r"\w+", names.split("#")[0])) & TYPING_ALIASES:
                 aliases.append(k + 1 + offset)
+
         if body and re.match(r"(import|from)\s+\S", stripped) and not reasoned(line, r"noqa:\s*lazy"):
             lazy.append(k + 1 + offset)
+
     return aliases, lazy
 
 
@@ -123,19 +137,25 @@ def warnings(lines, unused, flakes, offset):
     out           = []
     if len(lines) > FILE_LIMIT:
         out.append(f"{len(lines)} satır → çok büyük, parçalanması gerekebilir (nasıl bölüneceğini gözden geçir)")
+
     if unused:
         rows = defaultdict(list)
         for number, name in unused:
             rows[number].append(name)
+
         shown = "   ".join(f"satır {number}: {', '.join(names)}" for number, names in sorted(rows.items()))
         out.append(f"kullanılmayan import (kontrol et; side-effect/dinamik olabilir) → {shown}")
+
     if lazy:
         advice = "dosya başına taşı; kasıtlıysa satıra `# noqa: lazy — <neden>` ekle (gerekçe zorunlu)"
         out.append(f"fonksiyon içi (lazy) import → {advice} → satır {', '.join(map(str, lazy))}")
+
     if aliases:
         out.append(f"`from typing import` eski alias → modern sözdizimi (str | None, list[dict], collections.abc) → satır {', '.join(map(str, aliases))}")
+
     texts = defaultdict(list)
     for message in flakes or []:
         match = re.match(r"(\d+):\d+:\s*(.+)$", message)
         texts[match[2] if match else message].append(match and match[1])
+
     return out + [f"pyflakes → {text}{f' → satır {', '.join(numbers)}' if all(numbers) else ''}" for text, numbers in texts.items()]

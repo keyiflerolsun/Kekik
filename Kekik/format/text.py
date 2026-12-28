@@ -28,6 +28,7 @@ def scan(line):
             quote = ch
         else:
             yield i, ch
+
         i += 1
 
 
@@ -78,9 +79,11 @@ def line_context(lines):
                 deltas[tok.start[0]] += (tok.string in OPENERS) - (tok.string in CLOSERS)
     except (tokenize.TokenError, SyntaxError):
         return _rough_context(lines)
+
     depths = [0] * len(lines)
     for k in range(1, len(lines)):
         depths[k] = depths[k - 1] + deltas[k]
+
     return depths, inside
 
 
@@ -91,8 +94,10 @@ def _rough_context(lines):
         inside.append(within)
         if not within:
             depth += bracket_delta(line)
+
         if (line.count('"""') + line.count("'''")) % 2:
             within = not within
+
     return depths, inside
 
 
@@ -121,14 +126,17 @@ def carry(lines, out, delta, depths, in_string):
         stripped = line.strip()
         if depths[k] == 0 or in_string[k] or not stripped or stripped.startswith("#"):
             continue
+
         before = previous.get(depths[k])
         if before is not None and not stripped.startswith(CLOSERS) and not code_of(lines[before]).endswith((",", *OPENERS)):
             shift[k] = shift[before] + delta[before]
         else:
             owner    = opener_of(depths, k)
             shift[k] = shift[owner] + (0 if hanging(lines, depths, k) else delta[owner])
+
         previous = {depth : row for depth, row in previous.items() if depth < depths[k]} | {depths[k] : k}
         out[k]   = shifted(out[k], shift[k])
+
     return out
 
 
@@ -138,4 +146,5 @@ def rewrite_runs(lines, belongs, rewrite):
     for member, run in groupby(enumerate(lines), key=lambda item: bool(belongs(*item))):
         block = [line for _, line in run]
         out  += rewrite(block) if member else block
+
     return out

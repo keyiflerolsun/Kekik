@@ -20,6 +20,7 @@ def module_name(path):
         mod = folder / "go.mod"
         if mod.exists() and (match := re.search(r"module\s+(\S+)", mod.read_text(encoding="utf-8"))):
             return match[1]
+
     return None
 
 
@@ -40,9 +41,11 @@ def run_formatter(path):
     else:
         print("[-] goimports/gofmt bulunamadı: go install golang.org/x/tools/cmd/goimports@latest")
         return False
+
     proc = subprocess.run(command, capture_output=True, text=True)
     if proc.returncode:
         print(f"  ❌ {path}\n      {proc.stderr.strip()}")
+
     return proc.returncode == 0
 
 
@@ -58,14 +61,18 @@ def warnings(lines):
         elif line == "}" and name:
             if number - start > FUNC_LIMIT:
                 long_functions.append(f"{name} ({number - start} satır, satır {start})")
+
             name = None
         elif seen and re.match(r"(const|var)\b", line):
             late.append(str(number))
+
     out = [f"{len(lines)} satır → çok büyük, parçalanması gerekebilir (sınır {FILE_LIMIT})"] if len(lines) > FILE_LIMIT else []
     if long_functions:
         out.append(f"uzun fonksiyon (>{FUNC_LIMIT}) → aşamalarına böl → {', '.join(long_functions)}")
+
     if late:
         out.append(f"dosya ortasında const/var → import bloğunun altına taşı → satır {', '.join(late)}")
+
     return out
 
 
@@ -75,11 +82,14 @@ def format_file(path):
     new  = with_header(old)
     if new != old:
         file.write_text(new, encoding="utf-8")
+
     if not run_formatter(path):
         return
+
     final = file.read_text(encoding="utf-8")
     if final != old:
         print(f"Formatted: {path}")
+
     if found := warnings(final.splitlines()):
         print(f"  ⚠️  {path}", *found, sep="\n      ")
 

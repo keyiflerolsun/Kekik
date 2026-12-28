@@ -21,6 +21,7 @@ MAKE_LINES = ("SHELL         := /bin/bash", ".SHELLFLAGS   := -euo pipefail -c",
 def is_shell(path: Path) -> bool:
     if path.suffix:
         return path.suffix == ".sh"
+
     try:
         with path.open(encoding="utf-8") as file:
             return bool(SHEBANG.match(file.readline()))
@@ -63,8 +64,10 @@ def format_shell(path: Path, check: bool) -> bool:
     size     = proc.stdout.count("\n")
     for warning in warnings:
         print(f"  ⚠️  {warning}")
+
     if size > FILE_LIMIT:
         print(f"  ⚠️  {path}: {size} satır → çok büyük, parçalanması gerekebilir (sınır {FILE_LIMIT})")
+
     return clean and not warnings
 
 
@@ -79,18 +82,25 @@ def makefile_findings(text: str) -> list[str]:
             targets |= set(names)
             if re.search(r"(?:^| )## \S", found[2]):
                 described |= set(names)
+
     if "help" not in targets or "hedefler " not in text:
         findings.append("help hedefi KekikStil.sh'taki `hedefler` ile listelemiyor")
+
     if missing := sorted(targets - described):
         findings.append(f"açıklaması yok (`hedef: ## ne yapar`): {', '.join(missing)}")
+
     if missing := sorted(targets ^ phony):
         findings.append(f".PHONY ile hedefler aynı değil: {', '.join(missing)}")
+
     if odd := sorted(name for name in targets if not re.fullmatch(r"[a-z][a-z0-9-]*", name)):
         findings.append(f"hedef adı küçük harf İngilizce değil: {', '.join(odd)}")
+
     if re.search(r"\\(?:033|e|x1b)\[", text):
         findings.append("kendi rengini tanımlıyor; renk KekikStil.sh'tan gelir")
+
     if "~/.local/lib/KekikStil.sh" in text and STYLE_URL not in text:
         findings.append(f"KekikStil.sh yoksa indirmiyor (STIL satırı dosyayı {STYLE_URL} adresinden almalı)")
+
     return findings
 
 
@@ -107,6 +117,7 @@ def process(path: Path, check: bool) -> bool:
     for finding in makefile_findings(makefile.read_text(encoding="utf-8")) if makefile and makefile.is_file() else []:
         print(f"  ⚠️  {makefile}: {finding}")
         clean = False
+
     return clean
 
 
@@ -117,6 +128,7 @@ def main():
     args = parser.parse_args()
     if missing := [tool for tool in ("shfmt", "shellcheck") if not shutil.which(tool)]:
         sys.exit(f"{', '.join(missing)} kurulu değil: pacman -S shfmt shellcheck ya da uv tool install shfmt-py shellcheck-py")
+
     clean = all([process(Path(path).absolute(), args.check) for path in args.paths])
     sys.exit(0 if clean or not args.check else 1)
 

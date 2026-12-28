@@ -10,6 +10,7 @@ def tidy_assignment(statement):
     """Basit atamada fazla boşluğu alır: `x     = y`, `x   +=  y`."""
     if statement.count("=") != 1 or (at := next(top_level(statement, "="), None)) is None:
         return statement
+
     left, right = statement[:at].strip(), statement[at + 1:].strip()
     operator    = re.search(r"[-+*/%&|^<>]*$", left).group()
     return f"{left.removesuffix(operator).strip()} {operator}= {right}"
@@ -35,10 +36,12 @@ def expand_single_line_blocks(lines):
         indent = code[:len(code) - len(body)]
         if body[len(keyword[1])] == " ":
             code = f"{indent}{keyword[1]} {body[len(keyword[1]):].lstrip()}"
+
         note  = f"  {comment.strip()}" if comment else ""
         colon = block_colon(code)
         if colon is None:
             out.append(f"{code}{note}\n")
         else:
             out += [f"{indent}{code[:colon].strip()}:\n", f"{indent}    {tidy_assignment(code[colon + 1:].strip())}{note}\n"]
+
     return out

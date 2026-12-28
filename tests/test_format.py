@@ -52,6 +52,7 @@ uzun_ad : int = 2  # not
 b=c"""
 if a:
     b = 2
+
 ayar = {
     "bir"   : {"x":1},
     # yorum
@@ -85,6 +86,110 @@ class PythonBicimi(TestCase):
         source = f"a = {'1' * 150}\nuzun_bir_ad = 2\n"
         self.assertTrue(text_of(source).endswith(source))
 
+    def test_artirmali_atama_hizasi(self):
+        """`=` aynı sütundadır, işleç ona bitişiktir; karşılaştırma atama sayılmaz."""
+        for source, expected in (
+            ("norm_kwargs = 1\nbase_key += 2\n", "norm_kwargs = 1\nbase_key   += 2\n"),
+            ("norm_args = 1\nbase_key += 2\n", "norm_args = 1\nbase_key += 2\n"),
+            ("a //= 2\nuzun: int = 1\n", "a        //= 2\nuzun : int = 1\n"),
+            ("toplam += f(1,\n            '2')  # not\ni -= 1\n", "toplam += f(1,\n            '2')  # not\ni      -= 1\n"),
+            ("a >= b\nuzun = 1\n", "a >= b\nuzun = 1\n"),
+        ):
+            once = text_of(source)
+            self.assertTrue(once.endswith(f"\n\n{expected}"), once)
+            self.assertEqual(text_of(once), once)
+
+    def test_blok_ardi_bos_satir(self):
+        """else ve except bloğun parçasıdır; bloğun son yorumu blokta, sonrakinin yorumu sonrakinde kalır; tek satırlık tanım ayrılmaz."""
+        source = """
+        def f():
+            if a:
+                for b in c:
+                    d()
+                e()
+                # bloğun yorumu
+            else:
+                g()
+            # sonrakinin yorumu
+            try:
+                h()
+            except E:
+                pass
+            return i
+        class A(E): pass
+        class B(E): pass
+        """
+        expected = """
+        def f():
+            if a:
+                for b in c:
+                    d()
+
+                e()
+                # bloğun yorumu
+            else:
+                g()
+
+            # sonrakinin yorumu
+            try:
+                h()
+            except E:
+                pass
+
+            return i
+
+        class A(E): pass
+        class B(E): pass
+        """
+        once = text_of(dedent(source).lstrip())
+        self.assertTrue(once.endswith(f"\n\n{dedent(expected).lstrip()}"), once)
+        self.assertEqual(text_of(once), once)
+        self.assertIn("    a\n    # son\n\nb\n", text_of("if x:\n    a\n    # son\nb\n"))
+
+    def test_imza_hizasi(self):
+        """Tip sütununu değeri olan parametre belirler; bir satırda birden çok parametre ve sınırı aşan hiza olduğu gibi kalır."""
+        for source, expected in (
+            (
+                """
+                def f(
+                    self,
+                    anahtar:str="a=b",
+                    # yorum
+                    istek: Request,
+                    n = 3,  # not
+                    *,
+                    uzun_anahtar :  list[int]=[1, 2],
+                    metin: str = "a "
+                                 "b",
+                    **kalan: dict[str, int]
+                ) -> None:
+                    pass
+                """,
+                """
+                def f(
+                    self,
+                    anahtar      : str       = "a=b",
+                    # yorum
+                    istek        : Request,
+                    n                        = 3,  # not
+                    *,
+                    uzun_anahtar : list[int] = [1, 2],
+                    metin        : str       = "a "
+                                               "b",
+                    **kalan      : dict[str, int]
+                ) -> None:
+                    pass
+                """,
+            ),
+            *((same, same) for same in (
+                "def f(\n    a: int, b: str,\n    uzun: int = 1,\n):\n    pass\n",
+                f"def f(\n    a: int = {'1' * 140},\n    cok_uzun_bir_ad: str = 2,\n):\n    pass\n",
+            )),
+        ):
+            once = text_of(dedent(source))
+            self.assertTrue(once.endswith(dedent(expected).lstrip()), once)
+            self.assertEqual(text_of(once), once)
+
     def test_parantez_ogelerine_acilir(self):
         """Kavrayışta öğe for/if yan tümcesidir: hedefteki virgül bölmez, koşullu ifadenin if'i yan tümce değildir."""
         for source, expected in (
@@ -104,6 +209,7 @@ class PythonBicimi(TestCase):
             result = process_file(str(file), check)
             with redirect_stdout(io.StringIO()) as out, redirect_stderr(out):
                 failures = report("a.py", result, [], check)
+
             return failures, out.getvalue(), file.read_bytes()
 
     def test_check_yazmaz(self):
