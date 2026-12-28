@@ -1,17 +1,22 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-from re import findall, match
+import re
 
-def link_ayikla(link:str) -> list[str]:
-    """ Metindeki linkleri liste halinde return eder """
-    regex = (
-        r"(?i)\b((?:https?://|www\d{0,3}[.]|[a-z0-9.\-]+[.][a-z]{2,4}/)(?:[^\s()<>]+|\(([^\s()<>]+|(\([^\s()<>]+\)))*\))+"
-        r"(?:\(([^\s()<>]+|(\([^\s()<>]+\)))*\)|[^\s`!()\[\]{};:'\".,<>?«»“”‘’]))"
-    )
+# Parantez dışındaki harfler tek tek ilerler: iç içe tekrar, sonu eşleşmeyen uzun metinde üstel süre tutar
+LINK    = re.compile(
+    r"\b(?:https?://|www\d{0,3}[.]|[a-z0-9.\-]+[.][a-z]{2,}/)"
+    r"(?:[^\s()<>]|\((?:[^\s()<>]|\([^\s()<>]+\))*\))*"
+    r"(?:\((?:[^\s()<>]|\([^\s()<>]+\))*\)|[^\s`!()\[\]{};:'\".,<>?«»“”‘’])",
+    re.IGNORECASE,
+)
+YOUTUBE = re.compile(
+    r"https?://(?:(?:www|m|music)\.)?"
+    r"(?:youtu\.be/|youtube(?:-nocookie)?\.com/(?:watch\?(?:[^\s#]*&)?v=|shorts/|live/|embed/))[\w-]+"
+)
 
-    url   = findall(regex, link)
+def link_ayikla(link: str) -> list[str]:
+    """Metindeki linkleri liste halinde verir."""
+    return LINK.findall(link)
 
-    return [x[0] for x in url]
-
-def youtube_link_mi(link:str) -> bool:
-    return bool(match(r"http(?:s?):\/\/(?:www\.)?youtu(?:be\.com\/watch\?v=|\.be\/)([\w\-\_]*)(&(amp;)?‌​[\w\?‌​=]*)?", link))
+def youtube_link_mi(link: str) -> bool:
+    return bool(YOUTUBE.match(link))
