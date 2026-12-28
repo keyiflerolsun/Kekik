@@ -1,44 +1,44 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-from requests     import head, get
-from urllib.parse import unquote
-from tqdm         import tqdm
+from httpx         import HTTPError, stream
+from pathlib       import Path, PurePosixPath
+from rich.progress import BarColumn, DownloadColumn, Progress, TextColumn, TimeRemainingColumn, TransferSpeedColumn
+from urllib.parse  import unquote, urlsplit
+from Kekik.konsol  import konsol
 
-def indirilebilir_mi(url:str) -> bool:
-    istek        = head(url, allow_redirects=True)
-    header       = istek.headers
-    content_type = header.get("content-type")
+SUTUNLAR = (TextColumn("{task.description}", markup=False), BarColumn(), DownloadColumn(), TransferSpeedColumn(), TimeRemainingColumn())
 
-    if "text" in content_type.lower():
-        return False
+def dosya_indir(url: str, dosya_adi: str | None = None) -> str | None:
+    """Dosyayı ilerleme çubuğuyla indirir, yazdığı yolu verir. Adres metin ya da sayfa döndürüyorsa ve indirme düşerse `None`.
 
-    return "html" not in content_type.lower()
+    Ad verilmezse adresteki ad, uzantısı yoksa adresteki uzantı kullanılır."""
+    kaynak = PurePosixPath(unquote(urlsplit(url).path))
+    hedef  = Path(dosya_adi or kaynak.name or "dosya")
+    if not hedef.suffix:
+        hedef = hedef.with_name(hedef.name + kaynak.suffix)
 
-def dosya_indir(url:str, dosya_adi:str | None=None) -> str | None:
-    kontrol = indirilebilir_mi(url)
-    if not kontrol:
-        print(f"HATA!, İndirilebilir Değil! » {url}")
+    # Yarım kalan indirme tamamlanmış dosyanın yerine geçmez
+    yarim = hedef.with_name(f"{hedef.name}.part")
+    try:
+        # identity: sıkıştırılmış yanıtta Content-Length yazılan bayt sayısını göstermez
+        with stream("GET", url, headers={"Accept-Encoding" : "identity"}, follow_redirects=True) as yanit:
+            yanit.raise_for_status()
+            tur = yanit.headers.get("content-type", "").lower()
+            if "text" in tur or "html" in tur:
+                konsol.log("Adres dosya değil", {"adres" : url, "tür" : tur}, "hata")
+                return None
+
+            with yarim.open("wb") as dosya, Progress(*SUTUNLAR, console=konsol, disable=not konsol.is_terminal) as ilerleme:
+                gorev = ilerleme.add_task(hedef.name, total=int(yanit.headers.get("content-length", 0)) or None)
+                for veri in yanit.iter_bytes():
+                    dosya.write(veri)
+                    ilerleme.advance(gorev, len(veri))
+
+        yarim.replace(hedef)
+    except HTTPError as hata:
+        konsol.log("Dosya indirilemedi", {"adres" : url, "hata" : f"{type(hata).__name__}: {hata}"}, "hata")
         return None
+    finally:
+        yarim.unlink(missing_ok=True)
 
-    if not dosya_adi:
-        dosya_adi = unquote(url.split("/")[-1])
-    elif "." not in dosya_adi:
-        uzanti    = unquote(url.split("/")[-1]).split(".")[-1]
-        dosya_adi = f"{dosya_adi}.{uzanti}"
-
-    istek        = get(url, stream=True)
-    dosya_boyutu = int(istek.headers.get("content-length", 0))
-
-    bar_format   = "{l_bar} [{rate_fmt}] | {bar}| [{n_fmt}B / {total_fmt}B] » [{elapsed} / {remaining}]"
-    progress_bar = tqdm(desc=dosya_adi, total=dosya_boyutu, unit="B", unit_scale=True, bar_format=bar_format)
-    with open(dosya_adi, "wb") as dosya:
-        for veri in istek.iter_content(1024):  # 1KB
-            progress_bar.update(len(veri))
-            dosya.write(veri)
-    progress_bar.close()
-
-    if dosya_boyutu != 0 and progress_bar.n != dosya_boyutu:
-        print(f"HATA!, Bişeyler Yanlış Gitti! » {dosya_adi}")
-        return None
-
-    return dosya_adi
+    return str(hedef)

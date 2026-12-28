@@ -11,7 +11,7 @@ Kurulum ve genel bakış [README](README.md)'de.
 | `cache`     | `Kekik.cache` | redis |
 | `sifreleme` | `Kekik.Sifreleme` | pycryptodome |
 | `ag`        | `Kekik.Domain2IP`, `Kekik.proxy_ver` | httpx, aiohttp |
-| `indir`     | `Kekik.dosya_indir` | requests, tqdm |
+| `indir`     | `Kekik.dosya_indir` | httpx |
 | `tablo`     | `Kekik.list2html` | tabulate |
 | `api`       | `Kekik.api` | fastapi, uvicorn, uvloop, httptools, httpx[http2], user-agents, python-multipart, jinja2, tzdata |
 | `mcp`       | `Kekik.mcp` | fastmcp |
