@@ -2,7 +2,7 @@
 
 """Python yazım denetimleri. Her denetim kuralı çiğneyen dosyaların yol kümesini ya da dosya başına ihlal sayısını döner."""
 
-from .depo   import files, text, nodes, of_type, continued
+from .depo   import cached, files, text, nodes, of_type, continued
 from .css    import sheets
 from .varlik import scripts
 from .sablon import templates
@@ -15,9 +15,14 @@ LINE_LIMIT = 160
 HAND_THOUSANDS = re.compile(r""":,}["']\.replace\(""")
 
 
+@cached
+def uncounted(path):
+    """Kod büyüklüğüne girmeyen satırlar: parantez içindeki devam satırı (`depo.continued`) ve boş satır. İkisi de okunurluk içindir."""
+    return continued(path) | {number for number, line in enumerate(text(path).splitlines(), 1) if not line.strip()}
+
+
 def line_count(path):
-    """Mantıksal satır: parantez içindeki devam satırı sayılmaz (`depo.continued`)."""
-    return len(text(path).splitlines()) - len(continued(path))
+    return len(text(path).splitlines()) - len(uncounted(path))
 
 
 def oversized(limit):
@@ -35,7 +40,7 @@ def multiline_imports():
 def body_lines(path, node):
     documented = len(node.body) > 1 and isinstance(node.body[0], ast.Expr) and isinstance(getattr(node.body[0].value, "value", None), str)
     body       = node.body[1:] if documented else node.body
-    skip       = continued(path)
+    skip       = uncounted(path)
     return sum(number not in skip for number in range(body[0].lineno, node.end_lineno + 1))
 
 
@@ -52,6 +57,7 @@ def long_lines():
         imports = {node.lineno for node in of_type(path, ast.Import, ast.ImportFrom)} if path.endswith(".py") else set()
         count   = sum(len(line) > LINE_LIMIT and number not in imports for number, line in enumerate(text(path).splitlines(), 1))
         found  |= {path : count} if count else {}
+
     return found
 
 
@@ -68,6 +74,7 @@ def duplicate_keys():
     for path in files(".py"):
         count  = sum(map(repeated_keys, of_type(path, ast.Dict)))
         found |= {path : count} if count else {}
+
     return found
 
 

@@ -49,6 +49,7 @@ class Standart(TestCase):
         for yol, metin in DOSYALAR.items():
             (cls.depo / yol).parent.mkdir(parents=True, exist_ok=True)
             (cls.depo / yol).write_text(metin, "utf-8")
+
         subprocess.run(["git", "init", "-q"], cwd=cls.depo, check=True)
         subprocess.run(["git", "add", "."], cwd=cls.depo, check=True)
 
@@ -89,6 +90,7 @@ class Standart(TestCase):
         adlar = ["Veri/akis_pb2.py", "Veri/akis_pb2_grpc.py", "Veri/pb2.py"]
         for ad in adlar:
             (self.depo / ad).write_text("import json as j\n", "utf-8")
+
         subprocess.run(["git", "add", *adlar], cwd=self.depo, check=True)
         try:
             self.assertEqual(denetle(self.depo)[self.depo], {"import-alias" : {"Veri/pb2.py" : 1}})
@@ -167,6 +169,7 @@ class Standart(TestCase):
             yoklar = [Path(bos) / f"yokla_{sira}.py" for sira in range(len(var + yok))]
             for yokla, govde in zip(yoklar, var + yok):
                 yokla.write_text(yardim + govde + "\n", "utf-8")
+
             self.assertEqual([clock_threshold(str(yokla)) for yokla in yoklar], [True] * len(var) + [False] * len(yok))
 
     def test_izlenmeyen_dosya_denetlenmez(self):
@@ -178,6 +181,17 @@ class Standart(TestCase):
         olu   = ["Veri/yok.py", "Veri.yok", "yok_islev()", "Veri/kayit.py:999x"]
         canli = ["Veri/kayit.py", "Veri/kayit.py:2", "Veri", "Veri.kayit", "bul()", "50/A", "RATE_LIMIT/429", "--ids", "../disari.md"]
         self.assertEqual([dead(yazim) for yazim in olu + canli], [True] * len(olu) + [False] * len(canli))
+
+    def test_boy_dolu_mantiksal_satirla_olculur(self):
+        """Blok ardındaki boş satır da parantez içindeki devam satırı da dosyayı ve işlevi uzatmaz."""
+        blok = "    if a:\n        a = g(\n            1,\n        )\n\n"
+        for tekrar, bulgu in ((29, {}), (30, {"long-function" : {"Veri/boy.py"}})):
+            (self.depo / "Veri/boy.py").write_text(f"def f(a):\n{blok * tekrar}    return a\n", "utf-8")
+            subprocess.run(["git", "add", "Veri/boy.py"], cwd=self.depo, check=True)
+            try:
+                self.assertEqual({k : v for k, v in denetle(self.depo)[self.depo].items() if k == "long-function"}, bulgu)
+            finally:
+                subprocess.run(["git", "rm", "-qf", "Veri/boy.py"], cwd=self.depo, check=True)
 
     def test_olu_kod_yalniz_hicbir_yerde_gecmeyen_ad(self):
         sozcukler, onekler = vocabulary('<p class="lede is-{{ x }}"></p> el.classList.add(`tone-${level}`)')
@@ -229,6 +243,7 @@ class Standart(TestCase):
         for yol in yollar:
             (self.depo / yol).parent.mkdir(parents=True, exist_ok=True)
             (self.depo / yol).write_text(kod, "utf-8")
+
         subprocess.run(["git", "add", *yollar], cwd=self.depo, check=True)
         try:
             self.assertEqual(denetle(self.depo)[self.depo], {"dead-py-function" : {"Arac/mytests/bul.py" : 1}})
@@ -245,6 +260,7 @@ class Standart(TestCase):
                 subprocess.run(["git", "init", "-q"], cwd=tuketici, check=True)
                 subprocess.run(["git", "add", "."], cwd=tuketici, check=True)
                 self.assertEqual(denetle(self.depo, consumers=[tuketici]), {self.depo : {}})
+
             ayar = (self.depo / "standart.toml").read_text("utf-8")
             (self.depo / "standart.toml").write_text(ayar + 'api_doc = "README.md"\n', "utf-8")
             try:
