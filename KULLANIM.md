@@ -425,7 +425,7 @@ await client.send_file(sohbet, dosya)
 Ad listesinde Türkçe harf ayırmadan arar, sonuçları sıralar, sonuçsuz aramaya yakın yazılış önerir.
 
 ```python
-from Kekik.search         import fold, lower, words, matcher, ranker
+from Kekik.search         import fold, lower, words, matcher, pattern, ranker
 from Kekik.search.suggest import Suggester, Suggestion
 
 adlar = ["Kürk Mantolu Madonna", "Maskurk", "Vadideki Zambak"]
@@ -434,6 +434,8 @@ sira  = ranker("kurk")
 
 print(sorted((ad for ad in adlar if bulur(fold(ad))), key=lambda ad: sira(ad, fold(ad))))
 # » ['Kürk Mantolu Madonna', 'Maskurk']
+
+koleksiyon.find({"ad": {"$regex": pattern("kurk"), "$options": "i"}})  # "Kürk" de gelir
 
 print(Suggester(adlar).suggest("zanbak"))
 # » [Suggestion(text='zambak', cost=1)]

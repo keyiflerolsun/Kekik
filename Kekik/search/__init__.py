@@ -4,7 +4,7 @@
 
 Paket yapısı:
     fold.py    : harfi ve işareti ayırmayan yazılış, Türkçe küçük harf, sözcükler
-    match.py   : aranan sözcüklerin hepsini taşıyan adlar
+    match.py   : aranan sözcüklerin hepsini taşıyan adlar, veritabanında arayanın deseni
     rank.py    : bulunan adların sırası
     suggest.py : sonuçsuz aramaya yakın yazılış (`Kekik[search]` ister)
 
@@ -16,5 +16,5 @@ Kullanım:
 """
 
 from .fold  import fold, lower, words
-from .match import matcher
+from .match import matcher, pattern
 from .rank  import ranker

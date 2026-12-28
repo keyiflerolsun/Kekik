@@ -2,7 +2,7 @@
 
 """Kekik.search: harf ayırmayan arama, sıralama ve yakın yazılış."""
 
-from Kekik.search         import fold, lower, words, matcher, ranker
+from Kekik.search         import fold, lower, words, matcher, pattern, ranker
 from Kekik.search.suggest import Suggester
 import re, unittest
 
@@ -56,8 +56,24 @@ class Arama(unittest.TestCase):
         self.assertEqual(ara("kar", ["Kar Z", "Kar A"]), ["Kar Z", "Kar A"])
 
     def test_ozel_yazilis(self):
-        self.assertEqual(ranker("as", lower)("Aş", "aş"), (5, 5))
+        self.assertEqual(ranker("as", lower)("Aş", "aş"), (6, 5))
         self.assertEqual(ranker("as")("Aş", "as"), (0, 5))
+
+    def test_ayri_sayilan_harf_sona_kalir(self):
+        "`key`in ayırdığı harfle tutan ad, yazıldığı gibi tutanların ardında kendi basamağıyla gelir; `fold` ayırmaz."
+        adlar = ["Kaş As", "Aşk", "Aş", "Basit", "Asker", "As"]
+        self.assertEqual(ara("as", adlar, lower), ["As", "Asker", "Kaş As", "Basit", "Aş", "Aşk"])
+        self.assertEqual(ara("aş", adlar, lower), ["Aş", "Aşk", "Kaş As", "As", "Asker", "Basit"])
+        self.assertEqual(ara("as", adlar), ["As", "Aş", "Asker", "Aşk", "Kaş As", "Basit"])
+        self.assertEqual(ara("kis gun", ["Güneşli Kış", "Kış Gün", "Gun Kis"], lower), ["Gun Kis", "Kış Gün", "Güneşli Kış"])
+        self.assertEqual(ranker("kar")("Zambak", "zambak"), (5, 5))
+
+    def test_desen(self):
+        "Desen, `fold`u aynı olan yazımların hepsini ve yalnız onları tutar."
+        yazimlar = ("ağaç", "AGAC", "Âğāç", "IŞIK", "ışık", "isik", "İŞİK", "Ali’nin", "ali'nin", "ALİ‘NİN", "c++ (2.", "½ [a-z]")
+        for aranan in yazimlar:
+            for ad in yazimlar:
+                self.assertEqual(bool(re.fullmatch(pattern(aranan), ad, re.I)), fold(aranan) == fold(ad), (aranan, ad))
 
     def test_ozel_karakter(self):
         self.assertEqual(ara("c++ (2", ["C++ (2. Baskı)", "Cpp"]), ["C++ (2. Baskı)"])
