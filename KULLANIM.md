@@ -10,7 +10,7 @@ Kurulum ve genel bakış [README](README.md)'de.
 |---|---|---|
 | `cache`     | `Kekik.cache` | redis |
 | `sifreleme` | `Kekik.Sifreleme` | pycryptodome |
-| `tablo`     | `Kekik.list2html` | tabulate |
+| `tablo`     | `Kekik.list2html` | jinja2 |
 | `api`       | `Kekik.api` | fastapi, uvicorn, uvloop, httptools, httpx[http2], user-agents, python-multipart, jinja2, tzdata |
 | `mcp`       | `Kekik.mcp` | fastmcp |
 | `mail`      | `Kekik.mail` | aiosmtplib |
@@ -295,12 +295,12 @@ print(Suggester(adlar).suggest("zanbak"))
 # » [Suggestion(text='zambak', cost=1)]
 ```
 
-### **[list2html](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/list2html.py)**
-Sözlük listesinden aranabilir, CSV, Excel ve PDF düğmeli HTML tablo sayfası.
+### **[list2html](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/list2html)**
+Sözlük listesinden tek dosyalık HTML tablo: arama, sıralama, CSV ve baskı; internetsiz açılır.
 ```python
 from Kekik.list2html import list2html
 
-sayfa = list2html("Kişiler", [{"isim": "Ali", "yaş": 30}], header="Kişiler")
+sayfa = list2html("kisiler", [{"isim": "Ali", "yaş": 30}], aciklama="Kişiler")
 ```
 
 ## Kökten çıkan adlar

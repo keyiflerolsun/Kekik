@@ -1,0 +1,25 @@
+{#- Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. -#}
+{%- from "kekik_panel/bilesen.html.j2" import tablo -%}
+<!doctype html>
+<html lang="tr" class="kp-kok">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{ title }}</title>
+<style>{{ css }}:root { --kp-sutun: {{ columns | length }}; }</style>
+</head>
+<body>
+<header class="kp-ust"><div class="kp-marka"><img src="{{ logo }}" alt="" width="22" height="22"><h1>{{ heading }}</h1></div>
+{%- if rows %}<div class="kp-ust-eylem" hidden><button type="button" class="kp-ikincil" id="yazdir">Yazdır</button><button type="button" class="kp-ikincil" id="csv" aria-label="CSV indir">CSV</button></div>{% endif %}</header>
+<main class="kp-ana"><section class="kp-kart">
+<div class="lh-arac">{% if rows %}<label class="kp-ara" hidden><input class="kp-girdi" id="ara" type="search" placeholder="Tabloda ara" aria-label="Tabloda ara" autocomplete="off"></label>
+<label class="lh-sirala" hidden><select class="kp-girdi" id="sirala" aria-label="Sırala"></select></label>{% endif %}
+<p class="lh-ozet"><span id="sayi" role="status">{{ total }} kayıt</span> · {{ now.tarih }}, {{ now.saat[:5] }}</p></div>
+{{ tablo(columns, rows) }}
+{% if rows %}<p class="kp-bos" id="bos" hidden>Aramayla eşleşen kayıt yok.</p>
+<nav class="kp-sayfalama" aria-label="Sayfalar" hidden><button type="button" id="onceki">Önceki</button><span id="sayfa"></span><button type="button" id="sonraki">Sonraki</button></nav>{% endif %}
+</section></main>
+{% if rows %}<script>{{ js }}</script>{% endif %}
+</body>
+</html>

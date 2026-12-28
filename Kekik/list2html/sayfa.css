@@ -1,0 +1,44 @@
+/* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
+
+/* Tek tablolu sayfa: birkaç sütun panel eninde birbirinden kopuyordu */
+:root { --kp-ana-en: 1120px; }
+.kp-ust { justify-content: space-between; }
+.kp-marka { flex-shrink: 1; min-width: 0; }
+.kp-marka h1 { font-size: var(--kp-boy-4); overflow-wrap: anywhere; }
+.kp-ust-eylem { flex: none; }
+.kp-ana { padding-bottom: 24px; }
+.lh-arac { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 14px; }
+.lh-arac .kp-ara { flex: 0 1 320px; }
+/* Tablette ad sütunu kısalır: son sütun kaydırmadan görünür */
+.kp-tablo { --kp-ad-tavan: min(360px, 28cqi); }
+.lh-ozet { margin: 0; font-size: var(--kp-boy-2); color: var(--kp-metin-3); }
+.lh-sirala { display: none; }
+/* Sıralama düğmesi sütun başlığının kendisidir; ok yalnız sıralı sütunda dolu */
+.lh-sutun { display: flex; align-items: center; gap: 5px; width: 100%; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.lh-sutun::after { content: ""; border: 4px solid transparent; border-bottom-color: currentColor; border-top-width: 0; opacity: 0; }
+/* Sayı sütununda ok solda: başlık rakamlarla aynı kenarda biter */
+.kp-sayi > .lh-sutun { flex-direction: row-reverse; }
+[aria-sort] > .lh-sutun { color: var(--kp-metin); }
+[aria-sort] > .lh-sutun::after { opacity: 1; }
+[aria-sort="descending"] > .lh-sutun::after { rotate: 180deg; }
+@media (hover: hover) and (pointer: fine) { .lh-sutun:hover { color: var(--kp-metin); } :not([aria-sort]) > .lh-sutun:hover::after { opacity: 0.45; } }
+@media (pointer: coarse) { .lh-sutun { position: relative; } .lh-sutun::before { content: ""; position: absolute; inset: 50% 0 auto; height: 44px; translate: 0 -50%; } }
+/* Telefonda sütun başlıkları çizilmez, sıralama seçim kutusundan yapılır */
+@media (width < 43.8125em) {
+    .kp-ust, .kp-ana { padding-inline: 14px; }
+    :root { --kp-ust-yukseklik: 62px; }
+    .kp-ust { flex-wrap: nowrap; gap: 12px; }
+    .kp-ust-eylem { gap: 6px; }
+    .lh-arac .kp-ara { flex: 1 1 0; }
+    .lh-sirala { display: block; flex: 0 1 44%; }
+    .lh-ozet { flex-basis: 100%; }
+}
+@page { margin: 14mm 12mm; }
+@media print {
+    :root { color-scheme: light; }
+    .kp-ust { position: static; padding: 0 0 8px; }
+    .kp-ust-eylem, .kp-ara, .lh-sirala, .kp-sayfalama { display: none !important; }
+    .kp-ana { padding: 8px 0 0; }
+    .kp-kart { padding: 0; border: 0; box-shadow: none; }
+    .kp-tablo tr { break-inside: avoid; }
+}
