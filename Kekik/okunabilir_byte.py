@@ -10,7 +10,8 @@ def okunabilir_byte(boyut: int | float | None) -> str:
         return ""
 
     deger, say = float(boyut), 0
-    while deger >= 1024 and say < len(BIRIMLER) - 1:
+    # Yazılacak değere bakılır: 1.048.575 bayt "1024.00 KB" değil "1.00 MB"dir
+    while abs(round(deger, 2)) >= 1024 and say < len(BIRIMLER) - 1:
         deger /= 1024
         say   += 1
 
