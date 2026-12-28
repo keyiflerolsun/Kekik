@@ -28,6 +28,9 @@ def sikici_yaz(sozluk: dict, girinti: int = None, kademe: int = Decimal("Infinit
     if kademe < 0:
         return "..."
 
+    if isinstance(sozluk, Nesne):
+        sozluk = sozluk.sozluk
+
     to_d = getattr(sozluk, "to_dict", None)
     if callable(to_d):
         sozluk = to_d()
@@ -91,7 +94,7 @@ class VeriTipiHatasi(Exception):
     def __str__(self):
         return f"\n\n{self.veri} -> {self.mesaj}"
 
-class Nesne(object):
+class Nesne:
     """
     Sözlük Veri Tipini Python Nesnesine Çevirir.
 
@@ -124,38 +127,23 @@ class Nesne(object):
         >>> # girdinin son hali
     """
     def __repr__(self) -> str:
-        mesaj = f"{__class__.__name__}("
-        for anahtar in self.__sozluk.keys():
-            mesaj += f"{anahtar}={self.__dict__[anahtar]}, "
-
-        return f"{mesaj.rstrip(', ')})"
+        return f"{__class__.__name__}({', '.join(f'{anahtar}={deger}' for anahtar, deger in self.sozluk.items())})"
 
     def __str__(self) -> str:
         return repr(self)
 
-    def __init__(self, sozluk:dict):
-        self.__sozluk = sozluk
-
-        if not isinstance(self.__sozluk, dict):
-            raise VeriTipiHatasi(self.__sozluk)
+    def __init__(self, sozluk: dict):
+        if not isinstance(sozluk, dict):
+            raise VeriTipiHatasi(sozluk)
 
         # https://stackoverflow.com/questions/1305532/how-to-convert-a-nested-python-dict-to-object
-        for anahtar, deger in self.__sozluk.items():
-            if isinstance(deger, (tuple, list, set, frozenset)):
-                object.__setattr__(
-                    self,
-                    anahtar,
-                    [
-                        Nesne(veri) if isinstance(veri, dict) else veri
-                          for veri in deger
-                    ]
-                )
-            else:
-                object.__setattr__(
-                    self,
-                    anahtar,
-                    Nesne(deger) if isinstance(deger, dict) else deger
-                )
+        for anahtar, deger in sozluk.items():
+            if isinstance(deger, dict):
+                deger = Nesne(deger)
+            elif isinstance(deger, (tuple, list, set, frozenset)):
+                deger = [Nesne(veri) if isinstance(veri, dict) else veri for veri in deger]
+
+            self[anahtar] = deger
 
     # * Sözlük Benzeri -> erişim / güncellemeler
     def __getitem__(self, anahtar):
@@ -172,7 +160,11 @@ class Nesne(object):
 
     # * Nesne Benzeri -> erişim / güncellemeler
     def __getattr__(self, anahtar):
-        return self[anahtar]
+        # Olmayan alanda AttributeError: `hasattr`, `copy` ve `pickle` bunu bekler. `nesne["ad"]` KeyError verir.
+        try:
+            return self[anahtar]
+        except KeyError:
+            raise AttributeError(anahtar) from None
 
     def __setattr__(self, anahtar, deger):
         self[anahtar] = deger
@@ -183,10 +175,7 @@ class Nesne(object):
     @property
     def sozluk(self) -> dict:
         """Girdinin Son Hali"""
-        veri = self.__dict__.copy()
-        del veri["_Nesne__sozluk"]
-
-        return veri
+        return self.__dict__.copy()
 
     @staticmethod
     def anahtarlar(veri) -> list | None:
@@ -202,12 +191,7 @@ class Nesne(object):
         >>> list | None
         """
         if isinstance(veri, Nesne):
-            veri = veri.__dict__.copy()
-            del veri["_Nesne__sozluk"]
-
-            if sozluk := veri:
-                if isinstance(sozluk, dict):
-                    return list(veri.keys())
+            return list(veri.sozluk) or None
 
     def gorsel(self, girinti:int=None, kademe:int=Decimal('Infinity')) -> None:
         """
@@ -228,10 +212,4 @@ class Nesne(object):
         -----
         >>> None
         """
-        try:
-            veri = self.__dict__.copy()
-            del veri["_Nesne__sozluk"]
-
-            print(sikici_yaz(veri, girinti, kademe))
-        except KeyError:
-            print(sikici_yaz(self.__sozluk, girinti, kademe))
+        print(sikici_yaz(self.sozluk, girinti, kademe))
