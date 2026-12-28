@@ -303,9 +303,10 @@ async def async_func(x, y):
 ### **[konsol](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/konsol)**
 Terminale ve dosyaya olay günlüğü (`python -m Kekik.konsol` ile okunur).
 ```python
-from Kekik.konsol import konsol
+from Kekik.konsol import konsol, thousands
 
 konsol.log("Kayıt eklendi", {"id" : 12})
+thousands(1234.5, 2)   # » 1.234,50
 ```
 Uzun işin süresi adım adım, bitince tek satırda; aynı adlı adımlar toplanır:
 ```python

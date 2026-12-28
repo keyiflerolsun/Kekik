@@ -6,6 +6,6 @@
 SEPARATORS = str.maketrans(",.", ".,")
 
 
-def thousands(value):
-    """Türkçe binlik ayraçlı sayı (12.345)."""
-    return f"{value:,}".translate(SEPARATORS)
+def thousands(value, precision: int | None = None):
+    """Türkçe binlik ayraçlı sayı (12.345); `precision` verilince ondalık hanesi sabittir (2 → 1.234,50)."""
+    return f"{value:,}".translate(SEPARATORS) if precision is None else f"{value:,.{precision}f}".translate(SEPARATORS)
