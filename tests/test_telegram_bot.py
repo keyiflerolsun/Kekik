@@ -10,6 +10,7 @@ from telethon.errors   import FileReferenceExpiredError
 from telethon          import events
 from telethon.sessions import StringSession
 from telethon.crypto   import AuthKey
+from telethon.tl.types import User, Username
 from types             import SimpleNamespace
 from functools         import partial
 from tempfile          import TemporaryDirectory
@@ -140,31 +141,43 @@ class BotTesti(BotKurulumu):
         self.assertEqual(sira, [("start", "1:x"), "kanca", "dinle", "kapat", "kopar"])
 
 
-    async def test_userbot_adi_giriste(self):
+    def userbot(self, hesap):
+        """STRING_SESSION'la giren, ağa çıkmayan bot; `hesap` girişte dönen kullanıcıdır."""
         oturum          = StringSession()
         oturum.set_dc(2, "149.154.167.51", 443)
         oturum.auth_key = AuthKey(bytes(256))
         Path("AYAR.yml").write_text(AYAR.replace('BOT_TOKEN     : "1:x"', f'STRING_SESSION : "{oturum.save()}"'), "utf-8")
         bot = Bot(eklentiler="OrnekBot/Plugins")
         self.botlar.append(bot)
-        self.assertEqual((bot.ad, bot.db, bot.ayar.bot_token), (None, None, None))
-        self.assertIsInstance(bot.client.session, StringSession)
-
         bot.client.connect                = AsyncMock()
         bot.client.disconnect             = AsyncMock()
         bot.client.is_user_authorized     = AsyncMock(return_value=True)
-        bot.client.get_me                 = AsyncMock(return_value=SimpleNamespace(id=5, username="kisi_hesap"))
+        bot.client.get_me                 = AsyncMock(return_value=hesap)
         bot.client.run_until_disconnected = AsyncMock()
         bot.client.start                  = AsyncMock()
-        await bot._calis()
-        bot.client.start.assert_not_awaited()
-        self.assertEqual((bot.ad, bot.tablo), ("kisi_hesap", "kisi_hesapDB"))
-        self.assertIsInstance(bot.db, TinyUyeDB)
-        bot.db.db.close()
+        return bot
 
-        # Yetkisiz oturum telefon sormaz, açıkça düşer ve bağlantı kapanır.
+    async def test_userbot_adi_giriste(self):
+        # Koleksiyon adlı hesapta `username` boş gelir, adlar `usernames`'tedir; pasif ad kullanılmaz.
+        adlar = [Username("eski_ad", active=False), Username("koleksiyon", active=True)]
+        for hesap, ad in (
+            (User(id=5, username="kisi_hesap"), "kisi_hesap"),
+            (User(id=5, usernames=adlar), "koleksiyon"),
+            (User(id=5), "5"),
+        ):
+            with self.subTest(ad=ad):
+                bot = self.userbot(hesap)
+                self.assertEqual((bot.ad, bot.db, bot.ayar.bot_token), (None, None, None))
+                self.assertIsInstance(bot.client.session, StringSession)
+                await bot._calis()
+                bot.client.start.assert_not_awaited()
+                self.assertEqual((bot.ad, bot.tablo), (ad, f"{ad}DB"))
+                self.assertIsInstance(bot.db, TinyUyeDB)
+                bot.db.db.close()
+
+    async def test_yetkisiz_userbot_telefon_sormaz(self):
+        bot                           = self.userbot(None)
         bot.client.is_user_authorized = AsyncMock(return_value=False)
-        bot.client.disconnect.reset_mock()
         with self.assertRaises(RuntimeError):
             await bot._calis()
         bot.client.disconnect.assert_awaited_once()

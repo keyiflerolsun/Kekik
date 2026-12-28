@@ -10,7 +10,7 @@ from .gorunum            import acilis
 from .gunluk             import Gunluk
 from .iletim             import Iletim
 from .komut              import Komutlar
-from .uye                import kanal_uyesi_mi
+from .uye                import kanal_uyesi_mi, nick_ver
 from .veri               import UyeDB, TinyUyeDB, MongoUyeDB
 from contextlib          import suppress
 from pathlib             import Path
@@ -124,7 +124,7 @@ class Bot(Komutlar, Gunluk, Iletim):
                 await self.client.start(bot_token=self.ayar.bot_token)
             ben                = await self.client.get_me()
             if self.ad is None:
-                self.ad    = ben.username or str(ben.id)
+                self.ad    = (nick_ver(ben) or str(ben.id)).removeprefix("@")
                 self.tablo = self.tablo or f"{self.ad}DB"
                 self.db    = self.db or self._uye_db()
             ozet = self._ozet(ben)
