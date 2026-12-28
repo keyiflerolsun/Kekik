@@ -1,9 +1,9 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-from base64        import b64decode, b64encode
-from Crypto.Cipher import AES
-from hashlib       import md5
-from os            import urandom
+from base64  import b64decode, b64encode
+from hashlib import md5
+from os      import urandom
+from .AES    import AESCBC
 
 class CryptoJS:
     """CryptoJS'in parolayla AES çıktısı (AES/CBC/PKCS7): `Salted__` + tuz + şifreli metin, Base64.
@@ -23,17 +23,12 @@ class CryptoJS:
     def seal(password: str, plain_text: str, salt: bytes) -> tuple[bytes, bytes]:
         """(şifreli metin, IV)"""
         key, iv = CryptoJS.evp_kdf(password.encode("utf-8"), salt)
-        text   = plain_text.encode("utf-8")
-        padding   = AES.block_size - len(text) % AES.block_size
-
-        return AES.new(key, AES.MODE_CBC, iv).encrypt(text + bytes([padding]) * padding), iv
+        return AESCBC.encrypt(plain_text.encode("utf-8"), key, iv), iv
 
     @staticmethod
     def open(password: str, cipher_text: bytes, salt: bytes) -> str:
         key, iv = CryptoJS.evp_kdf(password.encode("utf-8"), salt)
-        text   = AES.new(key, AES.MODE_CBC, iv).decrypt(cipher_text)
-
-        return text[:-text[-1]].decode("utf-8")
+        return AESCBC.decrypt(cipher_text, key, iv).decode("utf-8")
 
     @staticmethod
     def encrypt(password: str, plain_text: str) -> str:

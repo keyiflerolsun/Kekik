@@ -1,6 +1,6 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-from base64 import b64decode, b64encode
+from base64 import b64decode, b64encode, urlsafe_b64encode
 import codecs
 
 class StringCodec:
@@ -13,6 +13,16 @@ class StringCodec:
     @staticmethod
     def btoa(plain_text: str) -> str:
         return b64encode(plain_text.encode("utf-8")).decode("ascii")
+
+    @staticmethod
+    def b64url_encode(data: bytes) -> str:
+        """URL uyumlu, dolgusuz Base64."""
+        return urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+    @staticmethod
+    def b64url_decode(text: str) -> bytes:
+        """URL uyumlu ya da standart harfli Base64; eksik dolgu tamamlanır."""
+        return b64decode(text.replace("-", "+").replace("_", "/") + "=" * (-len(text) % 4))
 
     @staticmethod
     def rtt(input_string: str) -> str:
