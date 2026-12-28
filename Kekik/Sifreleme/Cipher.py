@@ -1,6 +1,7 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-from cryptography.hazmat.primitives.ciphers import Cipher as Context, algorithms, modes
+from cryptography.hazmat.primitives         import ciphers
+from cryptography.hazmat.primitives.ciphers import algorithms, modes
 
 def to_bytes(value: str | bytes) -> bytes:
     """Metin UTF-8 sayılır; başka kodlamadaki anahtar bayt olarak verilir."""
@@ -32,12 +33,12 @@ class Cipher:
         return key
 
     @classmethod
-    def create(cls, key: str | bytes, iv: str | bytes | None) -> Context:
+    def create(cls, key: str | bytes, iv: str | bytes | None) -> ciphers.Cipher:
         if (iv is None) != (cls.MODE is modes.ECB):
             raise ValueError(f"{cls.__name__} IV {'ister' if iv is None else 'almaz'}")
 
         mode = cls.MODE() if iv is None else cls.MODE(to_bytes(iv))
-        return Context(cls.ALGORITHM(cls.expand_key(to_bytes(key))), mode)
+        return ciphers.Cipher(cls.ALGORITHM(cls.expand_key(to_bytes(key))), mode)
 
     @classmethod
     def encrypt(cls, data: bytes, key: str | bytes, iv: str | bytes | None = None) -> bytes:

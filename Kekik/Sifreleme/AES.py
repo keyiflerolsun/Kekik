@@ -1,10 +1,9 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-from cryptography.exceptions                     import InvalidTag
-from cryptography.hazmat.decrepit.ciphers.modes  import CFB, CFB8, OFB
-from cryptography.hazmat.primitives.ciphers      import modes
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM as Context
-from .Cipher                                     import Cipher, to_bytes
+from cryptography.exceptions                    import InvalidTag
+from cryptography.hazmat.decrepit.ciphers.modes import CFB, CFB8, OFB
+from cryptography.hazmat.primitives.ciphers     import aead, modes
+from .Cipher                                    import Cipher, to_bytes
 
 class AESECB(Cipher):
     """AES/ECB/PKCS7; IV almaz."""
@@ -43,11 +42,11 @@ class AESGCM:
 
     @staticmethod
     def encrypt(data: bytes, key: str | bytes, nonce: str | bytes, aad: bytes = b"") -> bytes:
-        return Context(to_bytes(key)).encrypt(to_bytes(nonce), data, aad)
+        return aead.AESGCM(to_bytes(key)).encrypt(to_bytes(nonce), data, aad)
 
     @staticmethod
     def decrypt(data: bytes, key: str | bytes, nonce: str | bytes, aad: bytes = b"") -> bytes:
         try:
-            return Context(to_bytes(key)).decrypt(to_bytes(nonce), data, aad)
+            return aead.AESGCM(to_bytes(key)).decrypt(to_bytes(nonce), data, aad)
         except InvalidTag:
             raise ValueError("GCM etiketi tutmadı") from None
