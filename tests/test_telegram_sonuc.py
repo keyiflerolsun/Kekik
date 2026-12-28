@@ -41,7 +41,8 @@ class SonucTesti(GunlukKurulumu):
         self.assertGreaterEqual(min(cagri.args[1].get("süre_sn", 0) for cagri in yaz.call_args_list if len(cagri.args) > 1), 0)
         self.assertCountEqual(self._satirlar(yaz), [("🔍 kitap", 0, True), ("masa", 12, True), ("🔍 kit", None, False)])
         self.assertEqual(bot._sonuclar, {})
-        olcumler = {cagri.args[0] : cagri.kwargs["note"] for cagri in yaz.call_args_list}
+        # Yüklü makinede asyncio'nun "yavaş görev" uyarısı da aynı konsola düşer; onun ölçümü yoktur
+        olcumler = {cagri.args[0] : cagri.kwargs["note"] for cagri in yaz.call_args_list if "note" in cagri.kwargs}
         self.assertRegex(olcumler["🔍 kitap"], r"^0 sonuç · \d")
         self.assertRegex(olcumler["masa"], r"^12 sonuç · \d")
         self.assertIsNone(olcumler["🔍 kit"])
