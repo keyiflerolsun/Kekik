@@ -226,6 +226,15 @@ from Kekik.panel import STATIC, TEMPLATES
 from Kekik.panel.simge_uret import uret
 ```
 
+### **[format](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/format)**
+Python, Go ve Bash biçimleyicileri. `uv tool install Kekik` üç komutu kurar; `py_format` pyflakes'i `uvx` ile, `go_format` goimports ya da gofmt'u, `sh_format` shfmt ve shellcheck'i çağırır.
+```bash
+py_format .            # biçimler, düzeltemediğini gösterir
+py_format --check .    # yazmaz, bulgu varsa çıkış 1
+go_format main.go
+sh_format --check .    # Bash betikleri ve kök Makefile
+```
+
 ### **[guncel](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/guncel.py)**
 Sürümsüz bağımlılıkların yeni sürümü (`python -m Kekik.guncel`).
 

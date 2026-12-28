@@ -28,6 +28,7 @@
 | [`Kekik/panel/`](Kekik/panel/README.md) | Yönetim paneli arayüz kiti |
 | `Kekik/search` | Ad listesinde Türkçe arama, sıralama ve yakın yazılış |
 | `Kekik/paket` | Statik dosya derlemesi (esbuild) ve sürüm eki (`?v=`) |
+| `Kekik/format` | `py_format`, `go_format`, `sh_format` biçimleyicileri |
 | `Kekik/standart` | Kod standardı denetimi; depo ayarı kökteki `standart.toml` |
 
 ## Ne yapmak istiyorsan
@@ -37,6 +38,7 @@
 | Projeye ekle | `uv add Kekik`; ek modüller `uv add "Kekik[cache,api]"` ([ekler](https://github.com/keyiflerolsun/Kekik/blob/main/KULLANIM.md#ekler)) |
 | İçe aktar ve kullan | `from Kekik import slugify; slugify("Ömer Faruk")` → `omer-faruk` |
 | Güncelle | `uv lock --upgrade-package Kekik && uv sync` |
+| Biçimleyicileri kur | `uv tool install Kekik` (`py_format`, `go_format`, `sh_format`) |
 | Depoyu kod standardıyla denetle | `python -m Kekik.standart` |
 | Yeni sürüm yayımla | `pyproject.toml`'da sürümü artır, push; PyPI iş akışı yayımlar |
 

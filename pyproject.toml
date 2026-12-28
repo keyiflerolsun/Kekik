@@ -32,6 +32,11 @@ telegram  = ["telethon", "cryptg", "tinydb", "pymongo", "pyyaml", "uvloop"]
 zamanlama = ["apscheduler"]
 search    = ["rapidfuzz"]
 
+[project.scripts]
+py_format = "Kekik.format.python:main"
+go_format = "Kekik.format.go:main"
+sh_format = "Kekik.format.shell:main"
+
 [project.urls]
 Homepage   = "https://github.com/keyiflerolsun/Kekik"
 Repository = "https://github.com/keyiflerolsun/Kekik.git"
