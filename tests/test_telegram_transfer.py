@@ -21,7 +21,7 @@ from tempfile                     import TemporaryDirectory
 from types                        import SimpleNamespace
 from unittest                     import IsolatedAsyncioTestCase, main
 from unittest.mock                import MagicMock, patch
-import asyncio
+import asyncio, time
 
 PART = 512 * 1024
 NOW  = datetime(2027, 1, 1, tzinfo=timezone.utc)
@@ -110,7 +110,12 @@ class TransferTest(IsolatedAsyncioTestCase):
             self.slept.append(seconds)
             await real(0)
 
-        with patch.object(client, "_sender", MagicMock(send=telegram.send)), patch.object(client, "_loop", None), patch("asyncio.sleep", sleep):
+        # Telethon beklemenin bitişini saatle tutar: sahte uyku saati de ilerletir, yoksa parça sonsuza dek yeniden istenir
+        clock = time.time
+
+        waits = patch.multiple("asyncio", sleep=sleep), patch.multiple("time", time=lambda: clock() + sum(self.slept))
+
+        with waits[0], waits[1], patch.object(client, "_sender", MagicMock(send=telegram.send)), patch.object(client, "_loop", None):
             try:
                 return await work(client)
             finally:
@@ -187,7 +192,7 @@ class TransferTest(IsolatedAsyncioTestCase):
     async def test_kopan_ek_baglantinin_parcasi_yeniden_istenir(self):
         for broken in ({2 : 3}, {1 : 1, 2 : 2, 3 : 5}, {1 : 0}, {1 : 0, 2 : 0, 3 : 0}):
             with self.subTest(broken=broken):
-                telegram = Telegram(self.content(40 * PART + 12345), {7 : FloodWaitError(None, capture=1)}, broken)
+                telegram = Telegram(self.content(40 * PART + 12345), {7 : FloodWaitError(None, capture=900)}, broken)
                 path, _  = await self.download_far(telegram)
                 self.assertEqual(path.read_bytes(), telegram.content)
                 self.assertEqual(telegram.count, 41 + 1)
