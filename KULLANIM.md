@@ -19,6 +19,7 @@ Kurulum ve genel bakış [README](README.md)'de.
 | `mcp`       | `Kekik.mcp` | fastmcp |
 | `mail`      | `Kekik.mail` | aiosmtplib |
 | `telegram`  | `Kekik.telegram` | telethon, cryptg, tinydb, pymongo, pyyaml, uvloop |
+| `zamanlama` | `Kekik.telegram.zamanlama` | apscheduler |
 | `search`    | `Kekik.search.suggest` | rapidfuzz |
 | `ses`       | `Kekik.ses_fetis` | SpeechRecognition, PyAudio, beepy, gTTS, playsound3, pydub, ffmpeg-python |
 
