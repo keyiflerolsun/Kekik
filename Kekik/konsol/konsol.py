@@ -85,19 +85,24 @@ class Konsol(Console):
 
     def show(self, view, request=False, when=None, note=None):
         """Terminal görünümü (`log` ve kayıttan yeniden çizen `python -m Kekik.konsol` ortak yolu): soluk mavi zaman damgası, ardından metin.
-        İstek bloğu öteki satırlardan boş satırla ayrılır: istekten önce ve istekten sonraki ilk olaydan önce. Durum süreç başınadır:
-        işçiler aynı terminale yazınca ayrım yer yer kayar. İstek ayrıntıları kendi girintisini (`  │`) taşır; olayın devam satırları
-        damga genişliğinde girintilidir. `note` sağ kenara yaslanır (`SagKenar`)."""
-        if request or self.request:
-            self.print()
-        self.request = request
-        if not isinstance(view, (str, Text)):
-            return self.print(view)
+        İstek bloğu öteki satırlardan boş satırla ayrılır: istekten önce ve istekten sonraki ilk olaydan önce. Boş satır metinle tek
+        yazımda çıkar: ayrı yazılınca aynı terminale yazan süreçlerin satırları araya giriyordu. İstek ayrıntıları kendi
+        girintisini (`  │`) taşır; olayın devam satırları damga genişliğinde girintilidir. `note` sağ kenara yaslanır (`SagKenar`)."""
+        blank, self.request = request or self.request, request
+        with self:  # rich tamponu: içindeki yazımlar çıkışta birlikte basılır.
+            if blank:
+                self.print()
+            if isinstance(view, (str, Text)):
+                self.print(self.stamped(view, request, when, note), soft_wrap=True)
+            else:
+                self.print(view)
+
+    def stamped(self, view, request, when, note):
         shown  = Text.from_markup(view) if isinstance(view, str) else view
         stamp  = Text.assemble((f"[{when or datetime.now():%H:%M:%S}] ", COMMENT))  # `Text(style=)` rengi eklenen renksiz metne de geçerdi.
         indent = "" if request else " " * len(stamp)
         text   = stamp + Text("\n" + indent).join(shown.split("\n", allow_blank=True))
-        self.print(SagKenar(text, note) if note else text, soft_wrap=True)
+        return SagKenar(text, note) if note else text
 
     def log(self, title, fields=None, level="bilgi", prepared=False, color=None, mark=None, note=None):
         """`prepared=True`: başlık hazır markup metindir (istek satırı), alanlar metinden çıkar. `prepared` bir rich nesnesiyse (tablo)

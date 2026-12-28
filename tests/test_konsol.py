@@ -174,6 +174,21 @@ class Konsol(unittest.TestCase):
             self.assertEqual([head[11:] for head in heads], ["● a", "", "GET", "", "● b", "● c", "", "GET", "", "GET"])
             self.assertNotIn("\n\n", (Path(folder) / "konsol.log").read_text("utf-8"))
 
+    def test_istek_tek_yazim(self):
+        # Boş satır ve blok tek yazımda çıkar: birden çok süreç aynı terminale yazarken satırlar birbirinin arasına girmez.
+        with TemporaryDirectory() as folder:
+            code = (
+                REQUEST + "import sys\nfrom Kekik.konsol import konsol\nfrom rich.table import Table\n"
+                "class Sayan:\n    writes = []\n    def write(self, text): self.writes.append(text)\n    def flush(self): pass\n"
+                "konsol.file = Sayan()\n"
+                "konsol.log(line, prepared=True)\nkonsol.log(line, prepared=True)\nkonsol.log('a')\n"
+                "konsol.log(line, prepared=True)\nkonsol.log('b', prepared=Table('x'))\nkonsol.log('c')\n"
+                "print([text.startswith('\\n') for text in Sayan.writes])"
+            )
+            done = run(code, folder)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertEqual(done.stdout.strip(), "[True, True, True, True, True, False]")
+
     def test_istek_gorunumu(self):
         # Başlıkta yöntem, durum, süre, yalnız yol ve sonuç sayısı; ayrıntılar `  │ Etiket : değer`, isteğe bağlı satır yalnız değer varsa.
         # Dosyada renk yok.
