@@ -1,9 +1,9 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-"""Kekik.telegram.uye: zorunlu kanal üyeliği."""
+"""Kekik.telegram.uye: zorunlu kanal üyeliği ve buton matrisi."""
 
 from datetime          import datetime, timezone
-from Kekik.telegram    import kanal_uyesi_mi
+from Kekik.telegram    import data_buttons, kanal_uyesi_mi
 from telethon          import TelegramClient
 from telethon.errors   import FloodWaitError, UserNotParticipantError
 from telethon.sessions import StringSession
@@ -43,6 +43,11 @@ class UyelikTesti(IsolatedAsyncioTestCase):
             yanitlar["GetParticipantRequest"] = FloodWaitError(request=None, capture=900)
             self.assertTrue(await kanal_uyesi_mi(istemci, "KekikKanal", 9))
             konsol.log.assert_called_once()
+
+    def test_veri_butonlari(self):
+        self.assertEqual(data_buttons({}), [])
+        rows = data_buttons({"Bir" : 1, "İki" : "iki", "Üç" : "ü"})
+        self.assertEqual([[(button.text, button.type.data) for button in row] for row in rows], [[("Bir", b"1"), ("İki", b"iki")], [("Üç", "ü".encode())]])
 
 
 if __name__ == "__main__":

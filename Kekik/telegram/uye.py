@@ -117,3 +117,8 @@ def sayfa(liste: list, bas: int, adet: int = 10) -> tuple[list, int]:
 def link_butonlari(butonlar: dict, adet: int = 2) -> list:
     """{metin: url} sözlüğünden URL buton matrisi üretir."""
     return dilimleyici([Button.url(metin, url) for metin, url in butonlar.items()], adet)
+
+
+def data_buttons(butonlar: dict, adet: int = 2) -> list:
+    """{metin: veri} sözlüğünden veri butonu matrisi üretir."""
+    return dilimleyici([Button.inline(metin, str(veri).encode()) for metin, veri in butonlar.items()], adet)

@@ -266,7 +266,7 @@ from Kekik.telegram import Bot
 Bot().calistir()
 ```
 ```python
-from Kekik.telegram import dinle, konum_adresi, link_butonlari
+from Kekik.telegram import data_buttons, dinle, konum_adresi, link_butonlari
 from Kekik.telegram.zamanlama import zamanlayici_bagla
 
 @events.register(events.NewMessage(pattern=bot.komut("ara")))
@@ -285,6 +285,7 @@ yol   = await fast_download(client, mesaj, "film.mp4", progress)  # progress(ine
 dosya = await fast_upload(client, yol, progress)
 await client.send_file(sohbet, dosya)
 ```
+`python -m Kekik.telegram.session` telefonla giriş yapıp `STRING_SESSION` üretir; `API_ID` ve `API_HASH`ı bulunulan dizindeki `AYAR.yml`den okur.
 
 ### **[search](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/search)**
 
