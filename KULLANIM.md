@@ -4,14 +4,12 @@ Kurulum ve genel bakış [README](README.md)'de.
 
 ## Ekler
 
-Çekirdek yalnız `rich` ister; öteki modüller ekiyle kurulur (`uv add "Kekik[cache,ag]"`):
+Çekirdek yalnız `rich` ister; öteki modüller ekiyle kurulur (`uv add "Kekik[cache,api]"`):
 
 | Ek | Modüller | Paketler |
 |---|---|---|
 | `cache`     | `Kekik.cache` | redis |
 | `sifreleme` | `Kekik.Sifreleme` | pycryptodome |
-| `ag`        | `Kekik.Domain2IP`, `Kekik.proxy_ver` | httpx, aiohttp |
-| `indir`     | `Kekik.dosya_indir` | httpx |
 | `tablo`     | `Kekik.list2html` | tabulate |
 | `api`       | `Kekik.api` | fastapi, uvicorn, uvloop, httptools, httpx[http2], user-agents, python-multipart, jinja2, tzdata |
 | `mcp`       | `Kekik.mcp` | fastmcp |
@@ -40,24 +38,6 @@ print(unicode_tr(u"izmir istanbul").title())
 # » İzmir İstanbul
 ```
 
-### **[link_ayikla](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/link_islemleri.py)**
-```python
-from Kekik import link_ayikla
-
-print(link_ayikla("Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent ornare nec turpis at mollis. Aenean iaculis metus libero, a rhoncus justo suscipit quis. Suspendisse sodales ante eros. Curabitur sagittis massa lacus, vel placerat turpis aliquet ac. Nulla porta cursus consequat. Etiam tristique vestibulum maximus. Vestibulum scelerisque vehicula ex, non feugiat eros placerat a. Cras eleifend cursus felis. Nullam pulvinar dictum purus, eu lobortis sapien posuere accumsan. Integer suscipit nisi diam, nec gravida eros malesuada a. Sed vestibulum sollicitudin ex ut volutpat. Phasellus non magna sed neque blandit vestibulum vitae nec ante. https://google.com Proin fringilla ligula nec metus sagittis venenatis."))
-
-# ['https://google.com']
-```
-
-### **[youtube_link_mi](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/link_islemleri.py)**
-```python
-from Kekik import youtube_link_mi
-
-print(youtube_link_mi("https://google.com"))
-
-# False
-```
-
 ### **[okunabilir_byte](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/okunabilir_byte.py)**
 ```python
 from Kekik import okunabilir_byte
@@ -69,102 +49,11 @@ print(okunabilir_byte(132456498564))
 
 ### **[zaman_donustur](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/zaman_donustur.py)**
 ```python
-from Kekik import sure2saniye, zaman_donustur
+from Kekik import zaman_donustur
 
-kac_saniye = sure2saniye("15:23")
-print(kac_saniye)
-# 923
-
-zaman_donustur(kac_saniye)
+zaman_donustur(923)
 # 15 dakika, 23 saniye
 ```
-
-### **[csv2dict](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/csv2dict.py)**
-```python
-from Kekik import csv2dict
-
-print(csv2dict('Config/ALICILAR.csv'))
-
-# [{'mail': 'keyiflerolsun@gmail.com', 'isim': 'Ömer Faruk'}, {'mail': 'bakalim@gmail.com', 'isim': ''}]
-```
-
-### **[dict2csv](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/dict2csv.py)**
-```python
-from Kekik import dict2csv
-
-print(dict2csv('Config/ALICILAR.csv', [{'isim': 'Ömer Faruk', 'soyisim': 'Sancak'}, {'isim': 'Kekik', 'soyisim': 'Akademi'}]))
-
-# True
-```
-
-### **[dosya2set](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/dosya2set.py)**
-```python
-from Kekik import dosya2set
-
-print(dosya2set("_config.yml"))
-
-# {'theme: jekyll-theme-cayman', 'show_downloads: false'}
-```
-
-### **[proxy_ver](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/proxy_ver.py)**
-```python
-from Kekik.proxy_ver import proxy_ver
-
-print(proxy_ver("Proxiler.txt", "requests"))
-
-# {'http': 'http://keyiflerolsun:KekikAkademi@127.0.0.1:3310', 'https': 'http://keyiflerolsun:KekikAkademi@127.0.0.1:3310'}
-
-print(proxy_ver("Proxiler.txt", "aiohttp"))
-
-# ('http://127.0.0.1:3310', BasicAuth(login='keyiflerolsun', password='KekikAkademi', encoding='utf-8'))
-
-print(proxy_ver("proxiler.txt", "selenium"))
-
-# 127.0.0.1:3310:keyiflerolsun:KekikAkademi
-```
-
-### **[Nesne](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/Nesne.py)**
-```python
-from Kekik import Nesne
-
-nesne = Nesne({"Merhaba": "Dünya"})
-
-print(nesne)
-# Nesne(Merhaba=Dünya)
-
-nesne.gorsel(girinti=0, kademe=1)
-'''
-Nesne(
-        Merhaba=...
-)
-'''
-
-print(nesne.Merhaba)
-# Dünya
-```
-
-### **[liste_fetis](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/liste_fetis.py)**
-```python
-from Kekik import liste_fetis
-
-liste = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-
-liste_fetis.n_adete_bol(liste, adet=3)
-# [[1, 4, 7, 10], [2, 5, 8], [3, 6, 9]]
-
-liste_fetis.n_er_hale_getir(liste, adet=3)
-# [[1, 2, 3], [4, 5, 6], [7, 8, 9], [10]]
-```
-
-### **[Domain2IP](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/Domain2IP.py)**
-```python
-from Kekik.Domain2IP import Domain2IP
-
-dm2ip = Domain2IP("soundcloud.com")
-print(dm2ip.bilgi)
-# {'domain': 'soundcloud.com', 'ipler': ['18.238.243.19', '18.238.243.27', '18.238.243.62', '18.238.243.79'], 'subnetler': ['18.238.243.0/25']}
-```
-Terminalde `domain2ip` komutu (`domain_sorgu`) alan adını sorar ve aynı bilgiyi yazar.
 
 ### **[StringCodec](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/Sifreleme/StringCodec.py)**
 ```python
@@ -406,31 +295,6 @@ print(Suggester(adlar).suggest("zanbak"))
 # » [Suggestion(text='zambak', cost=1)]
 ```
 
-### **[dict2json](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/dict2json.py)**
-Sözlüğü JSON listesine ekler, listeyi verilen anahtara göre sıralar; anahtarın değeri listede varsa eklemez ve `False` döner.
-```python
-from Kekik import dict2json
-
-dict2json({"mail": "ali@ornek.com", "isim": "Ali"}, "isim", "kisiler.json")
-# True
-```
-
-### **[satir_ekle, satirlar_ekle, satir_sil](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/txt_fetis.py)**
-```python
-from Kekik import satir_ekle, satirlar_ekle, satir_sil
-
-satir_ekle("veri/liste.txt", "elma")               # klasör yoksa açılır
-satirlar_ekle("veri/liste.txt", ["armut", "kiraz"])
-satir_sil("veri/liste.txt", "armut")               # metnin geçtiği her satırı siler
-```
-
-### **[terminal_baslik](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/terminal_baslik.py)**
-```python
-from Kekik import terminal_baslik
-
-terminal_baslik("Yükleniyor")
-```
-
 ### **[list2html](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/list2html.py)**
 Sözlük listesinden aranabilir, CSV, Excel ve PDF düğmeli HTML tablo sayfası.
 ```python
@@ -439,20 +303,11 @@ from Kekik.list2html import list2html
 sayfa = list2html("Kişiler", [{"isim": "Ali", "yaş": 30}], header="Kişiler")
 ```
 
-### **[dosya_indir](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/dosya_indir.py)**
-```python
-from Kekik.dosya_indir import dosya_indir
-
-dosya_indir("https://ornek.com/dosya.zip")
-```
-
 ## Kökten çıkan adlar
 
 Kök (`from Kekik import …`) yalnız `rich` ile çalışan yardımcıları taşır. Ek paket isteyenler kendi modülünden alınır:
 
 | Eski | Yeni |
 |---|---|
-| `from Kekik import proxy_ver` | `from Kekik.proxy_ver import proxy_ver` |
-| `from Kekik import Domain2IP` | `from Kekik.Domain2IP import Domain2IP` |
 | `from Kekik import list2html` | `from Kekik.list2html import list2html` |
 | `from Kekik import mail_gonder` | `from Kekik.mail import Postaci` |

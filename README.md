@@ -34,10 +34,9 @@
 
 | Amaç | Komut |
 |---|---|
-| Projeye ekle | `uv add Kekik`; ek modüller `uv add "Kekik[cache,ag]"` ([ekler](https://github.com/keyiflerolsun/Kekik/blob/main/KULLANIM.md#ekler)) |
+| Projeye ekle | `uv add Kekik`; ek modüller `uv add "Kekik[cache,api]"` ([ekler](https://github.com/keyiflerolsun/Kekik/blob/main/KULLANIM.md#ekler)) |
 | İçe aktar ve kullan | `from Kekik import slugify; slugify("Ömer Faruk")` → `omer-faruk` |
 | Güncelle | `uv lock --upgrade-package Kekik && uv sync` |
-| Araç olarak kur (domain2ip) | `uv tool install "Kekik[ag]"` |
 | Depoyu kod standardıyla denetle | `python -m Kekik.standart` |
 | Yeni sürüm yayımla | `pyproject.toml`'da sürümü artır, push; PyPI iş akışı yayımlar |
 

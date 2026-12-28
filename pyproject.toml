@@ -24,18 +24,13 @@ dependencies    = ["rich"]
 [project.optional-dependencies]
 cache     = ["redis"]
 sifreleme = ["pycryptodome"]
-ag        = ["httpx", "aiohttp"]
-indir     = ["httpx"]
-tablo     = ["tabulate"]
 api       = ["fastapi", "uvicorn", "uvloop", "httptools", "httpx[http2]", "user-agents", "python-multipart", "jinja2", "tzdata"]
 mcp       = ["fastmcp"]
 mail      = ["aiosmtplib"]
+tablo     = ["tabulate"]
 telegram  = ["telethon", "cryptg", "tinydb", "pymongo", "pyyaml", "uvloop"]
 zamanlama = ["apscheduler"]
 search    = ["rapidfuzz"]
-
-[project.scripts]
-domain2ip = "Kekik.Domain2IP:domain_sorgu"
 
 [project.urls]
 Homepage   = "https://github.com/keyiflerolsun/Kekik"
@@ -48,4 +43,4 @@ build-backend = "hatchling.build"
 
 # Testlerin ek modül bağımlılıkları (uv run kendiliğinden kurar; paketle gitmez).
 [dependency-groups]
-dev = ["fastmcp", "fastapi", "httpx[http2]", "uvicorn", "httptools", "redis", "aiosmtplib", "user-agents", "telethon", "cryptg", "tinydb", "pymongo", "pyyaml", "uvloop", "jinja2", "aiohttp", "apscheduler", "pycryptodome", "pyte", "rapidfuzz"]
+dev = ["fastmcp", "fastapi", "httpx[http2]", "uvicorn", "httptools", "redis", "aiosmtplib", "user-agents", "telethon", "cryptg", "tinydb", "pymongo", "pyyaml", "uvloop", "jinja2", "apscheduler", "pycryptodome", "pyte", "rapidfuzz"]
