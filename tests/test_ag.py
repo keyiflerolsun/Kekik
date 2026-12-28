@@ -2,7 +2,6 @@
 
 """Domain2IP ve dosya_indir: yanıtlar sahte taşımadan gelir, ağa çıkılmaz."""
 
-from Kekik             import dosya_indir as modul
 from Kekik.Domain2IP   import Domain2IP
 from Kekik.dosya_indir import dosya_indir
 from pathlib           import Path
@@ -44,7 +43,7 @@ class IndirmeTesti(TestCase):
 
     def _indir(self, yanit: httpx.Response, ad: str) -> str | None:
         istemci = httpx.Client(transport=httpx.MockTransport(lambda istek: yanit))
-        with patch.object(modul, "stream", istemci.stream):
+        with patch("Kekik.dosya_indir.stream", istemci.stream):
             return dosya_indir("https://ornek.com/veri%20a.zip?x=1", str(self.klasor / ad))
 
     def test_uzanti_adresten_gelir(self):
