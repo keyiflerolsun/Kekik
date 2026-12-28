@@ -242,6 +242,9 @@ Sürümsüz bağımlılıkların yeni sürümü (`python -m Kekik.guncel`).
 FastAPI uygulamalarının ortak çekirdeği.
 ```python
 from Kekik.api import basla, bot_chart, cancel_spawned_tasks, datetime_str, str2datetime, to_usa_time, turkey_date_to_utc
+from Kekik.api import add_security_headers, log_worker_ready
+
+add_security_headers(app, noindex=("/api", "/panel"))  # noindex: arama motoruna kapalı yollar; headers= başlıkları değiştirir
 ```
 
 ### **[mcp](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/mcp)**

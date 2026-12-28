@@ -8,6 +8,8 @@ from uvicorn.supervisors         import Multiprocess
 from Kekik.konsol                import konsol
 from .yayin                      import Signal, CLOSING
 from sys                         import version_info
+from time                        import monotonic
+import os
 
 class HTTP(AutoHTTPProtocol):
     """Kapanışta boştaki bağlantıyı kesmez, son isteğine bırakır. uvicorn boştaki bağlantıyı (yeni kabul edilmiş ya da keep-alive)
@@ -48,6 +50,12 @@ SERVER = {
     "server_header"              : False,
     "proxy_headers"              : False,
 }
+
+
+def log_worker_ready(imported: float, began: float):
+    """`lifespan` kaynaklarını açınca çağrılır. HUP'ta yeni işçi bu satırdan görülür (pid eskisinden farklı); süreler içe aktarma ile
+    kaynakların payını ayırır: `imported` içe aktarmanın, `began` kaynakların başladığı `monotonic()`."""
+    konsol.log("İşçi açıldı", {"pid" : os.getpid(), "içe aktarma" : f"{began - imported:.2f} sn", "kaynaklar" : f"{monotonic() - began:.2f} sn"})
 
 
 def basla(app: str, proje: str, host: str, port: int, workers: int, **options):
