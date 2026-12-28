@@ -5,6 +5,7 @@ from telethon.errors                import UserNotParticipantError
 from telethon.tl.functions.channels import GetParticipantRequest
 from telethon.tl.types              import InlineQueryPeerTypeBotPM, InlineQueryPeerTypeBroadcast, InlineQueryPeerTypeChat, InlineQueryPeerTypeMegagroup, InlineQueryPeerTypePM, InlineQueryPeerTypeSameBotPM
 from Kekik.konsol                   import konsol
+from Kekik.liste_fetis              import n_er_hale_getir
 import re
 
 OZEL, KISI, BOT, GRUP, KANAL = ("💬", "PRIVATE"), ("👤", "KİŞİ"), ("🤖", "BOT"), ("👥", "GRUP"), ("📢", "KANAL")
@@ -104,7 +105,7 @@ def arama_mi(event) -> bool:
 
 def dilimleyici(liste: list, adet: int = 2) -> list:
     """Buton listesini `adet`'lik satırlara böler."""
-    return [liste[i : i + adet] for i in range(0, len(liste), adet)]
+    return n_er_hale_getir(liste, adet)
 
 
 def sayfa(liste: list, bas: int, adet: int = 10) -> tuple[list, int]:
