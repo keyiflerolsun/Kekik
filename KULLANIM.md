@@ -11,17 +11,14 @@ Kurulum ve genel bakış [README](README.md)'de.
 | `cache`     | `Kekik.cache` | redis |
 | `sifreleme` | `Kekik.Sifreleme` | pycryptodome |
 | `ag`        | `Kekik.Domain2IP`, `Kekik.proxy_ver` | httpx, aiohttp |
-| `hwid`      | `Kekik.hwid_kontrol` | requests |
 | `indir`     | `Kekik.dosya_indir` | requests, tqdm |
 | `tablo`     | `Kekik.list2html` | tabulate |
-| `qr`        | `Kekik.qr_ver` | qrcode[pil] |
 | `api`       | `Kekik.api` | fastapi, uvicorn, uvloop, httptools, httpx[http2], user-agents, python-multipart, jinja2, tzdata |
 | `mcp`       | `Kekik.mcp` | fastmcp |
 | `mail`      | `Kekik.mail` | aiosmtplib |
 | `telegram`  | `Kekik.telegram` | telethon, cryptg, tinydb, pymongo, pyyaml, uvloop |
 | `zamanlama` | `Kekik.telegram.zamanlama` | apscheduler |
 | `search`    | `Kekik.search.suggest` | rapidfuzz |
-| `ses`       | `Kekik.ses_fetis` | SpeechRecognition, PyAudio, beepy, gTTS, playsound3, pydub, ffmpeg-python |
 
 ## <img src="https://i.imgur.com/ETZ1ABF.png" height="24" align="center"> Kullanım
 
@@ -82,26 +79,6 @@ zaman_donustur(kac_saniye)
 # 15 dakika, 23 saniye
 ```
 
-### **[qr_ver](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/qr_ver.py)**
-```python
-from Kekik.qr_ver import qr_ver
-
-print(qr_ver("keyiflerolsun"))
-
-
-#   █▀▀▀▀▀█ ▀▀▀▄▀ █▀▀▀▀▀█
-#   █ ███ █ ▀█ ██ █ ███ █
-#   █ ▀▀▀ █ ▄▄▄██ █ ▀▀▀ █
-#   ▀▀▀▀▀▀▀ ▀▄▀ █ ▀▀▀▀▀▀▀
-#   ▀▄█ ▄ ▀█▄▀▄    █▄▄▀ █
-#   ▀▀▄▄██▀█ ▄▄▀██ ▄▀▄▀▄█
-#     ▀  ▀▀▀███ ▄█▄ █ ▄▀▄
-#   █▀▀▀▀▀█ ▀ ▀▄▀▄  ▀▄▀▄▀
-#   █ ███ █  ▄█▄██▄ ▄▀▄
-#   █ ▀▀▀ █ ▀█▀▄██▀ █▄▀▀▀
-#   ▀▀▀▀▀▀▀ ▀ ▀▀▀   ▀▀  ▀
-```
-
 ### **[csv2dict](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/csv2dict.py)**
 ```python
 from Kekik import csv2dict
@@ -144,20 +121,6 @@ print(proxy_ver("Proxiler.txt", "aiohttp"))
 print(proxy_ver("proxiler.txt", "selenium"))
 
 # 127.0.0.1:3310:keyiflerolsun:KekikAkademi
-```
-
-### **[kisi_ver](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/kisi_ver)**
-```python
-from Kekik.kisi_ver import kisi_ver
-import asyncio
-
-print(asyncio.run(kisi_ver("tr")))
-
-# {'isim': 'Selami', 'soyisim': 'Tokatlioğlu', 'kullanici_adi': 'Sela27Toka', 'biyografi': 'En bilge adamlar kendi yönlerini takip ederler.'}
-
-print(asyncio.run(kisi_ver("en")))
-
-# {'isim': 'Laurel', 'soyisim': 'Blake', 'kullanici_adi': 'Laur42Blak', 'biyografi': 'From little acorns mighty oaks do grow.'}
 ```
 
 ### **[Nesne](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/Nesne.py)**
@@ -442,9 +405,6 @@ print(Suggester(adlar).suggest("zanbak"))
 # » [Suggestion(text='zambak', cost=1)]
 ```
 
-### **[ses_fetis](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/ses_fetis.py)**
-Mikrofondan yazıya `ses2yazi(n_saniye)`, ses dosyasından yazıya `dosya2yazi(yol)`, yazıdan ince sesli mp3 `inceses(metin, ad)`.
-
 ### **[dict2json](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/dict2json.py)**
 Sözlüğü JSON listesine ekler, listeyi verilen anahtara göre sıralar; anahtarın değeri listede varsa eklemez ve `False` döner.
 ```python
@@ -478,15 +438,6 @@ from Kekik.list2html import list2html
 sayfa = list2html("Kişiler", [{"isim": "Ali", "yaş": 30}], header="Kişiler")
 ```
 
-### **[hwid_kontrol](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/hwid_kontrol.py)**
-Makinenin donanım kimliği ve bu kimliğin verilen adresteki metinde geçip geçmediği.
-```python
-from Kekik.hwid_kontrol import benim_hwid, hwid_kontrol
-
-benim_hwid()
-hwid_kontrol("https://ornek.com/kimlikler.txt")
-```
-
 ### **[dosya_indir](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/dosya_indir.py)**
 ```python
 from Kekik.dosya_indir import dosya_indir
@@ -503,5 +454,4 @@ Kök (`from Kekik import …`) yalnız `rich` ile çalışan yardımcıları ta�
 | `from Kekik import proxy_ver` | `from Kekik.proxy_ver import proxy_ver` |
 | `from Kekik import Domain2IP` | `from Kekik.Domain2IP import Domain2IP` |
 | `from Kekik import list2html` | `from Kekik.list2html import list2html` |
-| `from Kekik import benim_hwid, hwid_kontrol` | `from Kekik.hwid_kontrol import benim_hwid, hwid_kontrol` |
 | `from Kekik import mail_gonder` | `from Kekik.mail import Postaci` |
