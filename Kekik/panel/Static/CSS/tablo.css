@@ -99,6 +99,8 @@
         flex: 0 0 calc(50% - 6px); align-self: flex-start; min-width: 0; padding: 0; text-align: left; color: var(--kp-metin);
         font-variant-numeric: tabular-nums; overflow-wrap: break-word; order: 3;
     }
+    /* Tek sayıda etiketli alanın sonuncusu yarım satırda kalır; --kp-tek-alan: 100% ilkini tam satıra alır, kalanlar çift dizilir */
+    .kp-tablo tbody tr td:where(:nth-child(2):nth-last-child(odd)) { flex-basis: var(--kp-tek-alan, calc(50% - 6px)); }
     /* Etiketli çiftte sayı da etiketinin altında, solda */
     .kp-tablo:not(.kp-tablo-siki) tbody tr td.kp-sayi { text-align: left; }
     .kp-tablo tbody tr td:first-child { flex: 1 1 0; align-self: center; min-width: 0; order: 0; }

@@ -10,7 +10,7 @@
 .lh-arac { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 14px; }
 .lh-arac .kp-ara { flex: 0 1 320px; }
 /* Tablette ad sütunu kısalır: son sütun kaydırmadan görünür */
-.kp-tablo { --kp-ad-tavan: min(360px, 28cqi); }
+.kp-tablo { --kp-ad-tavan: min(360px, 28cqi); --kp-tek-alan: 100%; }
 .lh-ozet { margin: 0; font-size: var(--kp-boy-2); color: var(--kp-metin-3); }
 .lh-sirala { display: none; }
 /* Sıralama düğmesi sütun başlığının kendisidir; ok yalnız sıralı sütunda dolu */
