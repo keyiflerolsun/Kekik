@@ -2,55 +2,26 @@
 
 from pathlib import Path
 
-def satir_ekle(dosya_adi:str, eklenecek_metin:str):
-    """İstenen Dosyanın Sonuna Verilen Metni Satır Olarak Ekler"""
+def satir_ekle(dosya_adi: str, eklenecek_metin: str) -> None:
+    """İstenen dosyanın sonuna verilen metni satır olarak ekler; klasör yoksa açılır."""
+    satirlar_ekle(dosya_adi, [eklenecek_metin])
 
-    # Dizin / Altdizin Yoksa Oluştur
-    dizin = "/".join(dosya_adi.split("/")[:-1]) + "/"
-    Path(dizin).mkdir(parents=True, exist_ok=True)
+def satirlar_ekle(dosya_adi: str, eklenecek_metinler: list[str]) -> None:
+    """İstenen dosyanın sonuna verilen listeyi satır satır ekler; klasör yoksa açılır."""
+    yol = Path(dosya_adi)
+    yol.parent.mkdir(parents=True, exist_ok=True)
 
-    # Dosyayı ekleme ve okuma modunda açın ('a+')
-    with open(dosya_adi, "a+", encoding="utf-8") as dosya:
+    with yol.open("a+b") as dosya:
+        # Dolu dosyanın son satırı kapanmamışsa önce o kapanır
+        if eklenecek_metinler and dosya.tell():
+            dosya.seek(-1, 2)
+            if dosya.read(1) != b"\n":
+                dosya.write(b"\n")
 
-        dosya.seek(0)                       # Okuma imlecini dosyanın başına taşıyın
+        dosya.write("\n".join(eklenecek_metinler).encode("utf-8"))
 
-        veri = dosya.read(100)              # Dosya boş değilse '\n' ekleyin
-        if len(veri) > 0:
-            dosya.write("\n")
-
-        dosya.write(eklenecek_metin)        # Dosyanın sonuna metin ekle
-
-def satirlar_ekle(dosya_adi:str, eklenecek_metinler:list):
-    """İstenen Dosyanın Sonuna Verilen Listeyi Satır Satır Ekler"""
-
-    # Dizin / Altdizin Yoksa Oluştur
-    dizin = "/".join(dosya_adi.split("/")[:-1]) + "/"
-    Path(dizin).mkdir(parents=True, exist_ok=True)
-
-    # Dosyayı ekleme ve okuma modunda açın ('a+')
-    with open(dosya_adi, "a+", encoding="utf-8") as dosya:
-
-        dosya.seek(0)                       # Okuma imlecini dosyanın başına taşıyın
-
-        veri       = dosya.read(100)  # Dosyanın boş olup olmadığını kontrol edin
-        satir_atla = len(veri) > 0
-        for satir in eklenecek_metinler:  # Listedeki her elemanı gez
-            if satir_atla:  # Dosya boş değilse, ilk satırın başına '\n' ekleyin
-                dosya.write("\n")
-            else:  # diğer satırlar her zaman satır eklemeden önce '\n' ekler
-                satir_atla = True
-
-            dosya.write(satir)              # Dosyanın sonuna eleman ekle
-
-def satir_sil(dosya:str, metin:str) -> None:
-    """İlgili Metnin Geçtiği Satırı İstenen Dosyanın İçerisinden Siler"""
-
-    # Dosyayı yeniden yazılabilir modunda açın ('r+')
-    with open(dosya, "r+", encoding="utf-8") as dosya:
-        satirlar = dosya.readlines()            # Satırları liste olarak alın
-        dosya.seek(0)                           # Okuma imlecini dosyanın başına taşıyın
-        for satir in satirlar:  # Satırları gezin
-            if metin not in satir and \
-                satir !='\n':                   # Eğer metin satır içinde geçmiyorsa ve \n Değilse
-                dosya.write(satir)              # Dosyaya ekleyin
-        dosya.truncate()                        # Var olan dosyadakiş tüm verileri silin
+def satir_sil(dosya: str, metin: str) -> None:
+    """Metnin geçtiği satırları ve boş satırları dosyadan siler."""
+    yol      = Path(dosya)
+    satirlar = yol.read_text(encoding="utf-8").splitlines(keepends=True)
+    yol.write_text("".join(satir for satir in satirlar if metin not in satir and satir != "\n"), encoding="utf-8")

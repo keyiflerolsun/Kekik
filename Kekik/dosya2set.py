@@ -1,9 +1,10 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-from os.path import isfile
+from pathlib import Path
 
-def dosya2set(dosya_yolu:str) -> set[str] | None:
+def dosya2set(dosya_yolu: str) -> set[str] | None:
+    """Dosyanın boş olmayan satırları; dosya yoksa ya da okunamıyorsa `None`."""
     try:
-        return {satir.strip().replace("\n", "") for satir in open(dosya_yolu, "r", encoding="utf-8") if satir.strip()} if isfile(dosya_yolu) else None
-    except Exception:
+        return {satir.strip() for satir in Path(dosya_yolu).read_text(encoding="utf-8").split("\n") if satir.strip()}
+    except (OSError, TypeError, ValueError):
         return None

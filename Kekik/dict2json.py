@@ -1,8 +1,9 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-import os, json
+from pathlib import Path
+import json
 
-def dict2json(sozluk:dict, liste_key:str, dosya_adi:str) -> bool:
+def dict2json(sozluk: dict, liste_key: str, dosya_adi: str) -> bool:
     """
     Verilen `sözlük` tipli veriyi ilgili `anahtar`a göre `hedef dosya`ya yazar.
 
@@ -30,18 +31,13 @@ def dict2json(sozluk:dict, liste_key:str, dosya_adi:str) -> bool:
     -----
         >>> bool
     """
-    veriler = []
-    if os.path.isfile(dosya_adi):
-        with open(dosya_adi, encoding="utf-8") as gelen_json:
-            veriler = json.load(gelen_json)
+    yol     = Path(dosya_adi)
+    veriler = json.loads(yol.read_text(encoding="utf-8")) if yol.is_file() else []
+    if any(kisi[liste_key] == sozluk[liste_key] for kisi in veriler):
+        return False
 
-        if sozluk[liste_key] in [kisi[liste_key] for kisi in veriler]:
-            return False
-
-    essiz = [dict(ogeler) for ogeler in {tuple(kisi.items()) for kisi in [*veriler, sozluk]}]
     # Metin dosya açılmadan önce hazırlanır: JSON'a çevrilemeyen değerde eski kayıtlar silinmez
-    metin = json.dumps(sorted(essiz, key=lambda kisi: kisi[liste_key]), indent=2, ensure_ascii=False)
-    with open(dosya_adi, mode="w", encoding="utf-8") as dosya:
-        dosya.write(metin)
+    metin = json.dumps(sorted([*veriler, sozluk], key=lambda kisi: kisi[liste_key]), indent=2, ensure_ascii=False)
+    yol.write_text(metin, encoding="utf-8")
 
     return True

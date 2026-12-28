@@ -1,16 +1,17 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-from pathlib import Path
 from csv     import DictWriter
+from pathlib import Path
 
-def dict2csv(dosya_adi:str, veriler:list[dict]) -> bool:
-    # * CSV Kaydet
-    dizin = "/".join(dosya_adi.split("/")[:-1]) + "/"
-    Path(dizin).mkdir(parents=True, exist_ok=True)
-    with open(dosya_adi, "w+", encoding="utf-8") as dosya:
-        csv = DictWriter(dosya, fieldnames=veriler[0].keys(), lineterminator="\n")
-        csv.writeheader()
-        for veri in veriler:
-            csv.writerow(veri)
+def dict2csv(dosya_adi: str, veriler: list[dict]) -> bool:
+    """Sözlükleri CSV'ye yazar; başlıklar ilk sözlüğün anahtarlarıdır. Klasör yoksa açılır, veri yoksa dosya boş kalır."""
+    yol = Path(dosya_adi)
+    yol.parent.mkdir(parents=True, exist_ok=True)
+
+    with yol.open("w", encoding="utf-8", newline="") as dosya:
+        if veriler:
+            csv = DictWriter(dosya, fieldnames=veriler[0].keys(), lineterminator="\n")
+            csv.writeheader()
+            csv.writerows(veriler)
 
     return True
