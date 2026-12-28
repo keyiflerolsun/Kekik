@@ -48,7 +48,7 @@
 
 ## 🌐 Telif Hakkı ve Lisans
 
-* *Copyright (C) 2023 by* [keyiflerolsun](https://github.com/keyiflerolsun) ❤️️
+* *Copyright (C) 2027 by* [keyiflerolsun](https://github.com/keyiflerolsun) ❤️️
 * [GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007](https://github.com/keyiflerolsun/Kekik/blob/main/LICENSE) *Koşullarına göre lisanslanmıştır..*
 
 ## ♻️ İletişim
