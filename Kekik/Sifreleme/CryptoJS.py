@@ -1,87 +1,46 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
+from base64        import b64decode, b64encode
 from Crypto.Cipher import AES
-from Crypto.Random import get_random_bytes
-import hashlib, base64
+from hashlib       import md5
+from os            import urandom
 
 class CryptoJS:
-    """
-    Paroladan türetilmiş anahtar ile AES/CBC/PKCS7Padding şifreleme ve şifre çözme işlemleri için bir sınıf.
-    CryptoJS AES yöntemine uygundur.
-    ! » https://gist.github.com/thackerronak/554c985c3001b16810af5fc0eb5c358f
-    """
-    KEY_SIZE    = 32
-    IV_SIZE     = 16
-    HASH_CIPHER = "AES/CBC/PKCS7Padding"
-    AES_MODE    = AES.MODE_CBC
-    KDF_DIGEST  = "md5"
-    APPEND      = b"Salted__"
+    """CryptoJS'in parolayla AES çıktısı (AES/CBC/PKCS7): `Salted__` + tuz + şifreli metin, Base64.
+    ! » https://gist.github.com/thackerronak/554c985c3001b16810af5fc0eb5c358f"""
 
     @staticmethod
-    def evp_kdf(password, salt, key_size=32, iv_size=16, iterations=1, hash_algorithm="md5"):
-        """Paroladan Anahtar ve IV oluşturmak için bir KDF fonksiyonu."""
-        target_key_size = key_size + iv_size
-        derived_bytes   = b""
-        block           = None
+    def evp_kdf(password: bytes, salt: bytes, key_size: int = 32, iv_size: int = 16) -> tuple[bytes, bytes]:
+        """Paroladan anahtar ve IV türetir (OpenSSL EVP_BytesToKey, MD5)."""
+        derived = block = b""
+        while len(derived) < key_size + iv_size:
+            block       = md5(block + password + salt).digest()
+            derived += block
 
-        while len(derived_bytes) < target_key_size:
-            hasher = hashlib.new(hash_algorithm)
-            if block:
-                hasher.update(block)
-
-            hasher.update(password)
-            hasher.update(salt)
-            block = hasher.digest()
-
-            for _ in range(1, iterations):
-                block = hashlib.new(hash_algorithm, block).digest()
-
-            derived_bytes += block
-
-        return derived_bytes[:key_size], derived_bytes[key_size:key_size + iv_size]
+        return derived[:key_size], derived[key_size:key_size + iv_size]
 
     @staticmethod
-    def encrypt(password, plain_text):
-        """Verilen metni AES/CBC/PKCS7Padding şifreleme yöntemi ile şifreler."""
-        salt    = CryptoJS.generate_salt(8)
-        key, iv = CryptoJS.evp_kdf(password.encode("utf-8"), salt, key_size=CryptoJS.KEY_SIZE, iv_size=CryptoJS.IV_SIZE)
+    def seal(password: str, plain_text: str, salt: bytes) -> tuple[bytes, bytes]:
+        """(şifreli metin, IV)"""
+        key, iv = CryptoJS.evp_kdf(password.encode("utf-8"), salt)
+        text   = plain_text.encode("utf-8")
+        padding   = AES.block_size - len(text) % AES.block_size
 
-        cipher      = AES.new(key, CryptoJS.AES_MODE, iv)
-        cipher_text = cipher.encrypt(CryptoJS._pad(plain_text.encode("utf-8")))
-
-        # Create CryptoJS-like encrypted output
-        encrypted_data = CryptoJS.APPEND + salt + cipher_text
-
-        return base64.b64encode(encrypted_data).decode("utf-8")
+        return AES.new(key, AES.MODE_CBC, iv).encrypt(text + bytes([padding]) * padding), iv
 
     @staticmethod
-    def decrypt(password, cipher_text):
-        """Verilen şifreli metni AES/CBC/PKCS7Padding şifreleme yöntemi ile çözer."""
-        ct_bytes          = base64.b64decode(cipher_text)
-        salt              = ct_bytes[8:16]
-        cipher_text_bytes = ct_bytes[16:]
+    def open(password: str, cipher_text: bytes, salt: bytes) -> str:
+        key, iv = CryptoJS.evp_kdf(password.encode("utf-8"), salt)
+        text   = AES.new(key, AES.MODE_CBC, iv).decrypt(cipher_text)
 
-        key, iv = CryptoJS.evp_kdf(password.encode("utf-8"), salt, key_size=CryptoJS.KEY_SIZE, iv_size=CryptoJS.IV_SIZE)
-
-        cipher     = AES.new(key, CryptoJS.AES_MODE, iv)
-        plain_text = cipher.decrypt(cipher_text_bytes)
-
-        return CryptoJS._unpad(plain_text).decode("utf-8")
+        return text[:-text[-1]].decode("utf-8")
 
     @staticmethod
-    def _pad(s):
-        """Veriyi AES blok boyutuna göre doldurur (PKCS7)."""
-        block_size = AES.block_size
-        padding    = block_size - len(s) % block_size
-
-        return s + bytes([padding] * padding)
+    def encrypt(password: str, plain_text: str) -> str:
+        salt = urandom(8)
+        return b64encode(b"Salted__" + salt + CryptoJS.seal(password, plain_text, salt)[0]).decode("ascii")
 
     @staticmethod
-    def _unpad(s):
-        """Dolguyu kaldırır (PKCS7)."""
-        return s[:-ord(s[-1:])]
-
-    @staticmethod
-    def generate_salt(length):
-        """Belirtilen uzunlukta rastgele bir tuz oluşturur."""
-        return get_random_bytes(length)
+    def decrypt(password: str, cipher_text: str) -> str:
+        data = b64decode(cipher_text)
+        return CryptoJS.open(password, data[16:], data[8:16])
