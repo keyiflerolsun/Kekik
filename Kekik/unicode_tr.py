@@ -1,35 +1,26 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
+import re
+
+HARFLER = re.compile(r"[^\W\d_]+")
+BUYUK   = str.maketrans("ıi", "Iİ")
+KUCUK   = str.maketrans("Iİ", "ıi")
+
 class unicode_tr(str):
-    CHARMAP = {
-        "to_upper" : {
-            u"ı": u"I",
-            u"i": u"İ",
-        },
-        "to_lower" : {
-            u"I": u"ı",
-            u"İ": u"i",
-        }
-    }
+    """Büyük ve küçük harf çevirisi Türkçe olan metin: "i" ↔ "İ", "ı" ↔ "I"."""
 
     def lower(self):
-        for key, value in self.CHARMAP.get("to_lower").items():
-            self = self.replace(key, value)
-
-        return unicode_tr(str.lower(self))
+        return unicode_tr(str.lower(self.translate(KUCUK)))
 
     def upper(self):
-        for key, value in self.CHARMAP.get("to_upper").items():
-            self = self.replace(key, value)
-
-        return unicode_tr(str.upper(self))
+        return unicode_tr(str.upper(self.translate(BUYUK)))
 
     def replace(self, *args, **kwargs):
-        return unicode_tr(str.replace(self, args[0], args[1]))
+        return unicode_tr(str.replace(self, *args, **kwargs))
 
     def capitalize(self):
-        first, rest = self[0], self[1:]
-        return unicode_tr(unicode_tr(first).upper() + unicode_tr(rest).lower())
+        return unicode_tr(unicode_tr(self[:1]).upper() + unicode_tr(self[1:]).lower())
 
     def title(self):
-        return unicode_tr(" ".join(map(lambda x: unicode_tr(x).capitalize(), self.split())).title())
+        # Harf dizisi başına: "anti-ilaç" → "Anti-İlaç"
+        return unicode_tr(HARFLER.sub(lambda dizi: dizi[0][0].translate(BUYUK).title() + dizi[0][1:], " ".join(self.lower().split())))
