@@ -26,6 +26,7 @@
 | `Kekik/` | Modüller; ekler ve her modülün örneği [KULLANIM.md](https://github.com/keyiflerolsun/Kekik/blob/main/KULLANIM.md)'de |
 | `Kekik/api`, `Kekik/mcp`, `Kekik/telegram`, `Kekik/mail` | Uygulama iskeletleri (FastAPI, MCP, Telegram botu, posta) |
 | [`Kekik/panel/`](Kekik/panel/README.md) | Yönetim paneli arayüz kiti |
+| `Kekik/search` | Ad listesinde Türkçe arama, sıralama ve yakın yazılış |
 | `Kekik/paket` | Statik dosya derlemesi (esbuild) ve sürüm eki (`?v=`) |
 | `Kekik/standart` | Kod standardı denetimi; depo ayarı kökteki `standart.toml` |
 

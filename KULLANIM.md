@@ -19,6 +19,7 @@ Kurulum ve genel bakış [README](README.md)'de.
 | `mcp`       | `Kekik.mcp` | fastmcp |
 | `mail`      | `Kekik.mail` | aiosmtplib |
 | `telegram`  | `Kekik.telegram` | telethon, cryptg, tinydb, pymongo, pyyaml, uvloop |
+| `search`    | `Kekik.search.suggest` | rapidfuzz |
 | `ses`       | `Kekik.ses_fetis` | SpeechRecognition, PyAudio, beepy, gTTS, playsound3, pydub, ffmpeg-python |
 
 ## <img src="https://i.imgur.com/ETZ1ABF.png" height="24" align="center"> Kullanım
@@ -417,6 +418,25 @@ from Kekik.telegram import fast_download, fast_upload
 yol   = await fast_download(client, mesaj, "film.mp4", progress)  # progress(inen, toplam); yarıda kalırsa dosya bırakmaz
 dosya = await fast_upload(client, yol, progress)
 await client.send_file(sohbet, dosya)
+```
+
+### **[search](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/search)**
+
+Ad listesinde Türkçe harf ayırmadan arar, sonuçları sıralar, sonuçsuz aramaya yakın yazılış önerir.
+
+```python
+from Kekik.search         import fold, lower, words, matcher, ranker
+from Kekik.search.suggest import Suggester, Suggestion
+
+adlar = ["Kürk Mantolu Madonna", "Maskurk", "Vadideki Zambak"]
+bulur = matcher("kurk")
+sira  = ranker("kurk")
+
+print(sorted((ad for ad in adlar if bulur(fold(ad))), key=lambda ad: sira(ad, fold(ad))))
+# » ['Kürk Mantolu Madonna', 'Maskurk']
+
+print(Suggester(adlar).suggest("zanbak"))
+# » [Suggestion(text='zambak', cost=1)]
 ```
 
 ### **[ses_fetis](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/ses_fetis.py)**

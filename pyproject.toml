@@ -34,6 +34,7 @@ mcp       = ["fastmcp"]
 mail      = ["aiosmtplib"]
 telegram  = ["telethon", "cryptg", "tinydb", "pymongo", "pyyaml", "uvloop"]
 zamanlama = ["apscheduler"]
+search    = ["rapidfuzz"]
 ses       = ["SpeechRecognition", "PyAudio", "beepy", "gTTS", "playsound3", "pydub", "ffmpeg-python"]
 
 [project.scripts]
@@ -50,4 +51,4 @@ build-backend = "hatchling.build"
 
 # Testlerin ek modül bağımlılıkları (uv run kendiliğinden kurar; paketle gitmez).
 [dependency-groups]
-dev = ["fastmcp", "fastapi", "httpx[http2]", "uvicorn", "httptools", "redis", "aiosmtplib", "user-agents", "telethon", "cryptg", "tinydb", "pymongo", "pyyaml", "uvloop", "jinja2", "aiohttp", "apscheduler", "pycryptodome", "pyte"]
+dev = ["fastmcp", "fastapi", "httpx[http2]", "uvicorn", "httptools", "redis", "aiosmtplib", "user-agents", "telethon", "cryptg", "tinydb", "pymongo", "pyyaml", "uvloop", "jinja2", "aiohttp", "apscheduler", "pycryptodome", "pyte", "rapidfuzz"]
