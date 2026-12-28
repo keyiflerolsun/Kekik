@@ -1,8 +1,11 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-"""Büyük dosyanın Telegram'dan hızlı inmesi ve yüklenmesi: telethon parçaları sırayla ister, burada aynı bağlantıda birkaç parça birden yoldadır."""
+"""Büyük dosyanın Telegram'dan hızlı inmesi ve yüklenmesi: telethon parçaları sırayla ister, burada birkaç parça birden yoldadır. Başka veri
+merkezindeki dosyada her parça ayrı bağlantıdan gelir."""
 
+from telethon                     import TelegramClient
 from telethon.errors              import FloodPremiumWaitError, FloodWaitError
+from telethon.network             import MTProtoSender
 from telethon.tl.functions.upload import SaveBigFilePartRequest
 from telethon.tl.types            import InputFileBig
 from inspect                      import isawaitable
@@ -28,14 +31,19 @@ async def fast_download(client, message, path, progress=None) -> Path:
         with open(partial, "wb") as file:
 
             async def fetch(offset: int) -> None:
-                async with client.iter_download(message, offset=offset, limit=1, request_size=PART) as chunks:
+                async with source.iter_download(message, offset=offset, limit=1, request_size=PART) as chunks:
                     data = b"".join([chunk async for chunk in chunks])
                 if len(data) != min(PART, size - offset):
                     raise OSError(f"dosya eksik indi: {offset}. bayttan sonra {len(data)} bayt geldi")
                 file.seek(offset)
                 file.write(data)
 
-            await in_parts(size, fetch, progress)
+            if message.document.dc_id == client.session.dc_id:
+                source = client
+                await in_parts(size, fetch, progress)
+            else:
+                async with Connections(client, message.document.dc_id, min(PARALLEL, -(-size // PART))) as source:
+                    await in_parts(size, fetch, progress)
         return partial.replace(path)
     finally:
         partial.unlink(missing_ok=True)
@@ -58,6 +66,69 @@ async def fast_upload(client, path, progress=None):
 
         await in_parts(size, send, progress)
     return InputFileBig(file_id, count, path.name)
+
+
+class Connections:
+    """Başka veri merkezine aynı anda birkaç bağlantı. İndirmeyi telethon'un kendi kodu yürütür, bu sınıf istemcinin yerine geçip her parçaya
+    boştaki bağlantıyı verir. telethon o merkeze tek bağlantı açar; paket kaybeden uzak yolda tek bağlantı 0,2, dördü 3,3 MB/sn indirdi,
+    sekizi fazlasını vermedi. İlk bağlantı telethon'undur, ötekiler onun anahtarını kullanır ve iş bitince kapanır."""
+
+    def __init__(self, client, dc_id: int, count: int):
+        self.client, self.dc_id, self.count = client, dc_id, count
+        self.extra = []
+        self.free  = asyncio.Queue()
+
+    def __getattr__(self, name):
+        return getattr(self.client, name)
+
+    async def __aenter__(self):
+        self.main = await self.client._borrow_exported_sender(self.dc_id)
+        self.free.put_nowait(self.main)
+        try:
+            await asyncio.gather(*(self._open() for _ in range(self.count - 1)))
+        except BaseException:
+            await self.__aexit__()
+            raise
+        return self
+
+    async def __aexit__(self, *_):
+        try:
+            await asyncio.gather(*(sender.disconnect() for sender in self.extra), return_exceptions=True)
+        finally:
+            await self.client._return_exported_sender(self.main)
+
+    async def _open(self) -> None:
+        client, dc = self.client, await self.client._get_dc(self.dc_id)
+        sender     = MTProtoSender(self.main.auth_key, loggers=client._log)
+        self.extra.append(sender)
+        try:
+            await sender.connect(client._connection(dc.ip_address, dc.port, dc.id, loggers=client._log, proxy=client._proxy, local_addr=client._local_addr))
+        except Exception:  # Ek bağlantı açılmazsa dosya kalanlarla iner
+            return
+        self.free.put_nowait(sender)
+
+    def iter_download(self, *args, **kwargs):
+        return TelegramClient.iter_download(self, *args, **kwargs)
+
+    def _iter_download(self, *args, **kwargs):
+        return TelegramClient._iter_download(self, *args, **kwargs)
+
+    async def _borrow_exported_sender(self, dc_id: int):
+        return await (self.free.get() if dc_id == self.dc_id else self.client._borrow_exported_sender(dc_id))
+
+    async def _return_exported_sender(self, sender) -> None:
+        if sender is not self.main and sender not in self.extra:
+            await self.client._return_exported_sender(sender)
+        elif sender is self.main or sender.is_connected():
+            self.free.put_nowait(sender)
+
+    async def _call(self, sender, request):
+        try:
+            return await self.client._call(sender, request)
+        except Exception:
+            if sender not in self.extra or sender.is_connected():
+                raise
+            return await self.client._call(self.main, request)  # Ek bağlantı koptu: parçası telethon'un bağlantısından yeniden istenir
 
 
 async def in_parts(size: int, work, progress) -> None:
