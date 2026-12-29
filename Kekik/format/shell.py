@@ -13,7 +13,7 @@ SHEBANG    = re.compile(r"#!\s*/(?:usr/)?bin/(?:env +)?(?:ba)?sh\b")
 SKIP_DIRS  = {".git", ".venv", "vendor", "node_modules", "plasmoids"}
 FILE_LIMIT = 500
 
-STYLE_URL  = "https://raw.githubusercontent.com/keyiflerolsun/.dotfiles/main/.dots/.local/lib/KekikStil.sh"
+STYLE_URL  = "https://raw.githubusercontent.com/keyiflerolsun/.dotfiles/master/.dots/.local/lib/KekikStil.sh"
 TARGET     = re.compile(r"^([^\s:#=.]+(?: [^\s:#=.]+)*):(?!=)(.*)$")
 MAKE_LINES = ("SHELL         := /bin/bash", ".SHELLFLAGS   := -euo pipefail -c", ".DEFAULT_GOAL := help", ".ONESHELL:")
 
