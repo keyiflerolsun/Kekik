@@ -20,7 +20,7 @@ Kurulum ve genel bakış [README](README.md)'de.
 
 ## <img src="https://i.imgur.com/ETZ1ABF.png" height="24" align="center"> Kullanım
 
-### **[slugify](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/slugify.py)**
+### **[slugify](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/slugify.py)**
 ```python
 from Kekik import slugify
 
@@ -29,7 +29,7 @@ print(slugify("Ömer Faruk Sancak"))
 # » omer-faruk-sancak
 ```
 
-### **[unicode_tr](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/unicode_tr.py)**
+### **[unicode_tr](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/unicode_tr.py)**
 ```python
 from Kekik import unicode_tr
 
@@ -38,7 +38,7 @@ print(unicode_tr(u"izmir istanbul").title())
 # » İzmir İstanbul
 ```
 
-### **[okunabilir_byte](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/okunabilir_byte.py)**
+### **[okunabilir_byte](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/okunabilir_byte.py)**
 ```python
 from Kekik import okunabilir_byte
 
@@ -47,7 +47,7 @@ print(okunabilir_byte(132456498564))
 # 123.36 GB
 ```
 
-### **[zaman_donustur](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/zaman_donustur.py)**
+### **[zaman_donustur](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/zaman_donustur.py)**
 ```python
 from Kekik import zaman_donustur
 
@@ -55,7 +55,7 @@ zaman_donustur(923)
 # 15 dakika, 23 saniye
 ```
 
-### **[StringCodec](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/Sifreleme/StringCodec.py)**
+### **[StringCodec](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/Sifreleme/StringCodec.py)**
 ```python
 import re, json
 from Kekik.Sifreleme import StringCodec
@@ -81,7 +81,7 @@ print(StringCodec.b64url_encode(b"merhaba"))      # bWVyaGFiYQ
 print(StringCodec.b64url_decode("bWVyaGFiYQ"))    # b'merhaba'
 ```
 
-### **[AESManager](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/Sifreleme/AESManager.py)**
+### **[AESManager](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/Sifreleme/AESManager.py)**
 ```python
 import re, json
 from Kekik.Sifreleme import AESManager
@@ -100,7 +100,7 @@ print(json.loads(AESManager.decrypt(be_player_data, be_player_pass).replace("\\"
 # {'schedule': {'client': 'vast', 'schedule': [{'offset': 'pre', 'tag': ' https://v.adserve.tv/pg/vast.xml', 'skipoffset': '10', 'skipmessage': '{{LANG Skip_Ad}} XX'}]}, 'adsecond': 0, 'bannerad': None, 'title': 'Doraemon', 'description': '1.Sezon 13.Bu00f6lu00fcm', 'video_location': 'https://mucize.online/list/M2EyVVE0elFFTnRIWXFWOHpwenJIUkdyU29Rclg1aEwvc0Q0dE4zajRQa3I2Yi95TVpWbG41T21aTFQ4TnlKUDVCVkUvVFpBMjl3NG94OHhWaWYzZlVCdStSczRXd0FZRUpmSWQraDZjMGZNQTZqY1FOMWhYRUZqZFF2NC9sMlQ5N2JnKzdtTGpKNFdTK2hBSmM1a3JPWitpMkdlVXlRUjMzeG5TbUhxOU44PQ==', 'images': 'https://mucize.online/upload/photos/2023/12/66dfa35da16bb3dab97a866ac31cca239wLRrDBRGtCD68BRF7BsD0RHHQ3.jpg', 'watermark': 'themes/dosyaload/img/logoo.png', 'link': None, 'vast': 'off', 'dwlink': 'https://mucize.online/download/3302', 'exit': False, 'intro': '', 'outro': None, 'video_id': 3302, 'siteurl': None, 'urls': None, 'referer': 'cizgimax.online', 'sitex': ['https://hls.bepeak.net', 'http://localhost'], 'dws': False, 'download': False}
 ```
 
-### **[Packer](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/Sifreleme/Packer.py)**
+### **[Packer](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/Sifreleme/Packer.py)**
 ```python
 import re
 from Kekik.Sifreleme import Packer
@@ -122,7 +122,7 @@ while Packer.detect_packed(veri):
     veri = Packer.unpack(veri)
 ```
 
-### **[CryptoJS](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/Sifreleme/CryptoJS.py)**
+### **[CryptoJS](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/Sifreleme/CryptoJS.py)**
 ```python
 import re
 from Kekik.Sifreleme import CryptoJS
@@ -138,7 +138,7 @@ print(CryptoJS.decrypt(cryptPass, cryptData))
 # <!doctypehtml><meta charset=utf-8><meta content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"name=viewport><meta content=noindex name=robots><title>MolySTREAM</title><style>body,html{background:#000;width:100%;height:100%}*{margin:0;padding:0}#sheplayer{width:100%!important;height:100%!important;z-index:9}</style><style>#playSheila{display:none;position:fixed;width:100%;height:100%;z-index:8;background:#000;background-image:url(https://www.molystream.net/obilet.png);background-size:100% 100%}.playSheilaBtn{position:absolute;background:#000;color:#fff;padding:1em;left:50%;top:50%;transform:translate(-50%,-50%);font-family:Arial;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer}@media only screen and (max-width:600px){.playSheilaBtn{top:60%}}#sheila{background:#000;color:#fff;position:fixed;width:100%;height:100%;z-index:7}.sheilaBtns{height:100%;width:100%;display:flex;align-items:center;justify-content:center;text-align:center}.playBtnSheila{display:flex;flex-direction:column;align-items:center;padding:0 2em;text-align:center;font-family:Arial;cursor:pointer}.playBackBtnSheila{display:flex;flex-direction:column;align-items:center;padding:0 2em;text-align:center;font-family:Arial;cursor:pointer}.sheilaBtns span{padding:1em 0}.sheilaBtns img{width:50px;height:50px}</style><div id=playSheila><div class=playSheilaBtn onclick=load()>Videoyu Başlat</div></div><div id=sheila></div><div id=sheplayer></div><div style=display:none><div class="jw-reset jw-button-color jw-icon jw-icon-rewind jw-icon-inline"aria-label="10 Saniye İleri Sar"role=button tabindex=0 id=icon-forward-desktop><svg class="jw-svg-icon jw-svg-icon-rewind"focusable=false viewBox="0 0 240 240"xmlns=http://www.w3.org/2000/svg><path d=M193.14,131.08a21.57,21.57,0,0,0-17.7-10.6,21.58,21.58,0,0,0-17.7,10.6,44.77,44.77,0,0,0,0,46.3,21.63,21.63,0,0,0,17.7,10.6,21.61,21.61,0,0,0,17.7-10.6A44.77,44.77,0,0,0,193.14,131.08Zm-17.7,47.2c-7.8,0-14.4-11-14.4-24.1s6.6-24.1,14.4-24.1,14.4,11,14.4,24.1S183.34,178.28,175.44,178.28ZM132,188V137l-4.8,4.8-6.8-6.8,13-13a4.8,4.8,0,0,1,8.2,3.4v62.7ZM30.89,52.88H161V33.58c0-5.3,3.6-7.2,8-4.3l41.8,27.9a5.8,5.8,0,0,1,2.7,2.7,6,6,0,0,1-2.7,8L169,95.78c-4.4,2.9-8,1-8-4.3V72.18H45.29v96.4h48.2v19.3H30.79a4.88,4.88,0,0,1-4.8-4.8V57.78A5,5,0,0,1,30.89,52.88Z></path></svg><div class="jw-reset-text jw-tooltip jw-tooltip-forward"dir=auto><div class=jw-text>10 Saniye İleri Sar</div></div></div><div class="jw-reset jw-display-icon-container jw-display-icon-rewind"id=icon-forward-mobile><div class="jw-reset jw-button-color jw-icon jw-icon-rewind"aria-label="10 Saniye İleri Sar"role=button tabindex=0><svg class="jw-svg-icon jw-svg-icon-rewind"focusable=false viewBox="0 0 240 240"xmlns=http://www.w3.org/2000/svg><path d=M193.14,131.08a21.57,21.57,0,0,0-17.7-10.6,21.58,21.58,0,0,0-17.7,10.6,44.77,44.77,0,0,0,0,46.3,21.63,21.63,0,0,0,17.7,10.6,21.61,21.61,0,0,0,17.7-10.6A44.77,44.77,0,0,0,193.14,131.08Zm-17.7,47.2c-7.8,0-14.4-11-14.4-24.1s6.6-24.1,14.4-24.1,14.4,11,14.4,24.1S183.34,178.28,175.44,178.28ZM132,188V137l-4.8,4.8-6.8-6.8,13-13a4.8,4.8,0,0,1,8.2,3.4v62.7ZM30.89,52.88H161V33.58c0-5.3,3.6-7.2,8-4.3l41.8,27.9a5.8,5.8,0,0,1,2.7,2.7,6,6,0,0,1-2.7,8L169,95.78c-4.4,2.9-8,1-8-4.3V72.18H45.29v96.4h48.2v19.3H30.79a4.88,4.88,0,0,1-4.8-4.8V57.78A5,5,0,0,1,30.89,52.88Z></path></svg></div></div></div><script src=https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js></script><script src=https://www.molystream.net/player/jwplayer.js></script><script>jwplayer.key="ITWMv7t88JGzI0xPwW8I0+LveiXX9SWbfdmt0ArUSyc="</script><script src=https://cdn.molystream.org/assets/s.js></script><script>console.clear();var referrer=document.referrer;function UpdateQualityText(){var e=jwplayer().getQualityLevels()[jwplayer().getCurrentQuality()].label;1<e.length&&$("#QualityText").show().html("Aktif Kalite: <b>"+e+"</b>")}function deb(){devtoolsDetector.addListener(function(e,t){e?(t.checkerName&&(window.stop(),location.reload()),console.clear(),window.stop(),location.reload(),document.getElementById("sheplayer").innerHTML="MolySTREAM",window.location.href="/embed/sheila"):(console.clear(),load())}),devtoolsDetector.lanuch()}function load(){var e=document.getElementById("playSheila");e.parentNode.removeChild(e);try{if(localStorage.getItem("11666-5fdde056fb0e9042e29c0a20")){var t=document.createElement("div");t.className="sheilaBtns",t.innerHTML='<div class="playBtnSheila" onclick="loadi(1)"><img src="https://dbx.molystream.org/assets/play.svg"/><span>Başlat</span></div><div class="playBackBtnSheila"  onclick="loadi(2)"><img src="https://dbx.molystream.org/assets/playback.svg"/><span>Devam Et</span></div>',document.getElementById("sheila").appendChild(t)}else loadi("1")}catch(e){loadi("1")}}function loadi(e){document.getElementById("sheila").innerHTML="",console.clear();var t=!1;e&&(t=!0);var a=jwplayer("sheplayer").setup({file:"https://dbx.molystream.org/embed/sheila/11666-5fdde056fb0e9042e29c0a20",tracks:[null,null],type:"application/vnd.apple.mpegurl",playbackRateControls:!0,image:"",autostart:t});a.once("play",function(){try{"2"==e&&a.seek(localStorage.getItem("11666-5fdde056fb0e9042e29c0a20"))}catch(e){}UpdateQualityText()}),a.on("ready",function(){($("#icon-forward-desktop").insertAfter(".jw-icon-rewind:eq(1)"),$("#icon-forward-mobile").insertAfter(".jw-display-icon-display"),$(".jw-display-icon-next").hide(),$("#icon-forward-desktop, #icon-forward-mobile").click(function(){jwplayer().seek(jwplayer().getPosition()+10)}),$(".jw-button-container #icon-forward-desktop").mouseenter(function(){$(".jw-button-container .jw-tooltip-forward").addClass("jw-open")}).mouseleave(function(){$(".jw-button-container .jw-tooltip-forward").removeClass("jw-open")}),0==$("#QualityText").length)&&(new MutationObserver(function(e){$(".jw-flag-user-inactive").length?$("#QualityText").hide():$("#QualityText").show()}).observe(document.querySelector(".jwplayer"),{attributes:!0}),$(".jw-media").prepend('<div id="QualityText" style="display:none; width:170px; height:30px; font: normal 14px arial; line-height:30px; text-align:right; color:#fff; background:#0000; position:absolute; top:30px; right:20px; z-index:5;"></div>'))}),a.on("levelsChanged",function(e,t){UpdateQualityText()}),a.on("levels",function(){1===a.getCurrentQuality()&&a.setCurrentQuality(0),updateQualityText()}),a.on("levelsChanged",function(e,t){updateQualityText()});var o=0;a.on("error",function(e){if(2<o)return!1;o++,setTimeout(function(){a.load(a.getPlaylist())},300)}),a.on("time",function(e){try{localStorage.getItem("11666-5fdde056fb0e9042e29c0a20-all")||localStorage.setItem("11666-5fdde056fb0e9042e29c0a20-all",a.getDuration()),localStorage.setItem("11666-5fdde056fb0e9042e29c0a20",Math.floor(e.position))}catch(e){}}),$(function(){$("body").on("click",".jw-icon-hd .jw-option",function(){0})}),console.clear()}$(".playSheilaBtn").css("border-radius","3px"),$(".playSheilaBtn").css("background","#fff"),$(".playSheilaBtn").css("color","#000"),$("#playSheila").css("background","#000"),$("#playSheila").css("background-image","none"),$("#playSheila").css("background-size","100% 100%"),$("#playSheila").css("display","block"),deb(),setInterval(function(){console.clear()},100)</script>
 ```
 
-### **[AES](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/Sifreleme/AES.py) · [DES](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/Sifreleme/DES.py) · [Blowfish](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/Sifreleme/Blowfish.py) · [RC4](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/Sifreleme/RC4.py) · [XOR](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/Sifreleme/XOR.py)**
+### **[AES](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/Sifreleme/AES.py) · [DES](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/Sifreleme/DES.py) · [Blowfish](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/Sifreleme/Blowfish.py) · [RC4](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/Sifreleme/RC4.py) · [XOR](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/Sifreleme/XOR.py)**
 Hazır anahtarla şifreler ve çözer; veri bayttır, metin anahtar UTF-8 sayılır.
 ```python
 from Kekik.Sifreleme import AESCBC, AESCFB, AESCFB8, AESCTR, AESECB, AESGCM, AESOFB
@@ -160,7 +160,7 @@ for sifre in (AESECB, BlowfishECB, DES3ECB, RC4, XOR):   # IV'siz olanlar; DESEC
     print(sifre.decrypt(sifre.encrypt(b"merhaba", anahtar), anahtar))   # b'merhaba'
 ```
 
-### **[KDF](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/Sifreleme/KDF.py)**
+### **[KDF](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/Sifreleme/KDF.py)**
 ```python
 from Kekik.Sifreleme import KDF
 
@@ -169,7 +169,7 @@ KDF.scrypt("parola", "tuz", n=16384, r=8, p=1, length=32)
 KDF.hkdf(b"ortak sir", salt="tuz", info="amac", length=32)
 ```
 
-### **[HexCodec](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/Sifreleme/HexCodec.py)**
+### **[HexCodec](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/Sifreleme/HexCodec.py)**
 ```python
 import re
 from Kekik.Sifreleme import HexCodec
@@ -183,7 +183,7 @@ print(HexCodec.decode(escaped_hex))
 # https://d2.imagespot.buzz/f2/NtO1NQZjDQAkxlXEG3lbfb01ytpWfN0fbfPXZU1jPwZmHqXA7lmmKgGY1fGBml8h2z3OZiOcLkQpzWxKELWBcyMtuUDWFNlidpFFenedfH0itfYg8RGAk8lvr1
 ```
 
-### **[NaysHash](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/Sifreleme/NaysHash.py)**
+### **[NaysHash](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/Sifreleme/NaysHash.py)**
 ```python
 from Kekik.Sifreleme import NaysHash
 
@@ -203,7 +203,7 @@ print(NaysHash().generate_xtoken(
 # EygcmEIe3aU0TWIubaQTuBwbrqpY7HFcNDajlSKCT5c=
 ```
 
-### **[kekik_cache](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/cache)**
+### **[kekik_cache](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/cache)**
 Redis yoksa süreç belleğiyle sürer.
 ```python
 from Kekik.cache import kekik_cache, RedisConfig, close_pools, aclose_pools
@@ -223,7 +223,7 @@ async def async_func(x, y):
     return x * y
 ```
 
-### **[konsol](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/konsol)**
+### **[konsol](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/konsol)**
 Terminale ve dosyaya olay günlüğü (`python -m Kekik.konsol` ile okunur).
 ```python
 from Kekik.konsol import konsol, thousands
@@ -244,23 +244,23 @@ with Sureler("Gece koşusu") as sure:
 # Gece koşusu 2 dk 20 sn · kaynak: 1 dk 30 sn · kayıt: 45.00s
 ```
 
-### **[paket](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/paket)**
+### **[paket](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/paket)**
 Statik dosya derlemesi (`python -m Kekik.paket`).
 
-### **[standart](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/standart)**
+### **[standart](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/standart)**
 Kod standardı denetimi (Python, CSS, JS, Jinja). Ayarı kökteki `standart.toml`'dadır.
 ```bash
 python -m Kekik.standart
 ```
 
-### **[panel](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/panel)**
+### **[panel](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/panel)**
 Yönetim paneli arayüz kiti.
 ```python
 from Kekik.panel import STATIC, TEMPLATES
 from Kekik.panel.simge_uret import uret
 ```
 
-### **[format](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/format)**
+### **[format](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/format)**
 Python, Go ve Bash biçimleyicileri. `uv tool install Kekik` üç komutu kurar; `py_format` pyflakes'i `uvx` ile, `go_format` goimports ya da gofmt'u, `sh_format` shfmt ve shellcheck'i çağırır.
 ```bash
 py_format .            # biçimler, düzeltemediğini gösterir
@@ -269,10 +269,10 @@ go_format main.go
 sh_format --check .    # Bash betikleri ve kök Makefile
 ```
 
-### **[guncel](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/guncel.py)**
+### **[guncel](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/guncel.py)**
 Sürümsüz bağımlılıkların yeni sürümü (`python -m Kekik.guncel`).
 
-### **[api](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/api)**
+### **[api](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/api)**
 FastAPI uygulamalarının ortak çekirdeği.
 ```python
 from Kekik.api import basla, bot_chart, cancel_spawned_tasks, datetime_str, str2datetime, to_usa_time, turkey_date_to_utc
@@ -281,10 +281,10 @@ from Kekik.api import add_security_headers, log_worker_ready
 add_security_headers(app, noindex=("/api", "/panel"))  # noindex: arama motoruna kapalı yollar; headers= başlıkları değiştirir
 ```
 
-### **[mcp](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/mcp)**
+### **[mcp](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/mcp)**
 FastAPI uygulamasının API uçlarından MCP sunucusu (`setup_mcp`).
 
-### **[mail](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/mail)**
+### **[mail](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/mail)**
 SMTP ile HTML e-posta.
 ```python
 from Kekik.mail import Postaci
@@ -292,7 +292,7 @@ from Kekik.mail import Postaci
 await Postaci("smtp.ornek.com", 587, "bilgi@ornek.com", PAROLA).gonder("alici@ornek.com", "Konu", "<p>Merhaba</p>")
 ```
 
-### **[telegram](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/telegram)**
+### **[telegram](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/telegram)**
 Telethon botlarının ortak iskeleti.
 ```python
 from Kekik.telegram import Bot
@@ -323,7 +323,7 @@ await client.send_file(sohbet, dosya)
 ```
 `python -m Kekik.telegram.session` telefonla giriş yapıp `STRING_SESSION` üretir; `API_ID` ve `API_HASH`ı bulunulan dizindeki `AYAR.yml`den okur.
 
-### **[search](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/search)**
+### **[search](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/search)**
 
 Ad listesinde Türkçe harf ayırmadan arar, sonuçları sıralar, sonuçsuz aramaya yakın yazılış önerir.
 
@@ -344,7 +344,7 @@ print(Suggester(adlar).suggest("zanbak"))
 # » [Suggestion(text='zambak', cost=1)]
 ```
 
-### **[list2html](https://github.com/keyiflerolsun/Kekik/blob/main/Kekik/list2html)**
+### **[list2html](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/list2html)**
 Sözlük listesinden tek dosyalık HTML tablo: arama, sıralama, CSV ve baskı; internetsiz açılır.
 ```python
 from Kekik.list2html import list2html

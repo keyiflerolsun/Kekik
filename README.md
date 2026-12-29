@@ -23,7 +23,7 @@
 
 | Yer | Ne |
 |---|---|
-| `Kekik/` | Modüller; ekler ve her modülün örneği [KULLANIM.md](https://github.com/keyiflerolsun/Kekik/blob/main/KULLANIM.md)'de |
+| `Kekik/` | Modüller; ekler ve her modülün örneği [KULLANIM.md](https://github.com/keyiflerolsun/Kekik/blob/master/KULLANIM.md)'de |
 | `Kekik/api`, `Kekik/mcp`, `Kekik/telegram`, `Kekik/mail` | Uygulama iskeletleri (FastAPI, MCP, Telegram botu, posta) |
 | [`Kekik/panel/`](Kekik/panel/README.md) | Yönetim paneli arayüz kiti |
 | `Kekik/search` | Ad listesinde Türkçe arama, sıralama ve yakın yazılış |
@@ -35,7 +35,7 @@
 
 | Amaç | Komut |
 |---|---|
-| Projeye ekle | `uv add Kekik`; ek modüller `uv add "Kekik[cache,api]"` ([ekler](https://github.com/keyiflerolsun/Kekik/blob/main/KULLANIM.md#ekler)) |
+| Projeye ekle | `uv add Kekik`; ek modüller `uv add "Kekik[cache,api]"` ([ekler](https://github.com/keyiflerolsun/Kekik/blob/master/KULLANIM.md#ekler)) |
 | İçe aktar ve kullan | `from Kekik import slugify; slugify("Ömer Faruk")` → `omer-faruk` |
 | Güncelle | `uv lock --upgrade-package Kekik && uv sync` |
 | Biçimleyicileri kur | `uv tool install Kekik` (`py_format`, `go_format`, `sh_format`) |
@@ -49,7 +49,7 @@
 ## 🌐 Telif Hakkı ve Lisans
 
 * *Copyright (C) 2027 by* [keyiflerolsun](https://github.com/keyiflerolsun) ❤️️
-* [GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007](https://github.com/keyiflerolsun/Kekik/blob/main/LICENSE) *Koşullarına göre lisanslanmıştır..*
+* [GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007](https://github.com/keyiflerolsun/Kekik/blob/master/LICENSE) *Koşullarına göre lisanslanmıştır..*
 
 ## ♻️ İletişim
 
