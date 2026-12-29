@@ -3,11 +3,12 @@
 """Kekik.telegram.iletim: kopyada üye görünmese de yanıtın gideceği üye bulunur, bot yeniden açılınca da."""
 
 from unittest                import IsolatedAsyncioTestCase, main
-from unittest.mock           import AsyncMock
+from unittest.mock           import AsyncMock, patch
 from Kekik.telegram          import MongoUyeDB, TinyUyeDB
-from telethon.errors         import PeerIdInvalidError
+from telethon.errors         import ChannelPrivateError, ChatWriteForbiddenError, PeerIdInvalidError, RPCError, UserIsBlockedError
 from types                   import SimpleNamespace
 from tests.test_telegram_bot import BotKurulumu, mesaj
+import asyncio
 
 GORUNEN = {
     "üyenin kendi mesajı" : (SimpleNamespace(sender_id=9), 0),
@@ -53,6 +54,40 @@ class IletimTesti(BotKurulumu):
         olay.client.forward_messages = AsyncMock(side_effect=PeerIdInvalidError(None))
         await bot.yetkiliye_ilet(olay)
         self.assertEqual(olay.client.forward_messages.await_count, len(bot.ayar.yetkili))
+
+
+    async def test_uyelere_yolla(self):
+        kapali   = [UserIsBlockedError(None), ChannelPrivateError(None), ChatWriteForbiddenError(None), RPCError(None, "TOPIC_CLOSED", 400)]
+        sonuclar = dict(enumerate([None, *kapali, PeerIdInvalidError(None), PeerIdInvalidError(None), ValueError("yok")], 1))
+
+        async def yolla(uye):
+            if sonuclar[uye]:
+                raise sonuclar[uye]
+
+        bot    = self.bot()
+        bot.db = AsyncMock(sil=AsyncMock(side_effect=[True, False]))
+        with patch("Kekik.telegram.iletim.konsol.log") as gunluk:
+            self.assertEqual(await bot.uyelere_yolla(sonuclar, yolla), (1, 7, 1))
+
+        self.assertEqual([cagri.args for cagri in bot.db.sil.await_args_list], [(6,), (7,)])
+        self.assertEqual([cagri.args[1]["tür"] for cagri in gunluk.call_args_list], ["ValueError"])
+        self.assertEqual(await bot.uyelere_yolla([], yolla), (0, 0, 0))
+
+    async def test_uyelere_yolla_siniri(self):
+        """Aynı anda en çok 30 gönderim sürer, sınır dolunca beklenir."""
+        suren, enler = set(), []
+
+        async def yolla(uye):
+            suren.add(uye)
+            enler.append(len(suren))
+            await asyncio.sleep(0)
+            suren.discard(uye)
+
+        with patch("Kekik.telegram.iletim.sleep", AsyncMock()) as bekle:
+            self.assertEqual(await self.bot().uyelere_yolla(range(100), yolla), (100, 0, 0))
+
+        self.assertLessEqual(max(enler), 30)
+        bekle.assert_awaited_with(1)
 
 
 class MongoTesti(IsolatedAsyncioTestCase):

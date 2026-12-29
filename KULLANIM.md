@@ -310,6 +310,8 @@ async def ara(event):
 bot = Bot(sonuc_gunlugu=True)
 bot.sonuc(event, len(sonuclar))  # aramanın günlük satırına ve terminalin sağ kenarına sonuç sayısını ve süreyi ekler
 
+giden, gitmeyen, silinen = await bot.uyelere_yolla(uyeler, yolla)  # yolla(uye_id) her üye için koşar
+
 adres = await konum_adresi(41.037, 28.985)  # adres.il, adres.ilce, adres.mahalle; bulunamazsa None
 ```
 ```python

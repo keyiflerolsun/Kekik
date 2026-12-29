@@ -1,9 +1,29 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-"""Üyenin mesajının yetkiliye iletilmesi ve yanıtın üyeye dönmesi."""
+"""Üyenin mesajının yetkiliye iletilmesi, yanıtın üyeye dönmesi ve bir mesajın bütün üyelere yollanması."""
 
-from telethon.errors import PeerIdInvalidError
+from telethon.errors import ChannelPrivateError, ForbiddenError, InputUserDeactivatedError, PeerIdInvalidError, RPCError, UserIdInvalidError, UserIsBlockedError
+from Kekik.konsol    import konsol
+from asyncio         import Semaphore, gather, sleep
+from collections.abc import Awaitable, Callable, Iterable
 from contextlib      import suppress
+from typing          import NamedTuple
+
+AYNI_ANDA  = 30  # Telegram'ın bot başına saniyelik sınırı; dolunca bir saniye beklenir
+OLU_HESAP  = (InputUserDeactivatedError, PeerIdInvalidError, UserIdInvalidError)
+KAPALI     = (UserIsBlockedError, ChannelPrivateError, ForbiddenError)  # ForbiddenError: yazmaya ya da iletinin türüne (fotoğraf, video) kapalı
+KAPALI_RPC = ("TOPIC_CLOSED", "REPLY_TO_MONOFORUM_PEER_INVALID")  # Telethon'da kendi sınıfı olmayan aynı durum
+
+
+class Gonderim(NamedTuple):
+    giden    : int
+    gitmeyen : int
+    silinen  : int  # hesabı kapandığı için veritabanından düşen üye
+
+
+def kapali_mi(hata: Exception) -> bool:
+    """Alıcı botu engellemiş, gruptan çıkarmış ya da yazmaya kapatmış: gönderilemez, ama hata değildir."""
+    return isinstance(hata, KAPALI) or (isinstance(hata, RPCError) and hata.message in KAPALI_RPC)
 
 
 class Iletim:
@@ -20,3 +40,27 @@ class Iletim:
     async def ileten_uye(self, yetkili: int, kopya) -> int | None:
         """Yetkilideki kopyayı yollayan üye; kayıt yoksa kopyada görünen kişi, o da yoksa None."""
         return await self.db.ileten_ver(yetkili, kopya.id) or (kopya.forward.sender_id if kopya.forward else None)
+
+    async def uyelere_yolla(self, uyeler: Iterable[int], yolla: Callable[[int], Awaitable]) -> Gonderim:
+        """`yolla(uye_id)` her üye için koşar. Kapanmış hesap veritabanından silinir, beklenmeyen hata günlüğe yazılır, gönderim sürer."""
+        sira = Semaphore(AYNI_ANDA)
+
+        async def gonder(uye_id: int) -> tuple[bool, bool]:
+            async with sira:
+                if sira.locked():
+                    await sleep(1)
+
+                try:
+                    await yolla(uye_id)
+                    return True, False
+                except OLU_HESAP:
+                    return False, await self.db.sil(uye_id)
+                except Exception as hata:
+                    if not kapali_mi(hata):
+                        konsol.log("Üyeye gönderilemedi", {"id" : str(uye_id), "tür" : type(hata).__name__, "hata" : str(hata)}, "hata")
+
+                    return False, False
+
+        sonuclar = await gather(*map(gonder, uyeler))
+        giden    = sum(gitti for gitti, _ in sonuclar)
+        return Gonderim(giden, len(sonuclar) - giden, sum(silindi for _, silindi in sonuclar))
