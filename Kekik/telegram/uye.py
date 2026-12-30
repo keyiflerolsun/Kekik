@@ -4,7 +4,7 @@ from itertools                      import batched
 from telethon                       import Button, events
 from telethon.errors                import UserNotParticipantError
 from telethon.tl.functions.channels import GetParticipantRequest
-from telethon.tl.types              import InlineQueryPeerTypeBotPM, InlineQueryPeerTypeBroadcast, InlineQueryPeerTypeChat, InlineQueryPeerTypeMegagroup, InlineQueryPeerTypePM, InlineQueryPeerTypeSameBotPM
+from telethon.tl.types              import InlineQueryPeerTypeBotPM, InlineQueryPeerTypeBroadcast, InlineQueryPeerTypeChat, InlineQueryPeerTypeMegagroup, InlineQueryPeerTypePM, InlineQueryPeerTypeSameBotPM, InputWebDocument
 from Kekik.konsol                   import konsol
 import re
 
@@ -89,7 +89,7 @@ async def kanal_uyesi_mi(client, kanal: str, kisi_id: int) -> bool:
     except UserNotParticipantError:
         return False
     except Exception as hata:
-        konsol.log("Kanal üyeliği denetlenemedi", {"kanal" : f"@{kanal}", "hata" : f"{type(hata).__name__}: {hata}"}, "uyari")
+        konsol.log("Kanal üyeliği denetlenemedi", {"kanal" : f"@{kanal}"}, "uyari", error=hata)
 
     return True
 
@@ -105,6 +105,16 @@ def arama_mi(event) -> bool:
         and metin[0] not in "/!."
         and not (event.message.media or event.message.via_bot_id or event.message.fwd_from or event.is_reply)
     )
+
+
+def kisalt(metin: str, sinir: int = 4096) -> str:
+    """Telegram'ın mesaj sınırına sığmayan metni sonuna noktalar koyarak keser."""
+    return metin if len(metin) < sinir else f"{metin[: sinir - 6].strip()}…………"
+
+
+def kapak(url: str, mime: str = "image/jpeg") -> InputWebDocument:
+    """Satır içi arama sonucunun küçük resmi (`thumb=`); Telegram adresi kendisi indirir."""
+    return InputWebDocument(url=url, size=0, mime_type=mime, attributes=[])
 
 
 def dilimleyici(liste: list, adet: int = 2) -> list:

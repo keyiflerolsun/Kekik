@@ -4,6 +4,7 @@ from telethon            import TelegramClient, Button, events
 from telethon.sessions   import StringSession
 from Kekik.konsol        import konsol
 from Kekik.konsol.gunluk import GOLD
+from .akis               import Akis
 from .ayar               import Ayar, kullanici_adi
 from .bekci              import takilma_bekcisi
 from .gorunum            import acilis
@@ -14,21 +15,20 @@ from .uye                import kanal_uyesi_mi, nick_ver
 from .veri               import UyeDB, TinyUyeDB, MongoUyeDB
 from contextlib          import suppress
 from pathlib             import Path
-import asyncio, importlib, inspect, platform, signal, telethon, uvloop
+import asyncio, importlib, platform, signal, telethon, uvloop
 
-HATA_KARTI      = "⚠️ Bir sorun oluştu. Birkaç dakika sonra yeniden deneyin."
 # Kapanışta en çok beklenen süre (sn): önce kanca, sonra günlük iletileri. İkisi Docker'ın 10 saniyelik kapanış süresine sığar.
 KAPANIS_BEKLEME = 4
 GUNLUK_BEKLEME  = 4
 
 
-class Bot(Komutlar, Gunluk, Iletim):
+class Bot(Akis, Komutlar, Gunluk, Iletim):
     """Bir Telegram botu: ayar, istemci, üye veritabanı ve eklentiler. Botun `Robot/__init__.py`'si `bot = Bot()` kurar,
     eklentiler `from Robot import bot` ile alır; `basla.py` yalnız `bot.calistir()` çağırır.
 
     `ad` botun Telegram kullanıcı adıdır: verilmezse açılışta Bot API `getMe` ile token'dan okunur (oturum dosyası açılmadan önce
-    gerekir). Dosyalar bu adla: oturum `@<ad>.session`, üye tablosu `@<ad>_DB.json` ya da Mongo'da `<ad>` koleksiyonu. `tablo` TinyDB
-    tablosu, eski sınıf adı (varsayılan `<ad>DB`). `db` verilirse üye tablosu yerine o kullanılır (kendi tablosu olan bot).
+    gerekir). Dosyalar bu adla: oturum `@<ad>.session`, üye tablosu `@<ad>_DB.json` ya da Mongo'da `<ad>` koleksiyonu. `db` verilirse
+    üye tablosu yerine o kullanılır (kendi tablosu olan bot).
 
     `tanimsiz_yanit` açıksa özel sohbette karşılığı olmayan komuta yol gösterilir (`_tanimsiz_komut`).
 
@@ -37,42 +37,49 @@ class Bot(Komutlar, Gunluk, Iletim):
 
     `sonuc_gunlugu` açıksa aramanın konsol satırı eklentinin `bot.sonuc(event, sayi)` bildirimini bekler, sonuç sayısı ve süreyle yazılır.
 
+    `hata_karti` kapalıysa işleyicinin yakalamadığı hata üyeye yazılmaz, yalnız günlüğe düşer.
+
     AYAR.yml'de `BOT_TOKEN` yerine `STRING_SESSION` varsa userbot (kişi hesabı) kurulur: oturum dosyası yoktur, `ad` verilmezse
     girişte hesabın kullanıcı adından (yoksa id'sinden) alınır; üye tablosu da o an açılır."""
 
     def __init__(
         self,
-        ad             : str | None   = None,
-        ayar           : str | Path   = "AYAR.yml",
-        eklentiler     : str | Path   = "Robot/Plugins",
-        tablo          : str | None   = None,
-        db             : UyeDB | None = None,
-        tanimsiz_yanit : bool         = False,
-        girdi_gunlugu  : bool         = False,
-        sonuc_gunlugu  : bool         = False
+        ad             : str | None        = None,
+        ayar           : str | Path | Ayar = "AYAR.yml",
+        eklentiler     : str | Path        = "Robot/Plugins",
+        db             : UyeDB | None      = None,
+        tanimsiz_yanit : bool              = False,
+        girdi_gunlugu  : bool              = False,
+        sonuc_gunlugu  : bool              = False,
+        hata_karti     : bool              = True
     ):
-        self.ayar        = Ayar.oku(ayar)
+        self.ayar        = ayar if isinstance(ayar, Ayar) else Ayar.oku(ayar)
         if girdi_gunlugu and not self.ayar.bot_token:
             raise ValueError("girdi_gunlugu userbot'ta açılmaz: gelen mesajlar hesabın özel yazışmasıdır")
 
         self.ad          = ad or (kullanici_adi(self.ayar.bot_token) if self.ayar.bot_token else None)
-        self.tablo       = tablo or (f"{self.ad}DB" if self.ad else None)
         self.eklentiler  = Path(eklentiler)
-        oturum           = StringSession(self.ayar.string_session) if self.ayar.string_session else f"@{self.ad}"
-        # Varsayılan beş denemeden sonra istemci kapanır: 5 dakikalık kopuşta süreç 2. dakikada düşüyor, ağ gelene dek her 10 sn'de yeniden açılıyordu
-        self.client      = TelegramClient(oturum, self.ayar.api_id, self.ayar.api_hash, connection_retries=None)
+        self.hata_kanali = self.ayar.log_id  # olayları LOG_ID'ye yazmayan bot yalnız hataları buraya yollatabilir
+        self.client      = self._istemci()
         self.db          = db or (self._uye_db() if self.ad else None)
         self._tanimsiz   = tanimsiz_yanit
         self._baslayinca = []
         self._kapaninca  = []
         self._gorseller  = {}
+        Akis.__init__(self, hata_karti)
+        Komutlar.__init__(self)
         Gunluk.__init__(self, girdi_gunlugu, sonuc_gunlugu)
+
+    def _istemci(self) -> TelegramClient:
+        oturum = StringSession(self.ayar.string_session) if self.ayar.string_session else f"@{self.ad}"
+        # Varsayılan beş denemeden sonra istemci kapanır: 5 dakikalık kopuşta süreç 2. dakikada düşüyor, ağ gelene dek her 10 sn'de yeniden açılıyordu
+        return TelegramClient(oturum, self.ayar.api_id, self.ayar.api_hash, connection_retries=None)
 
     def _uye_db(self) -> UyeDB:
         if self.ayar.mongo_db:
             return MongoUyeDB(self.ayar.mongo_db, self.ad)
 
-        return TinyUyeDB(f"@{self.ad}_DB.json", self.tablo)
+        return TinyUyeDB(f"@{self.ad}_DB.json", f"{self.ad}DB")
 
     # ---- eklentiler
 
@@ -80,14 +87,14 @@ class Bot(Komutlar, Gunluk, Iletim):
         return sorted(dosya for dosya in self.eklentiler.rglob("*.py") if not dosya.name.startswith("__"))
 
     def yukle(self) -> None:
-        """`@events.register` ile işaretli eklenti işleyicilerini istemciye bağlar. Modül adı çalışma dizinine
-        göredir (botun kökünden `python basla.py`)."""
+        """Eklentileri içe aktarır, `komut`, `dugme` ve `olay` ile kaydedilen işleyicileri istemciye bağlar. Modül adı çalışma
+        dizinine göredir (botun kökünden `python basla.py`)."""
         self._girdileri_bagla()
         for dosya in self.eklenti_dosyalari():
-            modul = importlib.import_module(".".join(dosya.with_suffix("").parts))
-            for _, obje in inspect.getmembers(modul, inspect.isfunction):
-                if events._get_handlers(obje):
-                    self.client.add_event_handler(obje)
+            importlib.import_module(".".join(dosya.with_suffix("").parts))
+
+        for isleyici, olay in self._kayitlar:
+            self.client.add_event_handler(isleyici, olay)
 
         if self._tanimsiz:
             self.client.add_event_handler(self._tanimsiz_komut, events.NewMessage(incoming=True, func=self.tanimsiz_mi))
@@ -131,9 +138,8 @@ class Bot(Komutlar, Gunluk, Iletim):
 
             ben                = await self.client.get_me()
             if self.ad is None:
-                self.ad    = (nick_ver(ben) or str(ben.id)).removeprefix("@")
-                self.tablo = self.tablo or f"{self.ad}DB"
-                self.db    = self.db or self._uye_db()
+                self.ad = (nick_ver(ben) or str(ben.id)).removeprefix("@")
+                self.db = self.db or self._uye_db()
 
             ozet = self._ozet(ben)
             konsol.log(f"@{self.ad} çalışıyor", ozet, prepared=acilis(self.ad, ozet), mark="🐦", color=GOLD)
@@ -157,7 +163,7 @@ class Bot(Komutlar, Gunluk, Iletim):
                 async with asyncio.timeout(bekleme):
                     await kanca()
             except Exception as hata:
-                konsol.log("Kapanış kancası düştü", {"kanca" : kanca.__name__, "hata" : f"{type(hata).__name__}: {hata}"}, "hata")
+                konsol.log("Kapanış kancası düştü", {"kanca" : kanca.__name__}, error=hata)
 
         await self._kopar()
 
@@ -206,23 +212,12 @@ class Bot(Komutlar, Gunluk, Iletim):
             try:
                 mesaj = await event.reply(metin, file=kaynak, buttons=buttons)
             except Exception as hata:
-                konsol.log("Görsel gönderilemedi", {"görsel" : gorsel, "hata" : f"{type(hata).__name__}: {hata}"}, "uyari")
+                konsol.log("Görsel gönderilemedi", {"görsel" : gorsel}, "uyari", error=hata)
             else:
                 self._gorseller[gorsel] = mesaj.photo
                 return
 
         await event.reply(metin, buttons=buttons, link_preview=False)
-
-    async def hata_log(self, hata: Exception, hedef) -> None:
-        """Hatayı konsola ve LOG_ID'ye yazar, hedef mesajı hata kartıyla günceller. Hatanın kendisini yalnız yetkili görür."""
-        konsol.log("İşleyici hatası", {"tür" : type(hata).__name__, "hata" : str(hata)}, "hata")
-        ayrinti = f"⚠️ **Hata Var !**\n\n🚨 `{type(hata).__name__}`\n\n🔖 __{hata}__"
-        yetkili = hedef.chat_id in self.ayar.yetkili
-        if not yetkili and self.ayar.log_id:
-            self._arkada(self._gunluge_ilet(hedef.client, ayrinti))
-
-        with suppress(Exception):
-            await hedef.edit(ayrinti if yetkili else HATA_KARTI)
 
     async def grup_kontrol(self, event) -> bool:
         """ZORUNLU_KANAL üyesi değilse katılım uyarısı gönderir."""

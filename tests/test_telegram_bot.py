@@ -15,10 +15,10 @@ from types             import SimpleNamespace
 from functools         import partial
 from tempfile          import TemporaryDirectory
 from pathlib           import Path
-import os, sys
+import importlib, os, sys
 from tests.test_telegram import AYAR
 
-OLAY = "from telethon import events\n\n"
+KAYIT = "from OrnekBot import bot\n\n"
 
 
 def mesaj(metin="", gonderen=9, ozel=True):
@@ -40,11 +40,12 @@ class BotKurulumu(IsolatedAsyncioTestCase):
         os.chdir(self.klasor.name)
         Path("AYAR.yml").write_text(AYAR, "utf-8")
         for yol, icerik in {
-            "OrnekBot/__init__.py"               : "",
-            "OrnekBot/Plugins/Command/selam.py"  : f"{OLAY}@events.register(events.NewMessage(pattern='^/selam$'))\nasync def selam(event):\n    pass\n",
-            "OrnekBot/Plugins/Command/_start.py" : f"{OLAY}@events.register(events.NewMessage(pattern='^/start'))\nasync def start(event):\n    pass\n\n"
+            "OrnekBot/__init__.py"               : "bot = None\n",
+            "OrnekBot/Plugins/Command/selam.py"  : f"{KAYIT}@bot.komut('selam')\nasync def selam(event):\n    pass\n",
+            "OrnekBot/Plugins/Command/_start.py" : f"{KAYIT}@bot.komut('start')\nasync def start(event):\n    pass\n\n"
                                                    "async def yardimci(event):\n    pass\n",
-            "OrnekBot/Plugins/Callback/buton.py" : f"{OLAY}@events.register(events.CallbackQuery())\nasync def buton(event):\n    pass\n",
+            "OrnekBot/Plugins/Callback/buton.py" : f"{KAYIT}@bot.dugme('buton')\nasync def buton(event):\n    pass\n",
+            "OrnekBot/Plugins/Admin/kapat.py"    : f"{KAYIT}@bot.komut('kapat', yetkili=True)\nasync def kapat(event):\n    pass\n",
         }.items():
             Path(yol).parent.mkdir(parents=True, exist_ok=True)
             Path(yol).write_text(icerik, "utf-8")
@@ -67,6 +68,11 @@ class BotKurulumu(IsolatedAsyncioTestCase):
         db  = MagicMock(ekle=AsyncMock())
         bot = Bot("OrnekRobot", eklentiler="OrnekBot/Plugins", db=db, **kwargs)
         self.botlar.append(bot)
+        # Gerçek botta `Robot/__init__.py` botu kurar, eklentiler onu oradan alır
+        for modul in [ad for ad in sys.modules if ad.startswith("OrnekBot")]:
+            del sys.modules[modul]
+
+        importlib.import_module("OrnekBot").bot = bot
         return bot
 
     def isleyiciler(self, bot):
@@ -97,14 +103,12 @@ class GunlukKurulumu(BotKurulumu):
 class BotTesti(BotKurulumu):
     def test_yukleme_ve_komutlar(self):
         bot = self.bot()
-        self.assertEqual(bot.komutlar, ["selam", "start"])
-        with patch.object(bot, "eklenti_dosyalari") as tara:
-            self.assertTrue(bot.komut_mu("/selam"))
-            tara.assert_not_called()
-
         bot.yukle()
-        # `yardimci` işaretsiz: bağlanmaz.
-        self.assertEqual(self.isleyiciler(bot), {"selam", "start", "buton"})
+        # `yardimci` işaretsiz: bağlanmaz. Yetkilinin komutu bilinir ama üyenin listesinde yoktur.
+        self.assertEqual(self.isleyiciler(bot), {"selam", "start", "buton", "kapat"})
+        self.assertEqual(bot.komutlar, ["selam", "start"])
+        self.assertTrue(bot.komut_mu("!kapat"))
+        self.assertTrue(bot.tanimsiz_mi(mesaj("/kapat")))
         bot = self.bot(tanimsiz_yanit=True)
         bot.yukle()
         self.assertIn("_tanimsiz_komut", self.isleyiciler(bot))
@@ -176,7 +180,7 @@ class BotTesti(BotKurulumu):
                 self.assertIsInstance(bot.client.session, StringSession)
                 await bot._calis()
                 bot.client.start.assert_not_awaited()
-                self.assertEqual((bot.ad, bot.tablo), (ad, f"{ad}DB"))
+                self.assertEqual((bot.ad, bot.db.db.default_table_name), (ad, f"{ad}DB"))
                 self.assertIsInstance(bot.db, TinyUyeDB)
                 bot.db.db.close()
 

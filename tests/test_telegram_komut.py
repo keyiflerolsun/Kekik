@@ -12,9 +12,12 @@ YANIT = "Bu komutu tanımıyorum. Komutları görmek için / yazın."
 
 
 class Ornek(Komutlar):
-    ad       = "OrnekRobot"
-    ayar     = SimpleNamespace(yetkili=(1,))
-    komutlar = ["selam", "start"]
+    ad   = "OrnekRobot"
+    ayar = SimpleNamespace(yetkili=(1,))
+
+    def __init__(self):
+        super().__init__()
+        self._adlar |= {"selam" : False, "start" : False, "duyuru" : True}
 
     async def log_yolla(self, event):
         pass
@@ -26,7 +29,7 @@ def mesaj(metin, gonderen=9, ozel=True):
 
 class KomutTesti(IsolatedAsyncioTestCase):
     def test_komut_deseni(self):
-        desen = Ornek().komut("yetiskin")
+        desen = Ornek().desen("yetiskin")
         for metin, deger in {
             "/yetiskin"                   : None,
             "!Yetiskin"                   : None,
@@ -42,9 +45,14 @@ class KomutTesti(IsolatedAsyncioTestCase):
             with self.subTest(metin=metin):
                 self.assertIsNone(desen.match(metin))
 
+    def test_degersiz(self):
+        desen = Ornek().desen("temizle", degersiz=True)
+        self.assertTrue(desen.match("/temizle@OrnekRobot "))
+        self.assertIsNone(desen.match("/temizle x"))
+
     def test_komut_deseni_event(self):
         # telethon'un kendi süzgeci: derlenmiş desen kabul edilir, eşleşme olaya yazılır
-        kural = events.NewMessage(pattern=Ornek().komut("ara", "bul"))
+        kural = events.NewMessage(pattern=Ornek().desen("ara", "bul"))
         self.assertEqual(kural.pattern("/bul Ömer")[1], "Ömer")
 
     async def test_tanimsiz_komut(self):
@@ -68,9 +76,25 @@ class KomutTesti(IsolatedAsyncioTestCase):
             with self.subTest(metin=olay.raw_text, ozel=olay.is_private):
                 self.assertFalse(bot.tanimsiz_mi(olay))
 
+    def test_kayitli_mi(self):
+        """Yetkilinin yanıtı ancak kayıtlı komutsa üyeye gitmez: "/duyurular" düz yazıdır."""
+        bot = Ornek()
+        for metin, beklenen in {"/duyuru" : True, ".SELAM@OrnekRobot" : True, "/duyurular" : False, "duyuru" : False, "" : False}.items():
+            with self.subTest(metin=metin):
+                self.assertIs(bot.kayitli_mi(metin), beklenen)
+
     def test_komut_mu(self):
         bot      = Ornek()
-        komutlar = {"!selam" : True, "/yok" : True, "/yok@OrnekRobot" : True, "/yok@BaskaRobot" : False, "selam" : False, ".yok" : False, "" : False}
+        komutlar = {
+            "!selam"          : True,
+            "!duyuru"         : True,
+            "/yok"            : True,
+            "/yok@OrnekRobot" : True,
+            "/yok@BaskaRobot" : False,
+            "selam"           : False,
+            ".yok"            : False,
+            ""                : False
+        }
         for metin, beklenen in komutlar.items():
             with self.subTest(metin=metin):
                 self.assertIs(bot.komut_mu(metin), beklenen)

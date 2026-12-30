@@ -1,9 +1,9 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-"""Kekik.telegram.uye: zorunlu kanal üyeliği ve buton matrisi."""
+"""Kekik.telegram.uye: zorunlu kanal üyeliği, buton matrisi, mesaj sınırı ve satır içi sonucun resmi."""
 
 from datetime          import datetime, timezone
-from Kekik.telegram    import data_buttons, kanal_uyesi_mi
+from Kekik.telegram    import data_buttons, kanal_uyesi_mi, kapak, kisalt
 from telethon          import TelegramClient
 from telethon.errors   import FloodWaitError, UserNotParticipantError
 from telethon.sessions import StringSession
@@ -49,6 +49,16 @@ class UyelikTesti(IsolatedAsyncioTestCase):
         self.assertEqual(data_buttons({}), [])
         rows = data_buttons({"Bir" : 1, "İki" : "iki", "Üç" : "ü"})
         self.assertEqual([[(button.text, button.type.data) for button in row] for row in rows], [[("Bir", b"1"), ("İki", b"iki")], [("Üç", "ü".encode())]])
+
+    def test_kisalt(self):
+        self.assertEqual(kisalt("a" * 4095), "a" * 4095)
+        self.assertEqual(kisalt("a" * 4096), "a" * 4090 + "…………")
+        self.assertEqual(kisalt("ab cd ef gh", 10), "ab c…………")
+
+    def test_kapak(self):
+        resim = kapak("https://ornek.com/a.jpg")
+        self.assertEqual((resim.url, resim.mime_type, resim.size, resim.attributes), ("https://ornek.com/a.jpg", "image/jpeg", 0, []))
+        self.assertTrue(bytes(resim))
 
 
 if __name__ == "__main__":

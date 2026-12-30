@@ -134,6 +134,21 @@ class Konsol(unittest.TestCase):
             self.assertIn("🚀 Sunucu başladı · adres: 127.0.0.1:3310", row["text"])
             self.assertIn("| 🚀 Sunucu başladı", (Path(folder) / "konsol.log").read_text("utf-8"))
 
+    def test_yakalanan_hata(self):
+        "`error`: düzey verilmezse hata olur ve iz yazılır; uyarıda yalnız türü ve iletisi."
+        code = (
+            "from Kekik.konsol import konsol\ntry:\n    int('x')\nexcept ValueError as e:\n"
+            "    konsol.log('Okunamadı', {'id' : 5}, error=e)\n    konsol.log('Okunamadı', level='uyari', error=e)"
+        )
+        with TemporaryDirectory() as folder:
+            done = run(code, folder)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            hata, uyari = rows(folder)
+            metin       = "ValueError: invalid literal for int() with base 10: 'x'"
+            self.assertEqual((hata["seviye"], hata["alanlar"]["id"], hata["alanlar"]["hata"]), ("hata", 5, metin))
+            self.assertIn("Traceback", hata["alanlar"]["iz"])
+            self.assertEqual((uyari["seviye"], uyari["alanlar"]), ("uyari", {"hata" : metin}))
+
     def test_kaynak(self):
         "KEKIK_KAYNAK her satıra kaynak olarak girer; değişken boşken alan yoktur (test_olay_semasi)."
         with TemporaryDirectory() as folder:

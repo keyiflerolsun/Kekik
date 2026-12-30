@@ -111,11 +111,16 @@ class Konsol(Console):
         text   = stamp + Text("\n" + indent).join(shown.split("\n", allow_blank=True))
         return SagKenar(text, note) if note else text
 
-    def log(self, title, fields=None, level="bilgi", prepared=False, color=None, mark=None, note=None):
+    def log(self, title, fields=None, level=None, prepared=False, color=None, mark=None, note=None, error=None):
         """`prepared=True`: başlık hazır markup metindir (istek satırı), alanlar metinden çıkar. `prepared` bir rich nesnesiyse (tablo)
         olayın terminal ve dosya görünümüdür; jsonl kaydı yine başlık ve alanlarıyla olaydır. `color` ve `mark` yalnız görünümdür;
-        `note` olay satırının sağ kenarında soluk durur."""
+        `note` olay satırının sağ kenarında soluk durur. `error` yakalanan istisnadır: türü ve iletisi `hata` alanına yazılır, düzey
+        verilmezse "hata" olur ve düştüğü yerin izi de eklenir; "uyari" düzeyinde iz yazılmaz."""
         fields = fields or {}
+        level  = level or ("bilgi" if error is None else "hata")
+        if error is not None:
+            fields = fields | (failure(error) if level == "hata" else {"hata" : error_text(error)})
+
         view   = title if prepared is True else prepared or event_text(title, fields, level, color, mark)
         # capture thread'e yerel tampon kullanır: eşzamanlı çağrılar birbirinin metnini karıştırmaz.
         with self.plain.capture() as captured:
@@ -139,10 +144,14 @@ class Konsol(Console):
 konsol = Konsol()
 
 
+def error_text(error) -> str:
+    return f"{type(error).__name__}: {error}"
+
+
 def failure(error) -> dict[str, str]:
     """Yakalanan istisnanın günlük alanları: türü ve iletisi, düştüğü dosya ve satırı gösteren izi. Yakalanan istisnayı
     uvicorn görmez: yeri yalnız bu izde kalır."""
-    return {"hata" : f"{type(error).__name__}: {error}", "iz" : "".join(format_exception(error)).rstrip()}
+    return {"hata" : error_text(error), "iz" : "".join(format_exception(error)).rstrip()}
 
 
 def hata_yakala(kind, hata, iz):

@@ -74,7 +74,7 @@ async def _adres_bul(enlem: float, boylam: float) -> Adres | None:
                 _son_istek = time.monotonic()
                 adres      = await asyncio.to_thread(_sor, servis, enlem, boylam)
         except Exception as hata:
-            konsol.log("Konum servisi yanıt vermedi", {"servis" : servis[0].split("/")[2], "hata" : f"{type(hata).__name__}: {hata}"}, "uyari")
+            konsol.log("Konum servisi yanıt vermedi", {"servis" : servis[0].split("/")[2]}, "uyari", error=hata)
             continue
 
         if adres and (adres.ilce or not adres.turkiye):

@@ -295,17 +295,42 @@ await Postaci("smtp.ornek.com", 587, "bilgi@ornek.com", PAROLA).gonder("alici@or
 ### **[telegram](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/telegram)**
 Telethon botlarının ortak iskeleti.
 ```python
+# Robot/__init__.py
 from Kekik.telegram import Bot
 
-Bot().calistir()
+bot = Bot()
+
+# basla.py
+from Robot import bot
+
+bot.calistir()
+```
+`Robot/Plugins` altındaki her dosya açılışta yüklenir. Komut dosyasında yalnız dekoratör, açıklama ve gövde durur; yetki, günlük, zorunlu kanal ve hata kartı `Bot`'un işidir.
+```python
+# Robot/Plugins/Command/ara.py
+from Robot import bot
+
+@bot.komut("ara", "bul", ozel=True)  # yetkili=, kanal=, degersiz=, suzgec=, gunluk=
+async def ara(event):
+    """🔍 Adından bulur."""
+    ilk_mesaj = await bot.bekle(event)  # ⌛️; işleyici düşerse hata kartı bu mesajın yerini alır
+    await ilk_mesaj.edit(f"Aranan: {event.pattern_match[1]}")
+
+@bot.dugme("yardim")  # ya da bot.dugme(desen="^sil:(.+)$")
+async def yardim(event):
+    await event.answer("Kitabın adını yazın", alert=True)
+
+@bot.olay(events.InlineQuery(), gunluk=True, yanitli=True)  # komut ve düğme dışındaki telethon olayları
+async def satir_ici(event):
+    await event.answer([])
 ```
 ```python
-from Kekik.telegram import data_buttons, dinle, konum_adresi, link_butonlari
+from Kekik.telegram import data_buttons, dinle, kapak, kisalt, konum_adresi, link_butonlari
 from Kekik.telegram.zamanlama import zamanlayici_bagla
 
-@events.register(events.NewMessage(pattern=bot.komut("ara")))
-async def ara(event):
-    yanit = await dinle(event.client, event.sender_id, sure=120)  # süre dolarsa None
+yanit = await dinle(event.client, event.sender_id, sure=120)  # süre dolarsa None
+
+event.builder.article(title="Sonuç", text=kisalt(metin), thumb=kapak("https://ornek.com/resim.jpg"))
 
 bot = Bot(sonuc_gunlugu=True)
 bot.sonuc(event, len(sonuclar))  # aramanın günlük satırına ve terminalin sağ kenarına sonuç sayısını ve süreyi ekler
@@ -320,6 +345,19 @@ from Kekik.telegram import fast_download, fast_upload
 yol   = await fast_download(client, mesaj, "film.mp4", progress)  # progress(inen, toplam); yarıda kalırsa dosya bırakmaz
 dosya = await fast_upload(client, yol, progress)
 await client.send_file(sohbet, dosya)
+```
+Testte bot ağa çıkmaz, eklentiler gerçek süzgeçlerinden geçer:
+```python
+from Kekik.telegram.deneme import DenemeBotu, mesaj
+
+bot = DenemeBotu(yetkili=(7,))  # sys.modules["Robot"] yerine konan modülün `bot`u; eklenti ondan sonra içe aktarılır
+
+@bot.komut("ara")
+async def ara(event):
+    await event.reply("Buldum")
+
+print(await bot.dagit(mesaj("/ara x")))
+# » ['ara']
 ```
 `python -m Kekik.telegram.session` telefonla giriş yapıp `STRING_SESSION` üretir; `API_ID` ve `API_HASH`ı bulunulan dizindeki `AYAR.yml`den okur.
 

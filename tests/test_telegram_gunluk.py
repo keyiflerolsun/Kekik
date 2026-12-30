@@ -14,17 +14,19 @@ import asyncio, os, signal
 
 class GunlukTesti(GunlukKurulumu):
     async def test_hata_karti(self):
-        bot   = self.bot()
-        hedef = MagicMock(chat_id=9, edit=AsyncMock(), client=MagicMock(send_message=AsyncMock()))
+        bot                     = self.bot()
+        hedef                   = MagicMock(chat_id=9, edit=AsyncMock())
+        bot.client.send_message = AsyncMock()
         await bot.hata_log(KeyError("gizli"), hedef)
         await asyncio.gather(*bot._gunlukler)
         hedef.edit.assert_awaited_once_with("⚠️ Bir sorun oluştu. Birkaç dakika sonra yeniden deneyin.")
-        self.assertIn("gizli", hedef.client.send_message.await_args.args[1])
+        self.assertIn("gizli", bot.client.send_message.await_args.args[1])
 
-        yonetici = MagicMock(chat_id=bot.ayar.yetkili[0], edit=AsyncMock(), client=MagicMock(send_message=AsyncMock()))
+        bot.client.send_message.reset_mock()
+        yonetici = MagicMock(chat_id=bot.ayar.yetkili[0], edit=AsyncMock())
         await bot.hata_log(KeyError("gizli"), yonetici)
         self.assertIn("gizli", yonetici.edit.await_args.args[0])
-        yonetici.client.send_message.assert_not_called()
+        bot.client.send_message.assert_not_called()
 
     async def test_log_yolla(self):
         bot  = self.bot()
@@ -80,7 +82,7 @@ class GunlukTesti(GunlukKurulumu):
             await bot.log_yolla(olay)
             await asyncio.wait(bot._gunlukler)
 
-        self.assertEqual(yaz.call_args.args[:2], ("Günlük iletisi gönderilemedi", {"hata" : "ConnectionError: kapalı"}))
+        self.assertEqual((yaz.call_args.args, str(yaz.call_args.kwargs["error"])), (("Günlük iletisi gönderilemedi",), "kapalı"))
 
     async def test_kapanista_bekleyen_gunluk_gider(self):
         """Durdurma sinyali: bağlantı günlük iletisi gittikten sonra kopar."""
@@ -159,7 +161,7 @@ class GunlukTesti(GunlukKurulumu):
             await asyncio.wait(bot._gunlukler)
 
         # Yavaş makinede asyncio'nun kendi uyarısı da konsola düşer; yalnız sorgu satırları sayılır.
-        self.assertEqual(sum(cagri.args[0].startswith("🔍") for cagri in yaz.call_args_list), 7)
+        self.assertEqual(sum(cagri.args[0].startswith("🔍") for cagri in yaz.call_args_list), 5)
         self.assertEqual([cagri.args[1] for cagri in self.istemci.send_message.await_args_list], [
             "👤 @kisi\n🆔 `8`\n🔍 INLINE\n🔍 `masa`",
             "👤 @kisi\n🆔 `9`\n👥 GRUP\n🔍 `kitap`",

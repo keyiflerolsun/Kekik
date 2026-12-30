@@ -62,9 +62,13 @@ class Gunluk:
 
     async def log_yolla(self, event) -> None:
         """Olayı konsola ve LOG_ID'ye yazar, gönderen insan ise üye tablosuna işler; medyanın aslı da LOG_ID'ye iletilir. Inline sorgu her
-        tuşta gelir: konsola hepsi, LOG_ID'ye yalnız son hâli yazılır, üye tablosuna işlenmez. LOG_ID iletisi arka planda gider, üyenin yanıtı onu
-        beklemez; konumun adresi dışarıdan sorulduğu için konumda bütün kayıt arka plandadır."""
+        tuşta gelir: konsola hepsi, LOG_ID'ye yalnız son hâli yazılır, üye tablosuna işlenmez; boş sorgu (kutunun açılması) yazılmaz.
+        LOG_ID iletisi arka planda gider, üyenin yanıtı onu beklemez; konumun adresi dışarıdan sorulduğu için konumda bütün kayıt arka
+        plandadır."""
         mesaj = getattr(event, "message", None) if isinstance(event, events.NewMessage.Event) else None
+        if isinstance(event, events.InlineQuery.Event) and not event.text.strip():
+            return
+
         if self._girdi and mesaj and not self._ilk_mi(event.chat_id, mesaj.id, mesaj.edit_date):
             return
 
@@ -77,8 +81,8 @@ class Gunluk:
                 self._arkada(self._gunluge_ilet(event.client, *ileti))
 
     def _aramayi_beklet(self, event, *ileti) -> None:
-        """Üyenin yeni sorgusu bekleyen öncekinin yerine geçer. Boş sorgu ve sonuçların devamı (`offset`) yeni arama değildir."""
-        if not event.text.strip() or event.offset:
+        """Üyenin yeni sorgusu bekleyen öncekinin yerine geçer. Sonuçların devamı (`offset`) yeni arama değildir."""
+        if event.offset:
             return
 
         if onceki := self._aramalar.get(event.sender_id):
@@ -110,7 +114,7 @@ class Gunluk:
             try:
                 await self.db.ekle(uye_id, uye_nick, uye_adi)
             except Exception as hata:
-                konsol.log("Üye kaydedilemedi", {"id" : str(uye_id), "hata" : f"{type(hata).__name__}: {hata}"}, "uyari")
+                konsol.log("Üye kaydedilemedi", {"id" : str(uye_id)}, "uyari", error=hata)
 
         kisi_adi = uye_nick or uye_adi
         kaynak   = iletilen_kaynak(mesaj)
@@ -184,13 +188,14 @@ class Gunluk:
 
         yaz(alanlar, prepared=gorunum, note=olcum)
 
-    async def _gunluge_ilet(self, istemci, metin: str | None, medya=None) -> None:
-        """LOG_ID iletisi ve medyalı mesajın aslı."""
+    async def _gunluge_ilet(self, istemci, metin: str | None, medya=None, kanal: int | None = None) -> None:
+        """LOG_ID iletisi (ya da `kanal`a) ve medyalı mesajın aslı."""
+        kanal = kanal or self.ayar.log_id
         try:
             if metin:
-                await istemci.send_message(self.ayar.log_id, metin)
+                await istemci.send_message(kanal, metin)
 
             if medya:
-                await istemci.forward_messages(self.ayar.log_id, medya)
+                await istemci.forward_messages(kanal, medya)
         except Exception as hata:
-            konsol.log("Günlük iletisi gönderilemedi", {"hata" : f"{type(hata).__name__}: {hata}"}, "uyari")
+            konsol.log("Günlük iletisi gönderilemedi", level="uyari", error=hata)
