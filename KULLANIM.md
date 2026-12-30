@@ -55,6 +55,15 @@ zaman_donustur(923)
 # 15 dakika, 23 saniye
 ```
 
+### **[next_same_day](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/same_day.py)**
+```python
+from datetime import date
+from Kekik    import next_same_day
+
+next_same_day(date(2027, 1, 31))
+# 2027-03-31
+```
+
 ### **[StringCodec](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/Sifreleme/StringCodec.py)**
 ```python
 import re, json

@@ -2,8 +2,9 @@
 
 """Kökteki küçük yardımcılar: metin ve sayı işlevleri."""
 
-from Kekik        import okunabilir_byte, slugify, unicode_tr, zaman_donustur
+from Kekik        import next_same_day, okunabilir_byte, slugify, unicode_tr, zaman_donustur
 from Kekik.konsol import thousands
+from datetime     import date
 from unittest     import TestCase, main
 
 
@@ -20,6 +21,15 @@ class MetinTesti(TestCase):
         self.assertEqual([thousands(1234567), thousands(1234.5), thousands(1234.5, 2), thousands(1234.5, 0)], ["1.234.567", "1.234,5", "1.234,50", "1.234"])
         self.assertEqual([okunabilir_byte(deger) for deger in (1023, 1024, 1048575, -2048)], ["1023 B", "1.00 KB", "1.00 MB", "-2.00 KB"])
         self.assertEqual([zaman_donustur(deger) for deger in (923, 59.7, 86400)], ["15 dakika, 23 saniye", "1 dakika", "1 gün"])
+
+    def test_ay_gununun_sonraki_gelisi(self):
+        gunler = {
+            date(2027, 1, 15) : date(2027, 2, 15),
+            date(2027, 1, 31) : date(2027, 3, 31),
+            date(2027, 1, 29) : date(2027, 3, 29),
+            date(2028, 1, 29) : date(2028, 2, 29)
+        }
+        self.assertEqual({gun : next_same_day(gun) for gun in gunler}, gunler)
 
 
 if __name__ == "__main__":

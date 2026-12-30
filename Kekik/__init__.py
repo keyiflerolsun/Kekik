@@ -7,3 +7,4 @@ from Kekik.slugify         import slugify
 from Kekik.unicode_tr      import unicode_tr
 from Kekik.okunabilir_byte import okunabilir_byte
 from Kekik.zaman_donustur  import zaman_donustur
+from Kekik.same_day        import next_same_day
