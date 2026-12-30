@@ -33,6 +33,7 @@ def bulgu(kok, *satirlar):
     """Ayar verilen satırlarla yazılınca deponun tek projesinin bulguları."""
     yaz(kok, "standart.toml", "\n".join(["[[project]]", *satirlar, ""]))
     [sonuc] = denetle(kok).values()
+
     return sonuc
 
 
@@ -114,6 +115,24 @@ class Ayar(TestCase):
             ):
                 yaz(kok, css, kural)
                 self.assertEqual(bulgu(kok, 'frontend = "Public"'), {"css-raw-color" : {css}}, kural)
+
+    def test_ham_olcu_uc_yerde_ya_da_token_varken_bulgudur(self):
+        satirlar = ('frontend = "Public"', 'tokens = "Public/tokens.css"')
+        css      = "Public/Static/CSS/a.css"
+        with depo({css : "", "Public/tokens.css" : ":root { --space-3: 12px; --leading-1: 1.4; --boy: 15px; --kose: 9px; }\n"}) as kok:
+            for kural, denetim, sayi in (
+                ("a { font-size: 13px } b { font-size: 13px }", "", 0),
+                ("a { font-size: 13px } b { font-size: 13px } p { font: 13px/var(--leading-1) a }", "css-raw-font-size", 3),
+                ("a { font-size: var(--boy) } b { font-size: 15px }", "css-raw-font-size", 1),
+                ("a { border-radius: var(--kose) } b { border-radius: 9px; font-size: 9px }", "css-raw-radius", 1),
+                ("a { margin: 7px; padding: 7px }", "", 0),
+                ("a { margin: 7px 7px; gap: 7px }", "css-raw-spacing", 3),
+                ("a { margin: 12px; top: 12px }", "css-raw-spacing", 2),
+                ("a { line-height: 1.7 } b { line-height: 0 }", "", 0),
+                ("a { line-height: 1.7 } b { line-height: 1.7 } p { font: 1em/1.7 a }", "css-raw-line-height", 3),
+            ):
+                yaz(kok, css, kural)
+                self.assertEqual(bulgu(kok, *satirlar), {denetim : {css : sayi}} if denetim else {}, kural)
 
     def test_olcegi_ve_sozlugu_olmayan_projede_ham_deger_aranmaz(self):
         satirlar = ('frontend = "Public"', 'tokens = "Public/tokens.css"')

@@ -112,6 +112,7 @@ def without_root_tokens(css):
     def bare(rule):
         parts = rule[1].rsplit(";", 1)[-1].split(",")
         body  = ROOT_TOKEN.sub("", rule[2]) if all(ROOT.fullmatch(part.strip()) for part in parts) else rule[2]
+
         return f"{rule[1]}{{{body}}}"
 
     return RULE_BLOCK.sub(bare, css)
@@ -130,29 +131,9 @@ def importants():
     return {path for path in sheets() if path not in prints() and "!important" in without_calm(plain(path))}
 
 
-def raw_font_sizes():
-    return violating(lambda name, value: name in ("font-size", "font") and RAW_SIZE.search(ends_only(value)), {tokens(), *prints()})
-
-
 def scaleless(family):
     """Projenin tokens.css'i var ama bu ailede (`--space-`, `--leading-`) token tanımlamıyor: ham değerin yerine yazılacak token yok."""
     return bool(tokens()) and not any(name.startswith(family) for name, _ in declarations(tokens()))
-
-
-def raw_spacing():
-    if scaleless("--space-"):
-        return set()
-
-    return violating(
-        lambda name,
-        value: SPACING.fullmatch(name) and (RAW_SPACE.search(value) or ON_SCALE.search(value))
-or POSITION.fullmatch(name) and ON_SCALE.search(value),
-        {tokens()}
-    )
-
-
-def raw_radii():
-    return violating(lambda name, value: re.fullmatch(r"border(-[a-z]+)*-radius", name) and RAW_RADIUS.search(value))
 
 
 def counted(rule):
@@ -178,6 +159,7 @@ def raw_ems():
     """Değeri bir --em-* token'ına eşit ham em (yazı boyunda)."""
     known = token_values(lambda name, value: name.startswith("--em-"))
     found = lambda value: [em for em in RAW_EM.finditer(ends_only(value)) if em[0] in known]
+
     return counted(lambda pairs: sum(len(found(value)) for name, value in pairs if name in ("font-size", "font")))
 
 
@@ -219,6 +201,7 @@ def repeated_mixes():
     """Üç ve üstü yerde aynı yazılan ham karışım token'dır (tokens.css ton ölçeği); yerelde ezilen değişkenin karışımı sayılmaz."""
     local  = local_variables()
     values = lambda pairs: [mix for name, value in pairs for mix in MIX.findall(SPACES.sub(" ", value)) if not set(VAR_REF.findall(mix)) & local]
+
     return raw_values_counted(values, repeated(values))
 
 
@@ -226,6 +209,41 @@ def repeated_ems():
     """Üç ve üstü yerde aynı yazı boyu em'i token'dır (`--em-*`)."""
     values = lambda pairs: [em[0] for name, value in pairs if name in ("font-size", "font") for em in RAW_EM.finditer(ends_only(value))]
     return raw_values_counted(values, repeated(values))
+
+
+def named_measures(wanted, values, family=None, skipped=frozenset()):
+    """Adı olması gereken ham ölçüler, dosya başına sayı: üç ve üstü yerde geçen ya da aynı işte kullanılan token'ın değerine eşit olan. Bir
+    ya da iki kez geçen değer yerinde kalır, ad verilmez. `wanted(ad)` özelliği seçer, `values(bildirimler)` ham değerleri,
+    `family` token'ın ad önekini (projede daha hiç kullanılmamışsa da tanınsın diye) verir."""
+    used   = {ref for path in sheets() for name, value in declarations(path) if wanted(name) for ref in VAR_REF.findall(value)}
+    common = repeated(values) | token_values(lambda name, value: name in used or bool(family) and name.startswith(family))
+
+    return {path : count for path, count in raw_values_counted(values, common).items() if path not in skipped}
+
+
+def raw_font_sizes():
+    wanted = lambda name: name in ("font-size", "font")
+    values = lambda pairs: [size[0] for name, value in pairs if wanted(name) for size in RAW_SIZE.finditer(ends_only(value))]
+
+    return named_measures(wanted, values, skipped=prints())
+
+
+def raw_radii():
+    wanted = lambda name: re.fullmatch(r"border(-[a-z]+)*-radius", name)
+    return named_measures(wanted, lambda pairs: [size[0] for name, value in pairs if wanted(name) for size in RAW_RADIUS.finditer(value)])
+
+
+def raw_spacing():
+    """Ölçekteki değer her yerde token'la yazılır; ölçek dışı boşluk üç ve üstü yerde geçince."""
+    if scaleless("--space-"):
+        return {}
+
+    values = lambda pairs: [size[0] for name, value in pairs if SPACING.fullmatch(name) for size in RAW_SPACE.finditer(value)]
+    common = repeated(values)
+    scaled = lambda name, value: (SPACING.fullmatch(name) or POSITION.fullmatch(name)) and len(ON_SCALE.findall(value))
+    off    = lambda pairs: sum(value in common and not ON_SCALE.fullmatch(value) for value in values(pairs))
+
+    return counted(lambda pairs: off(pairs) + sum(scaled(name, value) or 0 for name, value in pairs))
 
 
 def raw_layers():
@@ -248,10 +266,14 @@ def raw_leading(name, value):
 
 
 def raw_line_heights():
-    """Dosya başına ham satır aralığı sayısı (sıfırdan büyük sayılar); yerel değişken o dosyada satır aralığına gidiyorsa sayılır."""
-    def count(pairs):
+    """Ham satır aralığı (sıfırdan büyük sayılar); yerel değişken o dosyada satır aralığına gidiyorsa sayılır."""
+    if scaleless("--leading-"):
+        return {}
+
+    def values(pairs):
         feeds = {ref for name, value in pairs for ref in VAR_REF.findall(leading_value(name, value))}
         local = [value.strip() for name, value in pairs if name in feeds and BARE.fullmatch(value.strip())]
-        return sum(float(number) > 0 for number in local + [number for name, value in pairs for number in raw_leading(name, value)])
 
-    return {} if scaleless("--leading-") else counted(count)
+        return [number for number in local + [number for name, value in pairs for number in raw_leading(name, value)] if float(number) > 0]
+
+    return named_measures(lambda name: name in ("line-height", "font"), values, "--leading-")
