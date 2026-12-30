@@ -112,6 +112,7 @@ def _opened(source, start, end, items, comprehension):
             out[-1] += ","
 
     out.append(indent + close.string + lines[close.start[0] - 1][close.end[1]:])
+
     return [row.rstrip() + "\n" for row in out]
 
 

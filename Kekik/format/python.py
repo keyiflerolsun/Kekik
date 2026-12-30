@@ -11,7 +11,7 @@ from .imports           import align_imports, collapse_paren_imports
 from .lint              import pyflakes, unused_imports, warnings
 from .mappings          import align_dictionaries, align_kwargs, align_wrapper_dicts, space_inline_dict_colons
 from .signatures        import align_signatures
-from .spacing           import clean_whitespace, collapse_blank_lines, separate_blocks
+from .spacing           import clean_whitespace, collapse_blank_lines, separate_blocks, separate_flow_exits
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from typing             import NamedTuple
 import argparse, ast, io, os, sys
@@ -21,7 +21,7 @@ ROUNDS = 8
 STEPS  = (
     clean_whitespace, expand_single_line_blocks, collapse_paren_imports, align_imports, explode_visual_brackets, align_dictionaries,
     space_inline_dict_colons, align_wrapper_dicts, align_assignments_and_types, align_signatures, align_kwargs, separate_blocks,
-    clean_whitespace, collapse_blank_lines,
+    separate_flow_exits, clean_whitespace, collapse_blank_lines,
 )
 
 
@@ -89,6 +89,7 @@ def process_file(file_path, check):
             file.write(text)
 
     offset = header.count("\n") + 1
+
     return Result(body, offset, text != source, unused_imports(file_path, body, offset), None)
 
 

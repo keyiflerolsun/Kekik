@@ -13,6 +13,7 @@ def tidy_assignment(statement):
 
     left, right = statement[:at].strip(), statement[at + 1:].strip()
     operator    = re.search(r"[-+*/%&|^<>]*$", left).group()
+
     return f"{left.removesuffix(operator).strip()} {operator}= {right}"
 
 

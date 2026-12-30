@@ -36,6 +36,7 @@ def _parsed(line):
         return None
 
     hint, value = (match[3] or "").strip(), (match[5] or "").strip()
+
     return Row(match[1], match[2], hint, match[4] or "", value, comment, match.start(5) if value else match.start(3) if hint else None)
 
 
@@ -118,6 +119,7 @@ def align_assignments_and_types(lines):
         if textual or depths[k] or stripped.startswith(STATEMENTS) or not ("=" in code or ":" in code):
             out  += [*_packed(block), line]
             block = []
+
             continue
 
         if block and _indent(block[0][0]) != _indent(line):

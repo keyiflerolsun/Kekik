@@ -3,15 +3,20 @@
 """`go_format [dosya|dizin ...]`: Go dosyalarına başlığı ekler, goimports (yoksa gofmt) koşar; uzun dosya ve işlevi, dosya ortasındaki
 const/var tanımını gösterir."""
 
+from .exits  import MIN_BEFORE, long_functions, separate_exits
 from .files  import SIGNATURE, source_files
 from pathlib import Path
-import argparse, os, re, shutil, subprocess
+import argparse, io, os, re, shutil, subprocess
 
 HEADER     = f"// {SIGNATURE}\n"
 GOIMPORTS  = os.path.expanduser("~/go/bin/goimports")
 FILE_LIMIT = 500
-FUNC_LIMIT = 150
 FUNC_NAME  = re.compile(r"func\s+(?:\([^)]*\)\s*)?(\w+)")
+EXIT       = re.compile(r"(?:return|break|continue|goto|fallthrough)\b")
+LABEL      = re.compile(r"(?!default:)\w+:$")
+CASE       = re.compile(r"(?:case\b.*|default):$")
+# Satır sonunda deyimi bitiren simge (dilin noktalı virgül kuralı); ötekilerin ardından deyim sürer
+STATEMENT  = re.compile(r"""(?:[\w"'`)\]}{:]|\+\+|--)$""")
 
 
 def module_name(path):
@@ -28,6 +33,7 @@ def with_header(content):
     """Başlık yoksa ekler; ardından boş satır şart, yoksa başlık paket belgesinin yorumu olur."""
     first, _, rest = content.partition("\n")
     body           = rest if first.startswith("//") and "@keyiflerolsun" in first else content
+
     return f"{HEADER}\n{body.lstrip('\n')}"
 
 
@@ -49,9 +55,62 @@ def run_formatter(path):
     return proc.returncode == 0
 
 
+def code_lines(text):
+    """Satırların yorumsuz kodu; satır çok satırlı metnin ya da yorumun içinde başlıyorsa None."""
+    out, code, inside, i, state = [], "", False, 0, ""
+    while i < len(text):
+        ch, pair = text[i], text[i:i + 2]
+        if ch == "\n":
+            out.append(None if inside else code.strip())
+            state        = "" if state == "//" else state
+            code, inside = "", bool(state)
+        elif state in ("//", "/*"):
+            if state == "/*" and pair == "*/":
+                state, i = "", i + 1
+        elif state:
+            code += ch
+            if ch == "\\" and state != "`":
+                i += 1
+            elif ch == state:
+                state = ""
+        elif pair in ("//", "/*"):
+            state, i = pair, i + 1
+        else:
+            code += ch
+            state = ch if ch in "\"'`" else ""
+
+        i += 1
+
+    return out
+
+
+def exit_rows(lines):
+    """`return`, `break`, `continue`, `goto` ve `fallthrough`dan önünde en az iki deyim olanların (önceki deyimin son satırı, kendi satırı)
+    çiftleri. gofmt çıktısında deyim bloğun girintisinde başlar, sürdüğü satır daha içeridedir: ağaç kurmadan girintiden sayılır.
+    `case` satırı `switch`in girintisindedir, deyim değildir."""
+    counts, exits, last, ended = {}, [], 0, True
+    for number, (line, code) in enumerate(zip(lines, code_lines("".join(lines))), 1):
+        if not code:
+            last = number if code is None else last
+            continue
+
+        level = len(line) - len(line.lstrip("\t"))
+        if not LABEL.match(code):
+            counts = {depth : count for depth, count in counts.items() if depth <= level}
+            if ended and code[0] not in ")]}" and not CASE.match(code):
+                if EXIT.match(code) and counts.get(level, 0) >= MIN_BEFORE:
+                    exits.append((last, number))
+
+                counts[level] = counts.get(level, 0) + 1
+
+        last, ended = number, bool(STATEMENT.search(code))
+
+    return exits
+
+
 def warnings(lines):
     """Biçimle düzelmeyen bulgular."""
-    long_functions, late, name, start, seen = [], [], None, 0, False
+    functions, late, name, start, seen = [], [], None, 0, False
     for number, line in enumerate(lines, 1):
         if re.match(r"func\b", line):
             seen = True
@@ -59,17 +118,13 @@ def warnings(lines):
                 match       = FUNC_NAME.match(line)
                 name, start = match[1] if match else "?", number
         elif line == "}" and name:
-            if number - start > FUNC_LIMIT:
-                long_functions.append(f"{name} ({number - start} satır, satır {start})")
-
+            functions.append((name, start, number))
             name = None
         elif seen and re.match(r"(const|var)\b", line):
             late.append(str(number))
 
-    out = [f"{len(lines)} satır → çok büyük, parçalanması gerekebilir (sınır {FILE_LIMIT})"] if len(lines) > FILE_LIMIT else []
-    if long_functions:
-        out.append(f"uzun fonksiyon (>{FUNC_LIMIT}) → aşamalarına böl → {', '.join(long_functions)}")
-
+    out  = [f"{len(lines)} satır → çok büyük, parçalanması gerekebilir (sınır {FILE_LIMIT})"] if len(lines) > FILE_LIMIT else []
+    out += long_functions(functions)
     if late:
         out.append(f"dosya ortasında const/var → import bloğunun altına taşı → satır {', '.join(late)}")
 
@@ -86,7 +141,11 @@ def format_file(path):
     if not run_formatter(path):
         return
 
-    final = file.read_text(encoding="utf-8")
+    lines = io.StringIO(file.read_text(encoding="utf-8")).readlines()
+    final = "".join(separate_exits(lines, exit_rows(lines), "//"))
+    if final != "".join(lines):
+        file.write_text(final, encoding="utf-8")
+
     if final != old:
         print(f"Formatted: {path}")
 

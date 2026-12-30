@@ -1,7 +1,9 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-"""Biçimle düzelmeyen bulgular: kullanılmayan ve işlev içi import, pyflakes uyarısı, eski typing adı, çok büyük dosya."""
+"""Biçimle düzelmeyen bulgular: kullanılmayan ve işlev içi import, pyflakes uyarısı, eski typing adı, çok büyük dosya, uzun işlev,
+iç içe `return`."""
 
+from .exits      import long_functions
 from .text       import line_context
 from collections import defaultdict
 import ast, os, re, subprocess
@@ -58,6 +60,7 @@ def unused_imports(file_path, lines, offset):
     used = _used_names(tree)
     # Metin içindeki tip ve f-string adı da kullanımdır: import satırları dışındaki ham kaynak taranır
     rest = re.sub(r"(?m)^[ \t]*(?:import\s|from\s+\S+\s+import\s).*$", "", source)
+
     return [
         (number + offset, name) for name, number in sorted(_imported_names(tree).items(), key=lambda item: item[1])
         if number not in kept and name not in used and not re.search(rf"\b{re.escape(name)}\b", rest)
@@ -99,6 +102,7 @@ def _without_fixtures(file_path, messages):
     signatures = [node.args for node in ast.walk(tree) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))]
     params     = {(str(arg.lineno), str(arg.col_offset + 1), arg.arg) for args in signatures for arg in [*args.posonlyargs, *args.args, *args.kwonlyargs]}
     found      = [re.match(r"(\d+):(\d+):\s*redefinition of unused '(\w+)'", message) for message in messages]
+
     return [message for message, match in zip(messages, found) if not (match and match.groups() in params)]
 
 
@@ -131,6 +135,40 @@ def _style_lines(lines, offset):
     return aliases, lazy
 
 
+def _branches(value):
+    """`if/else`in iki dalı ya da `or`/`and`in terimleri; koşul sayılmaz, `x if a and b else c` okunaklıdır."""
+    if isinstance(value, ast.IfExp):
+        return [value.body, value.orelse]
+
+    return value.values if isinstance(value, ast.BoolOp) else []
+
+
+def _tangled(value):
+    """`if/else`in dalında başka `if/else` ya da `or`/`and`, `or`/`and`in teriminde `if/else` var mı?"""
+    return any(
+        isinstance(part, ast.IfExp) or (isinstance(part, ast.BoolOp) and isinstance(value, ast.IfExp)) or _tangled(part)
+        for part in _branches(value)
+    )
+
+
+def _tree_warnings(lines, offset):
+    try:
+        nodes = list(ast.walk(ast.parse("".join(lines))))
+    except SyntaxError:
+        return []
+
+    out     = long_functions([
+        (node.name, node.lineno + offset, node.end_lineno + offset)
+        for node in nodes
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    ])
+    tangled = sorted(node.lineno + offset for node in nodes if isinstance(node, ast.Return) and _tangled(node.value))
+    if tangled:
+        out.append(f"iç içe `return` → `if` satırlarına aç → satır {', '.join(map(str, tangled))}")
+
+    return out
+
+
 def warnings(lines, unused, flakes, offset):
     """Biçimlenen dosyanın ekrana yazılacak uyarı satırları."""
     aliases, lazy = _style_lines(lines, offset)
@@ -138,6 +176,7 @@ def warnings(lines, unused, flakes, offset):
     if len(lines) > FILE_LIMIT:
         out.append(f"{len(lines)} satır → çok büyük, parçalanması gerekebilir (nasıl bölüneceğini gözden geçir)")
 
+    out += _tree_warnings(lines, offset)
     if unused:
         rows = defaultdict(list)
         for number, name in unused:

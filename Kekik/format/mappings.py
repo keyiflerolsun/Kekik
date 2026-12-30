@@ -67,6 +67,7 @@ def _spaced(code):
 
     parts = [code[start:end] for start, end in zip([0, *(i + 1 for i in colons)], [*colons, len(code)])]
     parts = [part if n == 0 else part.lstrip(" ") for n, part in enumerate(parts)]
+
     return " : ".join([*(part.rstrip(" ") for part in parts[:-1]), parts[-1]])
 
 
@@ -97,6 +98,7 @@ def _aligned_wrappers(block):
         return block
 
     width = max(len(row[1]) for row in rows)
+
     return [f"{indent}{{{key:<{width}} : {value}}}{comma}\n" for indent, key, value, comma in rows]
 
 
@@ -132,4 +134,5 @@ def align_kwargs(lines):
     value = re.compile(r"^\s*\w+\s*=\s*")
     # Değeri sonraki satırlara süren argümanın devam satırı değerle kayar
     delta = [len(value.match(new)[0]) - len(value.match(old)[0]) if new != old and value.match(old) else 0 for old, new in zip(lines, out)]
+
     return carry(lines, out, delta, depths, in_string)

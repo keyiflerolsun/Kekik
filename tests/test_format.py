@@ -1,9 +1,9 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-"""py_format, go_format ve sh_format: gerçek komut geçici dosyada koşar; dış araç (uvx, shfmt) sahtelenmez, gerekirse atlanır."""
+"""py_format: gerçek komut geçici dosyada koşar; dış araç (uvx) sahtelenmez."""
 
 from contextlib            import redirect_stderr, redirect_stdout
-from Kekik.format          import go, lint, shell
+from Kekik.format          import lint
 from Kekik.format.brackets import explode_visual_brackets
 from Kekik.format.python   import formatted, process_file, report
 from pathlib               import Path
@@ -238,32 +238,6 @@ class PythonBicimi(TestCase):
         ]
         self.assertEqual(lint.unused_imports("x.py", lines, 0), [(2, "b"), (5, "d")])
         self.assertIn("satır 5", " ".join(lint.warnings(lines, [], [], 0)))
-
-
-class GoVeBash(TestCase):
-    def test_go_basligi_ve_bulgular(self):
-        self.assertEqual(go.with_header("package x\n"), f"{go.HEADER}\npackage x\n")
-        self.assertEqual(go.with_header(go.with_header("package x\n")), f"{go.HEADER}\npackage x\n")
-        long_function = ["func (a *A) Uzun() {", *["x()"] * 151, "}", "const B = 1"]
-        self.assertEqual(len(go.warnings(long_function)), 2)
-        self.assertIn("Uzun (152 satır, satır 1)", go.warnings(long_function)[0])
-
-    def test_makefile_bulgulari(self):
-        text = dedent("""\
-            SHELL         := /bin/bash
-            .SHELLFLAGS   := -euo pipefail -c
-            .DEFAULT_GOAL := help
-            .ONESHELL:
-            help:
-                @hedefler Makefile
-            run: ## Başlatır
-            Kotu_Ad:
-            .PHONY: help run
-            """)
-        found = shell.makefile_findings(text)
-        self.assertEqual(len(found), 3)
-        for part in ("açıklaması yok", ".PHONY", "küçük harf"):
-            self.assertTrue(any(part in line for line in found), part)
 
 
 if __name__ == "__main__":

@@ -42,6 +42,7 @@ def _parsed(line):
         return None
 
     hint, value = code[colon + 1:equal].strip(), code[equal + 1:].strip()
+
     return Parameter(match[1], match[2], hint, value, comma, comment.strip(), _column(code, (equal if value else colon) + 1))
 
 

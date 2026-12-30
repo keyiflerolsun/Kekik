@@ -14,6 +14,7 @@ def _aligned(block):
         return block
 
     width = max(len(match[1]) for match in parsed)
+
     return [f"{match[1]:<{width}} import {match[2].strip()}\n" for match in parsed]
 
 
@@ -30,6 +31,7 @@ def _joined(block):
         return block
 
     indent = re.match(r"\s*", block[0]).group()
+
     return [f"{indent}{match[1].strip()} {', '.join(name.strip() for name in match[2].split(',') if name.strip())}\n"]
 
 
