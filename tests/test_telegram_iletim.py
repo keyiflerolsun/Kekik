@@ -70,7 +70,9 @@ class IletimTesti(BotKurulumu):
             self.assertEqual(await bot.uyelere_yolla(sonuclar, yolla), (1, 7, 1))
 
         self.assertEqual([cagri.args for cagri in bot.db.sil.await_args_list], [(6,), (7,)])
-        self.assertEqual([cagri.args[1]["tür"] for cagri in gunluk.call_args_list], ["ValueError"])
+        # Dolu makinede asyncio'nun yavaş adım uyarısı da aynı günlüğe düşer
+        turler = [cagri.args[1]["tür"] for cagri in gunluk.call_args_list if cagri.args[0] == "Üyeye gönderilemedi"]
+        self.assertEqual(turler, ["ValueError"])
         self.assertEqual(await bot.uyelere_yolla([], yolla), (0, 0, 0))
 
     async def test_uyelere_yolla_siniri(self):
