@@ -135,11 +135,14 @@ def process_path(path, check=False):
         results = dict(zip(files, pool.map(process_file, files, [check] * len(files), chunksize=16)))
         flakes  = pending.result() if check else pyflakes(files)
 
-    if check and flakes is None:
-        print("pyflakes koşmadı (uvx yok): denetim eksik")
-        return 1
+    if isinstance(flakes, str):
+        print(f"pyflakes koşmadı ({flakes}): denetim eksik")
+        if check:
+            return 1
 
-    return sum(report(file, result, (flakes or {}).get(file), check) for file, result in results.items())
+        flakes = {}
+
+    return sum(report(file, result, flakes.get(file), check) for file, result in results.items())
 
 
 def main():

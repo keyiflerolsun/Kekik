@@ -9,6 +9,7 @@ from collections import defaultdict
 import ast, os, re, subprocess
 
 FILE_LIMIT     = 600
+PYFLAKES_LIMIT = 60  # sn
 # Yerleşik sözdizimi ya da collections.abc karşılığı olan typing adları
 TYPING_ALIASES = set(
     "Optional Union List Dict Tuple Set FrozenSet Type Text Deque DefaultDict OrderedDict Counter ChainMap Callable Iterable Iterator Generator "
@@ -69,15 +70,17 @@ def unused_imports(file_path, lines, offset):
 
 def pyflakes(file_paths):
     """`uvx pyflakes` uyarıları, {dosya : [uyarı]}. Bütün dosyalar tek çağrıda denetlenir: `uvx` her çağrıda ortam çözümler. Kullanılmayan
-    import `unused_imports`ındır. `uvx` yoksa None."""
+    import `unused_imports`ındır. Denetim koşamadıysa nedeni (metin) döner."""
     found = {path : [] for path in file_paths}
     if not file_paths:
         return found
 
     try:
-        proc = subprocess.run(["uvx", "pyflakes", *file_paths], capture_output=True, text=True, timeout=60)
-    except (OSError, subprocess.TimeoutExpired):
-        return None
+        proc = subprocess.run(["uvx", "pyflakes", *file_paths], capture_output=True, text=True, timeout=PYFLAKES_LIMIT)
+    except OSError:
+        return "uvx yok"
+    except subprocess.TimeoutExpired:
+        return f"{PYFLAKES_LIMIT} sn'de bitmedi"
 
     for line in proc.stdout.splitlines():
         path, _, message = line.partition(".py:")
