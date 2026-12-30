@@ -1,6 +1,6 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-name: KekikAkademi PyPI Yükleyici
+name: 🚀 PyPI Yayını
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
@@ -15,31 +15,32 @@ on:
 
 jobs:
   PyPIYukleyici:
+    name: 📦 Kekik
     runs-on: ubuntu-latest
 
     steps:
-      - name : Depo Kontrolü
+      - name : 📥 Depoyu al
         uses : actions/checkout@v6.0.2
 
-      - name : UV Kurulumu
+      - name : 🔧 uv'yi kur
         uses : astral-sh/setup-uv@v7.6.0
         with :
           enable-cache: true
 
-      - name : Python Kurulumu
+      - name : 🔧 Python'ı kur
         run  : uv python install 3.14
 
-      - name : esbuild Kurulumu
+      - name : 🔧 esbuild'i kur
         run  : npm install --global esbuild@0.28.2
 
       # Test düşerse sürüm yayınlanmaz.
-      - name : Testler
+      - name : 🧪 Testleri koş
         run  : uv run python -m unittest discover --durations 15 -s tests -v
 
-      - name : Paketi Derle (Build)
+      - name : 🔨 Paketi derle
         run  : uv build
 
-      - name : PyPI'ye Yükle
+      - name : 🚢 PyPI'ye yükle
         uses : pypa/gh-action-pypi-publish@release/v1
         with :
           password: ${{ secrets.PYPI_PASSWORD }}
