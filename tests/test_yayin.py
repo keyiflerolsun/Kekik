@@ -8,7 +8,7 @@ from Kekik.api  import Signal, event_stream, add_request_logging, SERVER
 from pathlib    import Path
 from tempfile   import TemporaryDirectory
 from time       import monotonic, sleep
-import httpx, os, signal, socket, subprocess, sys, threading, unittest, uvicorn
+import httpx2, os, signal, socket, subprocess, sys, threading, unittest, uvicorn
 
 # Süreç testlerinin uygulaması: akış, işçi kimliği ve ürünlerin kullandığı istek günlüğü middleware'i
 APP = """
@@ -36,7 +36,7 @@ def free_port() -> int:
         return sock.getsockname()[1]
 
 
-def olaylar(yanit: httpx.Response):
+def olaylar(yanit: httpx2.Response):
     "Akıştaki (ad, veri) olayları; bağlantı kapanınca biter."
     ad = None
     for satir in yanit.iter_lines():
@@ -86,7 +86,7 @@ class Akis(unittest.TestCase):
             return event_stream(request, self.haber, oku, heartbeat=0.3)
 
     def test_haber_ve_kalp_atisi(self):
-        with ic_sunucu(self.app) as (adres, _), httpx.stream("GET", f"{adres}/akis", timeout=5) as y:
+        with ic_sunucu(self.app) as (adres, _), httpx2.stream("GET", f"{adres}/akis", timeout=5) as y:
             self.assertEqual(
                 (y.headers["Content-Type"], y.headers["X-Accel-Buffering"], y.headers["Cache-Control"]),
                 ("text/event-stream; charset=utf-8", "no", "no-cache, no-transform")
@@ -102,8 +102,8 @@ class Akis(unittest.TestCase):
 
     def test_kopan_baglanti_birakilir(self):
         with ic_sunucu(self.app) as (adres, _):
-            with httpx.stream("GET", f"{adres}/akis", timeout=5) as y:
-                # Üreteç bloğun sonuna dek tutulur: bırakılınca httpx bağlantıyı orada kapatır
+            with httpx2.stream("GET", f"{adres}/akis", timeout=5) as y:
+                # Üreteç bloğun sonuna dek tutulur: bırakılınca httpx2 bağlantıyı orada kapatır
                 gelen = olaylar(y)
                 next(gelen)
                 self.assertTrue(self.haber.wakes, "akış haberi beklemiyor")
@@ -113,7 +113,7 @@ class Akis(unittest.TestCase):
     def test_kapanis_oteki_sunucuya_gecmez(self):
         # İlk sunucu açık akışla kapanır; aynı süreçteki ikincinin akışı sürer
         for _ in range(2):
-            with ic_sunucu(self.app) as (adres, sunucu), httpx.stream("GET", f"{adres}/akis", timeout=5) as y:
+            with ic_sunucu(self.app) as (adres, sunucu), httpx2.stream("GET", f"{adres}/akis", timeout=5) as y:
                 gelen = olaylar(y)
                 self.assertEqual([next(gelen)[0] for _ in range(6)], ["sayi", "nabiz"] * 3)
                 basla              = monotonic()
@@ -123,7 +123,7 @@ class Akis(unittest.TestCase):
 
     def test_kapanis_surerken_gelen_istek(self):
         # Boştaki bağlantı kapanışta kesilmez; ondan gelen akış isteği ilk turu yazıp biter
-        with ic_sunucu(self.app) as (adres, sunucu), httpx.Client(timeout=5) as istemci:
+        with ic_sunucu(self.app) as (adres, sunucu), httpx2.Client(timeout=5) as istemci:
             istemci.get(f"{adres}/yok")
             sunucu.should_exit = True
             self.assertTrue(bekle(lambda: sunucu.lifespan.state["kekik_closing"].count))
@@ -155,11 +155,11 @@ class Surec(unittest.TestCase):
     def acik(self):
         try:
             return self.isci()
-        except httpx.TransportError:
+        except httpx2.TransportError:
             return False
 
     def isci(self):
-        with httpx.stream("GET", self.adres, timeout=2) as y:
+        with httpx2.stream("GET", self.adres, timeout=2) as y:
             return next(olaylar(y))[1]
 
     def akislar(self):
@@ -167,7 +167,7 @@ class Surec(unittest.TestCase):
         acildi, bitis = threading.Barrier(5), []
 
         def izle():
-            with httpx.stream("GET", self.adres, timeout=40) as y:
+            with httpx2.stream("GET", self.adres, timeout=40) as y:
                 gelen = olaylar(y)
                 next(gelen)
                 acildi.wait(10)

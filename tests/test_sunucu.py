@@ -5,7 +5,7 @@
 from pathlib  import Path
 from tempfile import TemporaryDirectory
 from time     import monotonic, sleep
-import httpx, os, signal, socket, subprocess, sys, threading, unittest
+import httpx2, os, signal, socket, subprocess, sys, threading, unittest
 
 # Açılışı süren uygulama: yeni işçi hazır olmadan eskisi kapansaydı bu sürede istekler karşılıksız kalırdı.
 APP = """
@@ -50,9 +50,9 @@ class Sunucu(unittest.TestCase):
                 deadline = monotonic() + 30
                 while True:
                     try:
-                        first = httpx.get(url, timeout=1).json()
+                        first = httpx2.get(url, timeout=1).json()
                         break
-                    except httpx.TransportError:
+                    except httpx2.TransportError:
                         self.assertLess(monotonic(), deadline, "sunucu açılmadı")
                         sleep(0.1)
 
@@ -60,25 +60,25 @@ class Sunucu(unittest.TestCase):
                 # soket hiç boş kalmamalı, kapanan işçi yeni kabul ettiği ya da boşta tuttuğu bağlantıdaki isteği düşürmemeli.
                 failures, slowest, pids, stop = [], 0.0, set(), threading.Event()
 
-                def load(client: httpx.Client | None):
+                def load(client: httpx2.Client | None):
                     nonlocal slowest
                     while not stop.is_set():
                         began = monotonic()
                         try:
-                            pids.add((client.get(url) if client else httpx.get(url, timeout=5)).json())
-                        except httpx.HTTPError as hata:
+                            pids.add((client.get(url) if client else httpx2.get(url, timeout=5)).json())
+                        except httpx2.HTTPError as hata:
                             failures.append(type(hata).__name__)
 
                         slowest = max(slowest, monotonic() - began)
 
-                workers = [threading.Thread(target=load, args=(client,)) for client in (None, httpx.Client(timeout=5))]
+                workers = [threading.Thread(target=load, args=(client,)) for client in (None, httpx2.Client(timeout=5))]
                 for worker in workers:
                     worker.start()
 
                 sleep(0.5)
                 proc.send_signal(signal.SIGHUP)
                 deadline = monotonic() + 30
-                while httpx.get(url, timeout=5).json() == first:
+                while httpx2.get(url, timeout=5).json() == first:
                     self.assertLess(monotonic(), deadline, "işçi yenilenmedi")
                     sleep(0.1)
 
@@ -112,20 +112,20 @@ class Sunucu(unittest.TestCase):
                 deadline = monotonic() + 30
                 while True:
                     try:
-                        httpx.get(f"{url}/pid", timeout=1)
+                        httpx2.get(f"{url}/pid", timeout=1)
                         break
-                    except httpx.TransportError:
+                    except httpx2.TransportError:
                         self.assertLess(monotonic(), deadline, "sunucu açılmadı")
                         sleep(0.1)
 
                 yanit = []
-                uzun  = threading.Thread(target=lambda: yanit.append(httpx.get(f"{url}/uzun", timeout=10).json()))
+                uzun  = threading.Thread(target=lambda: yanit.append(httpx2.get(f"{url}/uzun", timeout=10).json()))
                 uzun.start()
                 sleep(0.3)
                 proc.terminate()
                 sleep(1)
-                with self.assertRaises(httpx.ConnectError):
-                    httpx.get(f"{url}/pid", timeout=0.5)
+                with self.assertRaises(httpx2.ConnectError):
+                    httpx2.get(f"{url}/pid", timeout=0.5)
 
                 self.assertIsNone(proc.poll(), "süren istek beklenmeden kapandı")
                 uzun.join()

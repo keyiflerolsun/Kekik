@@ -8,7 +8,7 @@ from unittest.mock import patch
 from Kekik.api     import add_request_logging, wait_spawned_tasks
 from Kekik.api     import istek, konum
 from Kekik.http    import Timeout
-import asyncio, httpx, unittest
+import asyncio, httpx2, unittest
 
 KONUM = {"ulke" : "Turkey", "il" : "Istanbul Province", "ilce" : "Kadikoy", "isp" : "X", "sirket" : "X", "host" : "AS1 Ornek Ag Hizmetleri AS"}
 
@@ -69,7 +69,7 @@ class Konum(unittest.IsolatedAsyncioTestCase):
 
                 app.get("/a")(lambda: {})
                 add_request_logging(app, record=record, **ayar)
-                async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app, client=("8.8.8.8", 5000)), base_url="http://ornek.com") as client:
+                async with httpx2.AsyncClient(transport=httpx2.ASGITransport(app=app, client=("8.8.8.8", 5000)), base_url="http://ornek.com") as client:
                     await client.get("/a")
 
                 await wait_spawned_tasks()

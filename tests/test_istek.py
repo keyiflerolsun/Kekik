@@ -6,7 +6,7 @@ from fastapi       import FastAPI, Request, Response
 from unittest.mock import patch
 from Kekik.api     import add_request_logging, wait_spawned_tasks
 from Kekik.api     import istek
-import asyncio, httpx, unittest
+import asyncio, httpx2, unittest
 
 KONUM = {"ulke" : "Turkey", "il" : "Istanbul Province", "ilce" : "Kadikoy", "isp" : "X", "sirket" : "X", "host" : "AS1 Ornek Ag Hizmetleri AS"}
 
@@ -41,7 +41,7 @@ def uygulama(**ayar) -> tuple[FastAPI, list[dict]]:
 
 async def istekler(app: FastAPI, *yollar, ip="8.8.8.8", **secenek) -> list[int]:
     kodlar = []
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app, client=(ip, 5000)), base_url="http://ornek.com") as client:
+    async with httpx2.AsyncClient(transport=httpx2.ASGITransport(app=app, client=(ip, 5000)), base_url="http://ornek.com") as client:
         for metod, yol in yollar:
             kodlar.append((await client.request(metod, yol, **secenek)).status_code)
 
@@ -134,7 +134,7 @@ class Istek(unittest.IsolatedAsyncioTestCase):
             raise TimeoutError("Gizli-3")
 
         for hedef, yol, kod in ((app, "/bozuk", 500), (app, "/dongu", 500), (app, "/dis-servis", 504), (sinirli, "/uzun/analiz", 504)):
-            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=hedef, client=("8.8.8.8", 5000)), base_url="http://ornek.com") as client:
+            async with httpx2.AsyncClient(transport=httpx2.ASGITransport(app=hedef, client=("8.8.8.8", 5000)), base_url="http://ornek.com") as client:
                 with self.subTest(yol=yol):
                     yanit = await client.get(yol)
                     self.assertEqual((yanit.status_code, set(yanit.json())), (kod, {"ups", "hata"}))
@@ -185,7 +185,7 @@ class Istek(unittest.IsolatedAsyncioTestCase):
         async def json(request: Request):
             return await request.json()
 
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app, client=("8.8.8.8", 5000)), base_url="http://ornek.com") as client:
+        async with httpx2.AsyncClient(transport=httpx2.ASGITransport(app=app, client=("8.8.8.8", 5000)), base_url="http://ornek.com") as client:
             self.assertEqual(
                 (await client.post("/form", data={"csrf_token" : "abc", "a" : "1"})).json(),
                 {"form" : {"csrf_token" : "abc", "a" : "1"}, "veri" : {"csrf_token" : "abc", "a" : "1"}}

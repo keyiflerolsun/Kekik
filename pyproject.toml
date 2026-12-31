@@ -24,7 +24,7 @@ dependencies    = ["rich"]
 [project.optional-dependencies]
 cache     = ["redis"]
 sifreleme = ["cryptography", "pycryptodome"]
-api       = ["fastapi", "uvicorn", "uvloop", "httptools", "httpx[http2]", "curl_cffi", "user-agents", "python-multipart", "jinja2", "tzdata"]
+api       = ["fastapi", "uvicorn", "uvloop", "httptools", "curl_cffi", "user-agents", "python-multipart", "jinja2", "tzdata"]
 mcp       = ["fastmcp"]
 mail      = ["aiosmtplib"]
 tablo     = ["jinja2"]
@@ -49,4 +49,4 @@ build-backend = "hatchling.build"
 
 # Testlerin ek modül bağımlılıkları (uv run kendiliğinden kurar; paketle gitmez).
 [dependency-groups]
-dev = ["fastmcp", "fastapi", "httpx[http2]", "uvicorn", "httptools", "redis", "aiosmtplib", "user-agents", "telethon", "cryptg", "tinydb", "pymongo", "pyyaml", "uvloop", "jinja2", "apscheduler", "cryptography", "pycryptodome", "pyte", "rapidfuzz", "curl_cffi"]
+dev = ["fastmcp", "fastapi", "httpx2", "uvicorn", "httptools", "redis", "aiosmtplib", "user-agents", "telethon", "cryptg", "tinydb", "pymongo", "pyyaml", "uvloop", "jinja2", "apscheduler", "cryptography", "pycryptodome", "pyte", "rapidfuzz", "curl_cffi"]

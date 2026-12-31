@@ -8,7 +8,7 @@ from Kekik.api         import SECURITY_HEADERS, add_security_headers, log_worker
 from Kekik.konsol      import konsol
 from time              import monotonic
 from unittest          import IsolatedAsyncioTestCase, main
-import httpx
+import httpx2
 
 
 def client(**options):
@@ -27,7 +27,7 @@ def client(**options):
     async def go():
         return RedirectResponse("/")
 
-    return httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://test")
+    return httpx2.AsyncClient(transport=httpx2.ASGITransport(app), base_url="http://test")
 
 
 class GuvenlikTesti(IsolatedAsyncioTestCase):

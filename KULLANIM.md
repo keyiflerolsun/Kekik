@@ -11,7 +11,7 @@ Kurulum ve genel bakış [README](README.md)'de.
 | `cache`     | `Kekik.cache` | redis |
 | `sifreleme` | `Kekik.Sifreleme` | cryptography, pycryptodome |
 | `tablo`     | `Kekik.list2html` | jinja2 |
-| `api`       | `Kekik.api` | fastapi, uvicorn, uvloop, httptools, httpx[http2], curl_cffi, user-agents, python-multipart, jinja2, tzdata |
+| `api`       | `Kekik.api` | fastapi, uvicorn, uvloop, httptools, curl_cffi, user-agents, python-multipart, jinja2, tzdata |
 | `mcp`       | `Kekik.mcp` | fastmcp |
 | `mail`      | `Kekik.mail` | aiosmtplib |
 | `telegram`  | `Kekik.telegram` | telethon, cryptg, tinydb, pymongo, pyyaml, uvloop |
