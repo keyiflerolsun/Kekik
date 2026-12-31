@@ -180,6 +180,7 @@ class Surec(unittest.TestCase):
             ip.start()
 
         acildi.wait(10)
+
         return bitis, ipler
 
     def sina(self, sinyal, sinir):

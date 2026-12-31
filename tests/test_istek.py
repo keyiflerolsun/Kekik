@@ -35,6 +35,7 @@ def uygulama(**ayar) -> tuple[FastAPI, list[dict]]:
         app.get(yol)(lambda: {})
 
     add_request_logging(app, record=record, **ayar)
+
     return app, kayitlar
 
 
@@ -45,6 +46,7 @@ async def istekler(app: FastAPI, *yollar, ip="8.8.8.8", **secenek) -> list[int]:
             kodlar.append((await client.request(metod, yol, **secenek)).status_code)
 
     await wait_spawned_tasks()
+
     return kodlar
 
 

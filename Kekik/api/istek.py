@@ -165,6 +165,7 @@ def add_request_logging(
         except asyncio.CancelledError:
             log["kod"] = 499
             konsol.log("İstemci bağlantıyı kapattı", {"yol" : yol}, "uyari")
+
             raise
         except Exception as exc:
             if isinstance(exc, RuntimeError) and "No response returned" in str(exc):
@@ -189,6 +190,7 @@ def add_request_logging(
 
         kayit = None if yol.startswith(unrecorded) else record
         spawn_task(_write(log, request, response, parsed_ua, kayit, fields, location))
+
         return response
 
 

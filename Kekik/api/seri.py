@@ -8,6 +8,7 @@ def day_window(days: int) -> tuple:
     günün bir parçasını sayıma katar, toplam günlük serinin toplamını tutmaz; sorgu ve grafik aynı günleri sayar."""
     bugun  = to_turkey_time(datetime_now()).replace(hour=0, minute=0, second=0, microsecond=0)
     gunler = [(bugun - timedelta(days=days - i - 1)).strftime("%Y-%m-%d") for i in range(days)]
+
     return bugun.astimezone(timezone.utc) - timedelta(days=days - 1), gunler
 
 async def hourly_counts(collection, match: dict | None = None, hours: int = 24) -> list[dict]:
@@ -20,4 +21,5 @@ async def hourly_counts(collection, match: dict | None = None, hours: int = 24) 
         {"$group" : {"_id" : {"$dateToString" : {"format" : "%Y-%m-%dT%H", "date" : "$timestamp", "timezone" : "Europe/Istanbul"}}, "count" : {"$sum" : 1}}},
     ]
     sayim    = {row["_id"] : row["count"] for row in await (await collection.aggregate(pipeline)).to_list(length=hours + 1)}
+
     return [{"hour" : saat.hour, "count" : sayim.get(saat.strftime("%Y-%m-%dT%H"), 0)} for saat in saatler]

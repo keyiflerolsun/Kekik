@@ -52,12 +52,14 @@ class Gunluk:
             return False
 
         self._yazilan.append(anahtar)
+
         return True
 
     def _arkada(self, kayit) -> asyncio.Task:
         gorev = asyncio.create_task(kayit)
         self._gunlukler.add(gorev)
         gorev.add_done_callback(self._gunlukler.discard)
+
         return gorev
 
     async def log_yolla(self, event) -> None:
@@ -147,6 +149,7 @@ class Gunluk:
             icerik, medya = f"{icerik[:METIN_SINIRI]}…", mesaj
 
         nereden = f"\n{ILETILEN} {kaynak}" if kaynak else ""
+
         return f"👤 {mansiyon(kisi) if kisi else uye_adi}\n🆔 `{uye_id}`\n{sohbet}{nereden}\n{simge} `{icerik}`", medya
 
     def _sonucu_bekle(self, event) -> tuple | None:
@@ -155,6 +158,7 @@ class Gunluk:
             return None
 
         bekleyen = self._sonuclar[event.chat_id, event.id] = asyncio.get_running_loop().create_future()
+
         return bekleyen, monotonic()
 
     def sonuc(self, event, sayi: int) -> None:

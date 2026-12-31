@@ -51,6 +51,7 @@ def body_message(response):
         detail = "; ".join(f"{'.'.join(map(str, item.get('loc', ())[1:]))}: {item.get('msg')}" if isinstance(item, dict) else str(item) for item in detail)
 
     code = body.get("code")
+
     return str(detail)[:MESSAGE], code if isinstance(code, str) else None
 
 
@@ -105,6 +106,7 @@ class ToolErrors(Middleware):
 
                 errors = cause.errors(include_url=False, include_input=False)
                 fields = sorted({".".join(map(str, error["loc"])) for error in errors if error.get("loc")})
+
                 return error_result(422, "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in errors), fields=fields)
 
             # FastMCP aracın istisnasını kendi ToolError'ıyla sarar: günlüğe sarılan yazılır.
@@ -114,4 +116,5 @@ class ToolErrors(Middleware):
                 return error_result(504, "API ucu zamanında yanıt vermedi.")
 
             konsol.log("MCP aracı düştü", fields, "hata")
+
             return error_result(500, "Beklenmeyen bir hata oluştu.")

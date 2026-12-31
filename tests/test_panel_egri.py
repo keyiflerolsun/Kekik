@@ -9,6 +9,7 @@ class Egri(unittest.TestCase):
     def yollar(self, seri: list) -> tuple[str, str]:
         script = f'import {{ egri }} from "{(STATIC / "JS/egri.js").as_uri()}"; console.log(egri({json.dumps(seri)}))'
         html   = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True, timeout=30).stdout
+
         return re.search(r'kp-egri-cizgi" d="([^"]*)"', html)[1], re.search(r'kp-egri-alan" d="([^"]*)"', html)[1]
 
     def test_bosluk_koprulenmez(self):
@@ -39,6 +40,7 @@ egriSigdir({{ querySelectorAll : () => uclar.map((u, i) => ({{
 }})) }});
 console.log(JSON.stringify(uclar.map((u) => [...u.s])));'''
         cikti  = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True, timeout=30).stdout
+
         return json.loads(cikti)
 
     def test_uc_etiketi_sirayla_kisalir(self):

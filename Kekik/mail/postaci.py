@@ -141,4 +141,5 @@ class Postaci:
             return False
 
         konsol.log("E-posta gönderildi", {"konu" : konu})
+
         return True

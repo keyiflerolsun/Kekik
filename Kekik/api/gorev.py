@@ -16,6 +16,7 @@ def spawn_task(coro) -> asyncio.Task:
     task = asyncio.create_task(coro)
     _bg_tasks.add(task)
     task.add_done_callback(_bg_tasks.discard)
+
     return task
 
 
@@ -84,6 +85,7 @@ def _is_method_call(args) -> bool:
         return False
 
     first_arg = args[0]
+
     # __dict__ veya __slots__ varsa muhtemelen bir instance
     return hasattr(first_arg, '__dict__') or hasattr(first_arg, '__slots__')
 
@@ -118,6 +120,7 @@ async def _shared_result(name, key, task, lock, tasks, timeout):
             raise
 
         konsol.log("Görev düştü", {"görev" : name, "hata" : "başka bekleyenin süre aşımında iptal edildi"}, "hata")
+
         return None
     except Exception as exc:
         # Task temizle
@@ -132,6 +135,7 @@ async def _shared_result(name, key, task, lock, tasks, timeout):
             await asyncio.gather(task, return_exceptions=True)
 
         konsol.log("Görev düştü", {"görev" : name, "hata" : f"{type(exc).__name__}: {exc}"}, "hata")
+
         return None
 
     # Başarılı tamamlanma - biten task'i dict'ten çıkar (memory leak önleme)

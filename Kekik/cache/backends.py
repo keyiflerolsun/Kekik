@@ -51,6 +51,7 @@ class _MemoryStore:
             return False
 
         timestamp = self._times.get(key)
+
         return timestamp is not None and (time.time() - timestamp > self._ttl)
 
     def _remove(self, key: str) -> None:
@@ -66,6 +67,7 @@ class _MemoryStore:
             raise KeyError(key)
 
         value = self._data[key] = self._data.pop(key)
+
         return value
 
     def _write(self, key: str, value: Any) -> None:

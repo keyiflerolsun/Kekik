@@ -44,4 +44,5 @@ def dinleme_iptal(uye_id: int) -> bool:
         return False
 
     yanit.set_result(None)
+
     return True

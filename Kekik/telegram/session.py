@@ -50,6 +50,7 @@ def send_code(client: TelegramClient) -> str:
             if phone:
                 sent = client.send_code_request(phone)
                 konsol.log("Giriş kodu gönderildi", {"yer" : CODE_PLACES.get(type(sent.type), "telefon")})
+
                 return phone
         except errors.PhoneNumberInvalidError:
             pass
@@ -96,6 +97,7 @@ def main() -> int:
     except (KeyboardInterrupt, EOFError):
         konsol.print()
         konsol.log("Vazgeçildi, oturum oluşturulmadı", level="uyari")
+
         return 130
     except errors.FloodWaitError as error:
         reason = f"Çok deneme yapıldı, {error.seconds} saniye sonra yeniden deneyin"
@@ -103,6 +105,7 @@ def main() -> int:
         reason = REASONS.get(type(error)) or f"{type(error).__name__}: {error}"
 
     konsol.log("Oturum oluşturulamadı", {"neden" : reason}, "hata")
+
     return 1
 
 

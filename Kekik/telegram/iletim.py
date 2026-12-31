@@ -63,4 +63,5 @@ class Iletim:
 
         sonuclar = await gather(*map(gonder, uyeler))
         giden    = sum(gitti for gitti, _ in sonuclar)
+
         return Gonderim(giden, len(sonuclar) - giden, sum(silindi for _, silindi in sonuclar))

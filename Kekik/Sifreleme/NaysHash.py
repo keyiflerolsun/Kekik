@@ -35,6 +35,7 @@ class NaysHash:
 
         # Metni deşifre et
         decrypted_bytes = unpad(cipher.decrypt(encrypted_text_bytes), AES.block_size)
+
         return decrypted_bytes.decode("utf-8")
 
     def generate_hash_with_hmac256(self, msg:str):

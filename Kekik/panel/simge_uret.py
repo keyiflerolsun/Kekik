@@ -60,4 +60,5 @@ def uret(kaynaklar: Iterable[Path], css: Path, font: Path) -> list[str]:
 .fa-solid::before {{ content: var(--fa); content: var(--fa) / ""; }}
 {satirlar}
 """)
+
     return adlar

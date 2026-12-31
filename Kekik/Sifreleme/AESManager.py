@@ -12,6 +12,7 @@ class AESManager:
     def encrypt(plain_text: str, password: str) -> str:
         salt   = urandom(8)
         ct, iv = CryptoJS.seal(password, plain_text, salt)
+
         return dumps({"ct" : b64encode(ct).decode("ascii"), "iv" : iv.hex(), "s" : salt.hex()})
 
     @staticmethod

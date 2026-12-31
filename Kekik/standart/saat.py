@@ -37,6 +37,7 @@ def constant(node, numbers):
     leaves = [inner for inner in ast.walk(node) if isinstance(inner, ast.Name | ast.Constant | ast.Call | ast.Attribute) and id(inner) not in keys]
     number = lambda leaf: isinstance(leaf, ast.Constant) and isinstance(leaf.value, int | float)
     named  = lambda leaf: isinstance(leaf, ast.Name) and (leaf.id.isupper() or leaf.id in numbers)
+
     return bool(leaves) and all(number(leaf) or named(leaf) for leaf in leaves)
 
 
@@ -87,6 +88,7 @@ def compares_clock(node, timed, numbers):
         return False
 
     operands = [node.left, *node.comparators]
+
     return any(reads_clock(side, timed) and not ratio(side, timed) for side in operands) and any(constant(side, numbers) for side in operands)
 
 
@@ -96,6 +98,7 @@ def clock_threshold(path):
         return False
 
     timed, numbers = names(path)
+
     return any(compares_clock(inner, timed, numbers) for node in asserts for inner in ast.walk(node.test) if isinstance(inner, ast.Compare))
 
 

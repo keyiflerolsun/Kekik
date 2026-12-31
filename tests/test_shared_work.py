@@ -28,6 +28,7 @@ class OrtakIs(unittest.TestCase):
         async def getir(anahtar):
             cagri.append(anahtar)
             await asyncio.sleep(0.05)
+
             return anahtar
 
         async def senaryo(islev):
@@ -53,6 +54,7 @@ class OrtakIs(unittest.TestCase):
             except asyncio.CancelledError:
                 await asyncio.sleep(0)
                 durum.append("iptal")
+
                 raise
 
         async def senaryo(islev):
@@ -71,6 +73,7 @@ class OrtakIs(unittest.TestCase):
         async def getir(anahtar):
             cagri.append(anahtar)
             await asyncio.sleep(0.02)
+
             raise ValueError(len(cagri))
 
         async def senaryo(islev):

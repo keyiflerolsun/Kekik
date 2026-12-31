@@ -12,6 +12,7 @@ def ozet(result):
     items = sorted(result.items(), key=lambda item: -item[1]) if isinstance(result, dict) else [(path, 1) for path in sorted(result)]
     total = sum(count for _, count in items)
     shown = ", ".join(f"{path} {count}" if isinstance(result, dict) else path for path, count in items[:5])
+
     return f"{total} · {shown}{f' (+{len(items) - 5})' if len(items) > 5 else ''}"
 
 

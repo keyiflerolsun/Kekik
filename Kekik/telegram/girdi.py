@@ -66,6 +66,7 @@ def medya_metni(mesaj) -> str | None:
     tur       = next((tur for tur in MEDYA if getattr(mesaj, tur, None)), None)
     simge, ad = MEDYA.get(tur, (BILINMEYEN, type(medya).__name__.removeprefix("MessageMedia")))
     baslik    = f"{simge} {ad} {_ayrinti(mesaj, tur)}".strip()
+
     return f"{baslik} · {mesaj.message}" if mesaj.message else baslik
 
 
@@ -93,4 +94,5 @@ def olay_metni(event) -> str:
         return f"🔘 {veri.decode('utf-8', errors='replace')}"
 
     metin = medya_metni(getattr(event, "message", None)) or getattr(event, "raw_text", "") or type(event).__name__
+
     return f"{DUZENLEME} {metin}" if isinstance(event, events.MessageEdited.Event) else metin

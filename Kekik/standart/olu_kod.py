@@ -83,6 +83,7 @@ def dead_classes():
     uses            = (".j2", ".js", ".mjs", ".py")
     kit             = "\n".join(path.read_text("utf-8") for suffix in (".j2", ".js") for path in kit_files(suffix) if not path.name.endswith(MINIFIED))
     words, prefixes = vocabulary("\n".join([*map(text, usage_files(*uses)), consumer_text(*uses), kit]))
+
     return {path : len(found) for path in sheets() if (found := unused_classes(plain(path), words, prefixes, setting("allowed_classes").get(path, ())))}
 
 

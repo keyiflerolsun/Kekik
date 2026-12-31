@@ -46,5 +46,6 @@ def turkey_date_to_utc(date_str: str) -> datetime:
     # Tarihi parse et ve Türkiye timezone'unu ekle
     naive_dt  = datetime.strptime(date_str, "%Y-%m-%d")
     turkey_dt = naive_dt.replace(tzinfo=TURKEY_TZ)
+
     # UTC'ye çevir
     return turkey_dt.astimezone(timezone.utc)

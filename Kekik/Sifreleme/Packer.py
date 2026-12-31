@@ -26,6 +26,7 @@ class Packer:
             raise ValueError(f"P.A.C.K.E.R. biçimi bulunamadı: {source[:100]}")
 
         payload, radix, count, symbols = match.groups()
+
         return payload, symbols.split("|"), int(radix), int(count)
 
     @staticmethod

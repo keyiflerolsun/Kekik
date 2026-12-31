@@ -69,6 +69,7 @@ def acilis(ad: str, ozet: dict) -> Panel:
         f"[{RED}]Python[/] [{GREEN}]{ozet['python']}[/] [{COMMENT}]·[/] [{BLUE}]telethon[/] [{GREEN}]{ozet['telethon']}[/] [{COMMENT}]·[/] "
         f"[{PURPLE}]{ozet['veritabanı']}[/] [{COMMENT}]·[/] [{YELLOW}]{len(ozet['eklentiler'])}[/] [{CYAN}]eklenti[/]\n"
     )
+
     return Panel(
         Group(bilgi, *[parca for tablo in tablolar for parca in (tablo, Text(""))][:-1]),
         title        = f"[bold {GOLD}]🐦 @{ad}[/] [{COMMENT}]· {ozet['id']}[/]",

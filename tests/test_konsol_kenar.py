@@ -16,12 +16,14 @@ NOT = "12 sonuç · 420ms"
 def bas(metin, on="", **ayar):
     konsol = Konsol(file=io.StringIO(), width=80, **ayar)
     konsol.log("arama", {"sonuç" : 12}, prepared=Text(metin), note=NOT)
+
     return on + konsol.file.getvalue()
 
 
 def ekran(cikti, genislik):
     pencere = pyte.Screen(genislik, 12)
     pyte.Stream(pencere).feed(cikti.replace("\n", "\r\n"))
+
     return pencere
 
 

@@ -29,6 +29,7 @@ class UyelikTesti(IsolatedAsyncioTestCase):
             giden.append(ad := type(istek).__name__)
             sonuc = asyncio.get_running_loop().create_future()
             sonuc.set_exception(yanitlar[ad]) if isinstance(yanitlar[ad], Exception) else sonuc.set_result(yanitlar[ad])
+
             return sonuc
 
         with patch.object(istemci, "_sender", MagicMock(send=yolla)), patch.object(istemci, "_loop", None), patch("Kekik.telegram.uye.konsol") as konsol:

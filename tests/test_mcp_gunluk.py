@@ -17,6 +17,7 @@ class McpGunlugu(unittest.TestCase):
             result = call(server, name, arguments)
 
         self.assertEqual(stderr.getvalue(), "")
+
         return result.structured_content["http_status"], [row.args for row in log.call_args_list if len(row.args) > 1]
 
     def test_hata_gunlugu(self):

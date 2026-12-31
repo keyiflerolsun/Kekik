@@ -11,6 +11,7 @@ def paketle(kaynak: str, taban: int = 62) -> str:
     """Dean Edwards paketleyicisi: her ASCII sözcük sembol tablosundaki sırasının koduyla yer değiştirir."""
     sozcukler = list(dict.fromkeys(re.findall(r"\w+", kaynak, re.ASCII)))
     govde     = re.sub(r"\w+", lambda m: Packer.encode(sozcukler.index(m[0]), taban), kaynak, flags=re.ASCII).replace("'", r"\'")
+
     return f"eval(function(p,a,c,k,e,d){{while(c--){{}}return p}}('{govde}',{taban},{len(sozcukler)},'{'|'.join(sozcukler)}'.split('|'),0,{{}}))"
 
 

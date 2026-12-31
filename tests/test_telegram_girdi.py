@@ -59,6 +59,7 @@ class GirdiTesti(BotKurulumu):
         bot.client.forward_messages = AsyncMock()
         self.konum                  = self.enterContext(patch("Kekik.telegram.gunluk.konum_adresi", AsyncMock(return_value="İl, İlçe, Mahalle")))
         self.yaz                    = self.enterContext(patch("Kekik.telegram.gunluk.konsol")).log
+
         return bot
 
     async def yolla(self, bot, no=1, tur=types.UpdateNewMessage, kisi=9, kisiler=None, **alanlar):

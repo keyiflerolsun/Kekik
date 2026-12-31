@@ -41,6 +41,7 @@ class Akis:
                 await self._isle(event, islev, kural)
 
             self._kayitlar.append((isle, olay))
+
             return islev
 
         return isaretle
@@ -70,6 +71,7 @@ class Akis:
             func    = (lambda event: all(kosul(event) for kosul in kosullar)) if kosullar else None,
             **{"outgoing" if self.ayar.string_session else "incoming" : True},
         )
+
         return self._kaydet(olay, Kural(yetkili, kanal, gunluk))
 
     def dugme(self, veri: str | None = None, desen: str | None = None, yetkili: bool = False, suzgec=None, gunluk: bool = True):

@@ -15,6 +15,7 @@ def komut_deseni(bot_adi: str | None, *komutlar: str, degersiz: bool = False) ->
     adlar = "|".join("".join(HARFLER.get(harf, re.escape(harf)) for harf in komut) for komut in komutlar)
     ek    = f"(?:@{re.escape(bot_adi)})?" if bot_adi else ""
     deger = "" if degersiz else r"(?:\s+(\S[\s\S]*?))?"
+
     return re.compile(rf"^\s*[!./](?:{adlar}){ek}{deger}\s*$", re.IGNORECASE)
 
 

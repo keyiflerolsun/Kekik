@@ -29,6 +29,7 @@ class Konum(unittest.IsolatedAsyncioTestCase):
                 "org"        : "X",
                 "as"         : "AS1"
             }
+
             return httpx.Response(200, json=veri)
 
         with patch.object(konum.global_request, "fetch", fetch):

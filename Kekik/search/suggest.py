@@ -120,4 +120,5 @@ class Suggester:
 
         allowed = self._flagged(query)
         texts   = [Suggestion(self._spell(keys, owners), cost) for keys, cost, owners in paths]
+
         return [item for item in texts if item.text != lower(query).strip() and self._flagged(item.text) <= allowed]

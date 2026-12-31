@@ -48,6 +48,7 @@ class Telegram:
             return asyncio.ensure_future(real(0, SETUP[type(request)]))
 
         self.count += 1
+
         return asyncio.ensure_future(self.answer(request, self.errors.get(self.count)))
 
     async def answer(self, request, error):
@@ -132,6 +133,7 @@ class TransferTest(IsolatedAsyncioTestCase):
     async def download(self, telegram, size=None, dc_id=2) -> Path:
         document = Document(1, 1, b"", NOW, "video/mp4", len(telegram.content) if size is None else size, dc_id, [])
         message  = Message(5, PeerUser(1), NOW, "", media=MessageMediaDocument(document=document))
+
         return await self.run_with(telegram, lambda client: fast_download(client, message, self.folder / "film.mp4", self.note))
 
     async def download_far(self, telegram) -> tuple[Path, list]:
@@ -143,6 +145,7 @@ class TransferTest(IsolatedAsyncioTestCase):
                 return MagicMock()
 
             senders.append(Sender(telegram, auth_key, len(senders)))
+
             return senders[-1]
 
         with patch("telethon.client.telegrambaseclient.MTProtoSender", connect), patch("Kekik.telegram.transfer.MTProtoSender", connect):
@@ -230,6 +233,7 @@ class TransferTest(IsolatedAsyncioTestCase):
     async def upload(self, telegram, size: int):
         path = self.folder / "film.mp4"
         path.write_bytes(self.content(size))
+
         return await self.run_with(telegram, lambda client: fast_upload(client, path, self.note))
 
     async def test_buyuk_dosya_parcalariyla_yuklenir(self):

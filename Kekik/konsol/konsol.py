@@ -109,6 +109,7 @@ class Konsol(Console):
         stamp  = Text.assemble((f"[{when or datetime.now():%H:%M:%S}] ", COMMENT))  # `Text(style=)` rengi eklenen renksiz metne de geçerdi.
         indent = "" if request else " " * len(stamp)
         text   = stamp + Text("\n" + indent).join(shown.split("\n", allow_blank=True))
+
         return SagKenar(text, note) if note else text
 
     def log(self, title, fields=None, level=None, prepared=False, color=None, mark=None, note=None, error=None):

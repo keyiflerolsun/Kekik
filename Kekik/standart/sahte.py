@@ -118,6 +118,7 @@ def fake_paths(call, names, env):
         return dotted(target, names)
 
     head = dotted(target, names)
+
     return head and isinstance(name, ast.Constant) and isinstance(name.value, str) and f"{head}.{name.value}" or None
 
 

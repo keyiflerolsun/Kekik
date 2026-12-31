@@ -41,6 +41,7 @@ def body_lines(path, node):
     documented = len(node.body) > 1 and isinstance(node.body[0], ast.Expr) and isinstance(getattr(node.body[0].value, "value", None), str)
     body       = node.body[1:] if documented else node.body
     skip       = uncounted(path)
+
     return sum(number not in skip for number in range(body[0].lineno, node.end_lineno + 1))
 
 

@@ -125,12 +125,14 @@ class Cache(unittest.TestCase):
         async def fetch(key):
             calls.append(key)
             await asyncio.sleep(0.05)
+
             return key
 
         async def run():
             leader, follower, other = (asyncio.create_task(fetch("k")) for _ in range(3))
             await asyncio.sleep(0.01)
             follower.cancel()
+
             return await asyncio.gather(leader, other, follower, return_exceptions=True)
 
         leader, other, follower = asyncio.run(run())
@@ -167,6 +169,7 @@ class Cache(unittest.TestCase):
             await fetch("a")
             second_time  = time.perf_counter() - began
             await server.stop()
+
             return first, first_time, second_time
 
         first, first_time, second_time = asyncio.run(run())
@@ -181,6 +184,7 @@ class Cache(unittest.TestCase):
         async def run():
             began   = time.perf_counter()
             results = [await fetch("a"), await fetch("a")]
+
             return results, time.perf_counter() - began
 
         results, took = asyncio.run(run())
@@ -199,6 +203,7 @@ class Cache(unittest.TestCase):
             await asyncio.sleep(0.15)
             await fetch("b")
             await server.stop()
+
             return [json for key, json in server.data.items() if key.endswith(b"['b']")]
 
         self.assertEqual(asyncio.run(run()), [b'"b"'])

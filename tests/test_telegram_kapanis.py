@@ -105,6 +105,7 @@ class KapanisTesti(TestCase):
 
             kalan, _ = surec.communicate(timeout=20)
             self.assertEqual(surec.returncode, 0, "\n".join(satirlar) + kalan)
+
             return satirlar[-1:] + kalan.splitlines()
 
     def test_suren_is_baglanti_acikken_biter(self):

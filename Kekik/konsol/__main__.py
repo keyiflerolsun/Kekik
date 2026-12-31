@@ -127,6 +127,7 @@ def request_args(row):
 
     place = row.get("konum") or ""
     mcp   = row["format"] == "mcp_istek"
+
     return {
         "url"           : f"MCP » {row['url']}" if mcp else row["url"],
         "method"        : row.get("metod", ""),
@@ -154,6 +155,7 @@ def render(row):
     if kind == "olay":
         level  = row.get("seviye") if row.get("seviye") in LEVELS else "bilgi"
         fields = row.get("alanlar") if isinstance(row.get("alanlar"), dict) else {}
+
         return konsol.show(event_text(row["baslik"], fields, level), False, when)
 
     # Bilinmeyen biçim (sonraki sürümün kaydı): düz metni olduğu gibi.

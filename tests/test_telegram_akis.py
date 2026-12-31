@@ -16,6 +16,7 @@ class AkisTesti(IsolatedAsyncioTestCase):
     def kur(self, **kwargs):
         bot               = DenemeBotu("OrnekRobot", yetkili=(7,), **kwargs)
         bot._gunluge_ilet = AsyncMock()
+
         return bot
 
     async def test_kosullar(self):

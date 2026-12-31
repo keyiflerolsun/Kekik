@@ -53,6 +53,7 @@ class RequestLine(str):
     def __new__(cls, text, fields):
         line        = super().__new__(cls, text)
         line.fields = fields
+
         return line
 
 
@@ -189,6 +190,7 @@ def file_logger(name, path, pattern):
     logger.propagate = False
     logger.setLevel(logging.INFO)
     logger.addHandler(handler)
+
     return logger
 
 
@@ -203,6 +205,7 @@ def open_logs():
     folder.mkdir(parents=True, exist_ok=True)
     plain   = file_logger("kekik.konsol", folder / "konsol.log", "%(asctime)s | %(message)s")
     records = file_logger("kekik.konsol.json", folder / "konsol.jsonl", "%(message)s")
+
     return plain, records
 
 

@@ -36,12 +36,14 @@ def arguments(source, start):
         if quote:
             index += 2 if char == "\\" else 1
             quote  = None if char == quote else quote
+
             continue
 
         if source.startswith(("//", "/*"), index):
             end   = "\n" if source[index + 1] == "/" else "*/"
             found = source.find(end, index)
             index = len(source) if found < 0 else found + len(end)
+
             continue
 
         quote  = char if char in QUOTES else None

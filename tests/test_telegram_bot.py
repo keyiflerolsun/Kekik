@@ -28,6 +28,7 @@ def mesaj(metin="", gonderen=9, ozel=True):
     olay.get_chat   = AsyncMock(return_value=None)
     olay.reply      = AsyncMock()
     olay.client     = MagicMock(send_message=AsyncMock(), get_permissions=AsyncMock())
+
     return olay
 
 
@@ -73,6 +74,7 @@ class BotKurulumu(IsolatedAsyncioTestCase):
             del sys.modules[modul]
 
         importlib.import_module("OrnekBot").bot = bot
+
         return bot
 
     def isleyiciler(self, bot):
@@ -89,6 +91,7 @@ class GunlukKurulumu(BotKurulumu):
         bot.client.get_me                 = AsyncMock(return_value=SimpleNamespace(id=3, username="ornek_bot"))
         bot.client.disconnect             = AsyncMock(side_effect=lambda: sira.append("kopar"))
         bot.client.run_until_disconnected = AsyncMock(wraps=partial(kapat, bot, sira))
+
         return bot, sira
 
     def _arama(self, metin="kitap", uye=9, tur=None, offset=""):
@@ -97,6 +100,7 @@ class GunlukKurulumu(BotKurulumu):
         olay.get_sender = AsyncMock(return_value=SimpleNamespace(id=uye, username="kisi", first_name="Kişi", last_name=None, bot=False, is_self=False))
         olay.get_chat   = AsyncMock(return_value=None)
         olay.client     = self.istemci
+
         return olay
 
 
@@ -164,6 +168,7 @@ class BotTesti(BotKurulumu):
         bot.client.get_me                 = AsyncMock(return_value=hesap)
         bot.client.run_until_disconnected = AsyncMock()
         bot.client.start                  = AsyncMock()
+
         return bot
 
     async def test_userbot_adi_giriste(self):

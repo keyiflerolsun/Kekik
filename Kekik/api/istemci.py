@@ -18,6 +18,7 @@ def trusted_proxy(address: str) -> bool:
 
     # Çift yığınlı dinlemede IPv4 bağlantısı ::ffff:a.b.c.d olarak gelir.
     ip = getattr(ip, "ipv4_mapped", None) or ip
+
     return any(ip in network for network in TRUSTED_PROXIES)
 
 
@@ -32,4 +33,5 @@ def request_ip(request) -> str:
         return cf_ip
 
     hops = [hop.strip() for hop in request.headers.get("X-Forwarded-For", "").split(",") if hop.strip()]
+
     return next((hop for hop in reversed(hops) if not trusted_proxy(hop)), hops[0] if hops else peer)

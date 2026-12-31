@@ -194,6 +194,7 @@ class Tema(unittest.TestCase):
             disa  = int(re.search(r"margin-inline: -(\d+)px", govde)[1])
             ice   = re.search(r"padding-inline: (\d+)px|padding: 10px (\d+)px|padding: (\d+)px;", govde)
             self.assertEqual(disa, int(next(filter(None, ice.groups()))), f"{secici}: metin kartın hizasında kalır")
+
             return disa
 
         self.assertIn(":focus-visible { outline: 2px solid var(--kp-odak); outline-offset: 2px;", self.css["temel.css"])

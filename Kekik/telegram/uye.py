@@ -27,6 +27,7 @@ def tam_ad(entity) -> str:
     ad   = getattr(entity, "first_name", "") or ""
     soy  = getattr(entity, "last_name", "") or ""
     isim = f"{ad} {soy}".strip()
+
     return isim or (getattr(entity, "title", None) or "Bilinmiyor")
 
 
@@ -60,6 +61,7 @@ async def kullanici_bilgi(event) -> tuple[int, str | None, str, object]:
         kisi = None
 
     uye_id = getattr(event, "sender_id", None) or (getattr(kisi, "id", 0) or 0)
+
     return uye_id, nick_ver(kisi) if kisi else None, tam_ad(kisi) if kisi else "Bilinmiyor", kisi
 
 
@@ -78,6 +80,7 @@ async def sohbet_adi(event) -> str:
         sohbet = None
 
     simge, tur = KANAL if getattr(sohbet, "broadcast", False) else GRUP
+
     return f"{simge} {nick_ver(sohbet) or getattr(sohbet, 'title', None) or tur}"
 
 

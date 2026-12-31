@@ -61,6 +61,7 @@ def bundle_css(css_file: Path, metafile: Path) -> tuple[Path, set[Path]]:
     if not ok:
         fresh.unlink(missing_ok=True)
         konsol.log("CSS paketi derlenemedi", {"dosya" : str(css_file), "hata" : err}, "hata")
+
         raise RuntimeError(f"CSS paketi derlenemedi: {css_file}: {err}")
 
     fresh.replace(out_path)
@@ -71,6 +72,7 @@ def bundle_css(css_file: Path, metafile: Path) -> tuple[Path, set[Path]]:
         if output["relative"].endswith(".woff2")
     }
     konsol.log("CSS paketi", {"dosya" : str(out_path)})
+
     return out_path, fonts
 
 
@@ -149,6 +151,7 @@ def bundle_js(pages: list[Path], out_dir: Path, metafile: Path, outbase: Path | 
     if not ok:
         shutil.rmtree(fresh, ignore_errors=True)
         konsol.log("JS paketi derlenemedi, önceki paket yerinde", {"klasör" : str(out_dir), "hata" : err}, "hata")
+
         raise RuntimeError(f"JS paketi derlenemedi: {out_dir}: {err}")
 
     relocate(metafile, fresh, out_dir)
@@ -178,6 +181,7 @@ def write_version(version_file: Path, files: list[Path]) -> int:
     fresh   = version_file.with_name(f".{version_file.name}.yeni")
     fresh.write_text(str(version), "utf-8")
     fresh.replace(version_file)
+
     return version
 
 
@@ -241,4 +245,5 @@ def build_assets(
         files = [row["file"] for row in rows]
 
     konsol.log("Paket sürümü", {"sürüm" : str(write_version(root / (version_file or "paket.surum"), files))})
+
     return rows

@@ -30,6 +30,7 @@ def _assets() -> dict[str, Markup | str]:
     css = "\n".join(path.read_text("utf-8") for path in (*(STATIC / "CSS" / f"{name}.css" for name in STYLES), ROOT / "sayfa.css"))
     css = re.sub(r"/\*.*?\*/\s*", "", css, flags=re.DOTALL)
     css = re.sub(r'url\("\.\./Fonts/([^"]+)"\)', lambda match: f'url("{_data_uri(STATIC / "Fonts" / match[1], "font/woff2")}")', css)
+
     return {"css" : Markup(css), "js" : Markup((ROOT / "sayfa.js").read_text("utf-8")), "logo" : _data_uri(STATIC / "Images" / "dal.svg", "image/svg+xml")}
 
 
@@ -51,6 +52,7 @@ def list2html(title: str, tablo_veri: list[dict], aciklama: str = "") -> str:
         [EMPTY if (value := row.get(name)) in (None, "") else thousands(value) if name in numeric else str(value) for name in names]
         for row in tablo_veri
     ]
+
     return _template().render(
         title   = title,
         heading = aciklama or title,

@@ -15,6 +15,7 @@ class FakeRedis:
             return None
 
         self.keys[key] = value
+
         return True
 
     async def delete(self, key):
@@ -128,12 +129,14 @@ class Gorev(unittest.TestCase):
         async def fetch(key):
             calls.append(key)
             await asyncio.sleep(0.05)
+
             return key
 
         @async_singleton_task(timeout=1)
         async def single(key):
             calls.append(key)
             await asyncio.sleep(0.05)
+
             return key
 
         async def run():

@@ -90,6 +90,7 @@ def number_thresholds():
 def visible_text(html):
     labels  = any(LETTERS.search(value) and "{{" not in value for _, _, value in LABELLED.findall(html))
     phrases = any(PHRASE.search(value) and not CLASSES.fullmatch(value) for expression in JINJA.findall(html) for _, value in LITERAL.findall(expression))
+
     return labels or phrases or bool(WORDS.search(SILENT.sub("", JINJA.sub("", html))))
 
 
@@ -111,6 +112,7 @@ def unescaped(tree_nodes):
     calls    = sum(getattr(node.func, "id", getattr(node.func, "attr", "")) == "Jinja2Templates" for node in tree_nodes if isinstance(node, ast.Call))
     written  = [node.attr for node in tree_nodes if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store)]
     settings = [*written, *(node.arg for node in tree_nodes if isinstance(node, ast.keyword))].count("autoescape")
+
     return max(calls - settings, 0)
 
 

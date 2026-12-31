@@ -158,6 +158,7 @@ class SahteKoleksiyon:
                 kayit[alan] += artis
 
         await asyncio.sleep(0)
+
         return SimpleNamespace(matched_count=len(self._uyar(sorgu)[:1]))
 
     async def delete_one(self, sorgu):

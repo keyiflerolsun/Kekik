@@ -23,6 +23,7 @@ def cached(function):
     """Bağlama bağlı önbellek: `open_project` boşaltır."""
     wrapped = cache(function)
     CACHES.append(wrapped)
+
     return wrapped
 
 
@@ -180,4 +181,5 @@ def absolute(importer, node):
         return node.module
 
     package = importer.split("/")[:-node.level]
+
     return ".".join([*package, node.module] if node.module else package)

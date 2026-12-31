@@ -58,6 +58,7 @@ class BekciTesti(TestCase):
                 timeout        = 30
             )
             iz    = Path(klasor, "Logs", "takilma.log")
+
             return surec.returncode, surec.stdout + surec.stderr, iz.read_text("utf-8") if iz.exists() else ""
 
     def test_bekci(self):

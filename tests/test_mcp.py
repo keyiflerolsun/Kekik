@@ -77,6 +77,7 @@ def build(**mount):
         return {"dil" : dil}
 
     app.include_router(api, tags=["api_v1"])
+
     return app, setup_mcp(app, name="Deneme", version="2026-12-07", instructions="Deneme sunucusu.", exclude=("gizli_get",), **mount)
 
 

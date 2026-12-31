@@ -34,6 +34,7 @@ def event(title, age=0):
 def write(folder, rows, tail=""):
     path = Path(folder) / "konsol.jsonl"
     path.write_text("".join(row if isinstance(row, str) else json.dumps(row, ensure_ascii=False) + "\n" for row in rows) + tail, "utf-8")
+
     return path
 
 

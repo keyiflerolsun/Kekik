@@ -42,6 +42,7 @@ def known():
                 names.add(node.target.id)
 
     roots = {path.split("/")[0] for path in paths if "/" in path}
+
     return roots, folders, {module_name(path) for path in files(".py")}, names, classes
 
 

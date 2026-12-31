@@ -97,6 +97,7 @@ class Api(unittest.TestCase):
             options = (client.client.follow_redirects, client.client.headers["user-agent"])
             client.limiter
             await client.stop()
+
             return options, client._limiter, Client() is client, GlobalClient() is client
 
         self.assertEqual(asyncio.run(run()), ((False, "deneme"), None, True, False))

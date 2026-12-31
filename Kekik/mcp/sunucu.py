@@ -98,6 +98,7 @@ class Endpoint(Scoped):
             if scope["method"] in REFUSED_METHODS:
                 response = self.refuse(Request(scope), 405, "Bu adres yalnız POST isteğiyle kullanılır.")
                 response.headers["Allow"] = "POST"
+
                 return await response(scope, receive, send)
 
             length = dict(scope["headers"]).get(b"content-length", b"")
@@ -125,6 +126,7 @@ def mount_mcp(app, server: FastMCP, refuse=refuse, body_limit: int = DEFAULT_MAX
     # Sabit yollar uygulamanın rotalarından önce: uygulamanın genel yolu (`/{dil}` gibi) `/mcp`'yi önce yakalamasın.
     app.router.routes[:0] = routes
     app.router.lifespan_context = combine_lifespans(app.router.lifespan_context, mcp_app.lifespan)
+
     return mcp_app
 
 
@@ -164,4 +166,5 @@ def setup_mcp(app, name: str, version: str, instructions: str, tag: str = "api_v
     server   = FastMCP(name=name, version=version, instructions=instructions, providers=[provider])
     server.add_middleware(ToolErrors())
     mount_mcp(app, server, **mount)
+
     return server

@@ -9,4 +9,5 @@ def html_templates(*directories: str | Path, **options) -> Jinja2Templates:
     ve `.xml` uzantısında açar, `.html.j2` şablonuna değer olduğu gibi yazılır. Hazır HTML'i görünüm `Markup` ile verir."""
     templates                = Jinja2Templates(directory=[*directories], **options)
     templates.env.autoescape = True
+
     return templates

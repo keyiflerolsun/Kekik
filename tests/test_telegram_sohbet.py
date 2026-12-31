@@ -24,6 +24,7 @@ class DinleTesti(IsolatedAsyncioTestCase):
     async def bekle(self, sure=5):
         gorev = asyncio.create_task(dinle(self.client, UYE, sure))
         await asyncio.sleep(0)
+
         return gorev
 
     async def gelir(self, metin, kimden=UYE, grup=None):

@@ -25,6 +25,7 @@ def sunucu_ani(an: datetime | None = None) -> dict:
     sayar. Yazım alt.js'inkiyle aynıdır. `an` verilmezse şimdi."""
     an    = an or datetime.now(timezone.utc)
     yerel = an.astimezone(_ISTANBUL)
+
     return {
         "unix"  : an.timestamp(),
         "tarih" : f"{_GUNLER[yerel.weekday()]}, {yerel.day} {_AYLAR[yerel.month - 1]} {yerel.year}",

@@ -18,4 +18,5 @@ def slugify(deger:str, unicode_izin=False) -> str:
         deger = unicodedata.normalize("NFKD", deger.replace("ı", "i")).encode("ascii", "ignore").decode("ascii")
 
     deger = re.sub(r"[^\w\s-]", "", deger.lower())
+
     return re.sub(r"[-\s]+", "-", deger).strip("-_")

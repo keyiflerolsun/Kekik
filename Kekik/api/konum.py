@@ -79,6 +79,7 @@ def location_parts(detay: dict[str, str]) -> tuple[str, ...]:
 
     il   = detay["il"].replace(" Province", "")
     ilce = detay["ilce"]
+
     return (detay["ulke"], il, *([ilce] if il != ilce else []), " ".join(detay["host"].split()[1:4]))
 
 

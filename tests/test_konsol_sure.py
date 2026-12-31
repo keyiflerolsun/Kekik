@@ -32,6 +32,7 @@ class SurelerTesti(TestCase):
         yaz.assert_called_once()
         baslik, alanlar = yaz.call_args.args
         self.assertEqual(baslik, "Süreler")
+
         return yaz.call_args.kwargs["prepared"].plain, alanlar
 
     def test_adimlar_toplanir_uzundan_kisaya(self):

@@ -38,6 +38,7 @@ class Cipher:
             raise ValueError(f"{cls.__name__} IV {'ister' if iv is None else 'almaz'}")
 
         mode = cls.MODE() if iv is None else cls.MODE(to_bytes(iv))
+
         return ciphers.Cipher(cls.ALGORITHM(cls.expand_key(to_bytes(key))), mode)
 
     @classmethod
@@ -46,10 +47,12 @@ class Cipher:
             data = pad(data, cls.ALGORITHM.block_size // 8)
 
         context = cls.create(key, iv).encryptor()
+
         return context.update(data) + context.finalize()
 
     @classmethod
     def decrypt(cls, data: bytes, key: str | bytes, iv: str | bytes | None = None) -> bytes:
         context = cls.create(key, iv).decryptor()
         data    = context.update(data) + context.finalize()
+
         return unpad(data, cls.ALGORITHM.block_size // 8) if cls.PADDED else data
