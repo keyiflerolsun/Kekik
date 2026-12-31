@@ -5,7 +5,7 @@
 from unittest                import IsolatedAsyncioTestCase, main
 from unittest.mock           import AsyncMock, patch
 from Kekik.telegram          import MongoUyeDB, TinyUyeDB
-from telethon.errors         import ChannelPrivateError, ChatWriteForbiddenError, PeerIdInvalidError, RPCError, UserIsBlockedError
+from telethon.errors         import ChannelPrivateError, ChatWriteForbiddenError, PeerIdInvalidError, RPCError, UserIsBlockedError, UserIsBotError
 from types                   import SimpleNamespace
 from tests.test_telegram_bot import BotKurulumu, mesaj
 import asyncio
@@ -74,6 +74,19 @@ class IletimTesti(BotKurulumu):
         turler = [cagri.args[1]["tür"] for cagri in gunluk.call_args_list if cagri.args[0] == "Üyeye gönderilemedi"]
         self.assertEqual(turler, ["ValueError"])
         self.assertEqual(await bot.uyelere_yolla([], yolla), (0, 0, 0))
+
+    async def test_yabanci_alici_bilgi_satiridir(self):
+        """Bot hesabı ve hiç görülmemiş üye hata yazmaz, silinmez."""
+        taninmayan = ValueError("Could not find the input entity for PeerUser(user_id=2) (PeerUser).")
+        bot        = self.bot()
+        bot.db     = AsyncMock()
+        for hata in (UserIsBotError(None), taninmayan):
+            with self.subTest(repr(hata)), patch("Kekik.telegram.iletim.konsol.log") as gunluk:
+                self.assertEqual(await bot.uyelere_yolla([2], AsyncMock(side_effect=hata)), (0, 1, 0))
+                satirlar = [cagri.args for cagri in gunluk.call_args_list if cagri.args[0].startswith("Üyeye")]
+                self.assertEqual(satirlar, [("Üyeye ulaşılamıyor", {"id" : "2", "tür" : type(hata).__name__})])
+
+        bot.db.sil.assert_not_awaited()
 
     async def test_uyelere_yolla_siniri(self):
         """Aynı anda en çok 30 gönderim sürer, sınır dolunca beklenir."""

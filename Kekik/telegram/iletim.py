@@ -2,7 +2,7 @@
 
 """Üyenin mesajının yetkiliye iletilmesi, yanıtın üyeye dönmesi ve bir mesajın bütün üyelere yollanması."""
 
-from telethon.errors import ChannelPrivateError, ForbiddenError, InputUserDeactivatedError, PeerIdInvalidError, RPCError, UserIdInvalidError, UserIsBlockedError
+from telethon.errors import ChannelPrivateError, ForbiddenError, InputUserDeactivatedError, PeerIdInvalidError, RPCError, UserIdInvalidError, UserIsBlockedError, UserIsBotError
 from Kekik.konsol    import konsol
 from asyncio         import Semaphore, gather, sleep
 from collections.abc import Awaitable, Callable, Iterable
@@ -26,6 +26,11 @@ def kapali_mi(hata: Exception) -> bool:
     return isinstance(hata, KAPALI) or (isinstance(hata, RPCError) and hata.message in KAPALI_RPC)
 
 
+def yabanci_mi(hata: Exception) -> bool:
+    """Alıcı bot hesabı ya da botun hiç görmediği biri (Telethon ikincisini yalnız iletisiyle ayırır): gönderilemez, ama hata değildir."""
+    return isinstance(hata, UserIsBotError) or (isinstance(hata, ValueError) and "input entity" in str(hata))
+
+
 class Iletim:
     """`Bot`'un yetkiliye iletme kuralı. Kopyada gönderen yerine mesajın ilk sahibi görünür: üye kanal gönderisi ya da başkasının mesajını
     ilettiyse veya hesabını gizlediyse kopyanın kimden geldiği üye veritabanına yazılır."""
@@ -39,10 +44,14 @@ class Iletim:
 
     async def ileten_uye(self, yetkili: int, kopya) -> int | None:
         """Yetkilideki kopyayı yollayan üye; kayıt yoksa kopyada görünen kişi, o da yoksa None."""
-        return await self.db.ileten_ver(yetkili, kopya.id) or (kopya.forward.sender_id if kopya.forward else None)
+        if uye_id := await self.db.ileten_ver(yetkili, kopya.id):
+            return uye_id
+
+        return kopya.forward.sender_id if kopya.forward else None
 
     async def uyelere_yolla(self, uyeler: Iterable[int], yolla: Callable[[int], Awaitable]) -> Gonderim:
-        """`yolla(uye_id)` her üye için koşar. Kapanmış hesap veritabanından silinir, beklenmeyen hata günlüğe yazılır, gönderim sürer."""
+        """`yolla(uye_id)` her üye için koşar. Kapanmış hesap veritabanından silinir, tanınmayan alıcı bilgi, beklenmeyen hata
+        hata olarak günlüğe yazılır, gönderim sürer."""
         sira = Semaphore(AYNI_ANDA)
 
         async def gonder(uye_id: int) -> tuple[bool, bool]:
@@ -56,7 +65,9 @@ class Iletim:
                 except OLU_HESAP:
                     return False, await self.db.sil(uye_id)
                 except Exception as hata:
-                    if not kapali_mi(hata):
+                    if yabanci_mi(hata):
+                        konsol.log("Üyeye ulaşılamıyor", {"id" : str(uye_id), "tür" : type(hata).__name__})
+                    elif not kapali_mi(hata):
                         konsol.log("Üyeye gönderilemedi", {"id" : str(uye_id), "tür" : type(hata).__name__, "hata" : str(hata)}, "hata")
 
                     return False, False
