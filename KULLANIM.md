@@ -268,6 +268,20 @@ Yönetim paneli arayüz kiti.
 from Kekik.panel import STATIC, TEMPLATES
 from Kekik.panel.simge_uret import uret
 ```
+```js
+import { onayIste, pencereAc, pencereKapat } from "kekik-panel/JS/onay.js";
+
+if (await onayIste({ baslik : "Kayıt silinsin mi?", metin : "Geri alınamaz.", eylem : "Sil", yikici : true })) sil();
+
+// boy: "kucuk" (480, telefonda da ortada), "orta" (600) ve "genis" (960) telefonda alttan açılır
+pencereAc({
+    boy    : "orta",
+    baslik : "Yeni kayıt",
+    govde  : `<form class="kp-form" id="kayit">${alan({ id : "ad", etiket : "Ad" })}</form>`,
+    eylem  : '<button type="submit" form="kayit" class="kp-birincil">Kaydet</button>',
+});
+pencereKapat();
+```
 
 ### **[format](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/format)**
 Python, Go ve Bash biçimleyicileri. `uv tool install Kekik` üç komutu kurar; `py_format` pyflakes'i `uvx` ile, `go_format` goimports ya da gofmt'u, `sh_format` shfmt ve shellcheck'i çağırır.

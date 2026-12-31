@@ -1,52 +1,128 @@
 // Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
-// === Onay penceresi: geri alınamaz ya da etkisi büyük eylemden önce tek soru. Yerel <dialog> (sayfanın gerisi etkisiz, Tab
-//     pencerede döner); Esc, perde ve Vazgeç hayır döner, odak açan denetime geri gelir ===
+// === Pencere: yerel <dialog> (sayfanın gerisi etkisiz, Tab pencerede döner). İki biçimi var: onay sorusu (geri alınamaz ya da etkisi
+//     büyük eylemden önce tek soru; Esc, perde ve Vazgeç hayır döner) ve içerik penceresi (kısa form, bir kez gösterilen bilgi).
+//     Kapanınca odak açan denetime geri gelir; onay açık içerik penceresinin üstünde de açılır ===
 
+import { kacir } from "./bicim.js";
+import { cekmeceDugmesi, kimlikSatiri, surukleKapat } from "./cekmece.js";
 import { odakBastir } from "./ipucu.js";
+import { TELEFON } from "./kirilim.js";
 
-let pencere = null, coz = null, donus = null;
+let onay = null, coz = null, donus = null;
 
-function kur() {
-    pencere = document.createElement("dialog");
-    pencere.className = "kp-onay";
-    pencere.setAttribute("aria-labelledby", "kp-onay-baslik");
-    pencere.setAttribute("aria-describedby", "kp-onay-metin");
-    pencere.innerHTML = `<div class="kp-onay-ic"><h2 id="kp-onay-baslik"></h2><p id="kp-onay-metin"></p>
-        <div class="kp-eylemler"><button type="button" class="kp-ikincil" data-kp-onay="0"></button><button type="button" class="kp-birincil" data-kp-onay="1"></button></div></div>`;
-    // İç kap pencereyi doldurur: hedefi pencerenin kendisi olan tık yalnız perdeye düşer
-    pencere.addEventListener("click", (e) => {
-        const d = e.target.closest("[data-kp-onay]");
-        if (d) bitir(d.dataset.kpOnay === "1");
-        else if (e.target === pencere) bitir(false);
+// Kapatma yolları: Esc ve perde. Perdede sayılması için basış da orada başlar: girdide seçilen yazı perdede bırakılınca pencere
+// kapanıp yazılanı siliyordu. Pencerenin iç kabı onu doldurur, hedefi pencerenin kendisi olan basış yalnız perdeye düşer
+function kapatmaYollari(pencere, kapat) {
+    let perdede = false;
+    pencere.addEventListener("pointerdown", (e) => { perdede = e.target === pencere; });
+    pencere.addEventListener("click", (e) => { if (perdede && e.target === pencere) kapat(); });
+    pencere.addEventListener("cancel", (e) => {
+        if (e.target !== pencere) return;
+        e.preventDefault();
+        kapat();
     });
-    pencere.addEventListener("cancel", (e) => { e.preventDefault(); bitir(false); });
     // Esc pencerede kalır: altta açık çekmecenin kapatma dinleyicisine geçmez
     pencere.addEventListener("keydown", (e) => { if (e.key === "Escape") e.stopPropagation(); });
-    document.body.append(pencere);
+}
+
+function onayKur() {
+    onay = document.createElement("dialog");
+    onay.className = "kp-onay";
+    onay.setAttribute("aria-labelledby", "kp-onay-baslik");
+    onay.setAttribute("aria-describedby", "kp-onay-metin");
+    onay.innerHTML = `<div class="kp-onay-ic"><h2 id="kp-onay-baslik"></h2><p id="kp-onay-metin"></p>
+        <div class="kp-eylemler"><button type="button" class="kp-ikincil" data-kp-onay="0"></button><button type="button" class="kp-birincil" data-kp-onay="1"></button></div></div>`;
+    onay.addEventListener("click", (e) => {
+        const d = e.target.closest("[data-kp-onay]");
+        if (d) bitir(d.dataset.kpOnay === "1");
+    });
+    kapatmaYollari(onay, () => bitir(false));
+    document.body.append(onay);
 }
 
 function bitir(sonuc) {
     if (!coz) return;
     const c = coz;
     coz = null;
-    pencere.close();
+    onay.close();
     if (donus?.isConnected) odakBastir(() => donus.focus({ preventScroll : true }));
     c(sonuc);
 }
 
 // Promise<boolean>. yikici: birincil kırmızı ve ilk odak Vazgeç'te (Enter yanlışlıkla silmez); değilse ilk odak eylemde
 export function onayIste({ baslik, metin = "", eylem = "Onayla", vazgec = "Vazgeç", yikici = false }) {
-    if (!pencere) kur();
+    if (!onay) onayKur();
     bitir(false);
     donus = document.activeElement;
-    const [hayir, evet] = pencere.querySelectorAll("[data-kp-onay]");
-    pencere.querySelector("h2").textContent = baslik;
-    pencere.querySelector("p").textContent  = metin;
-    pencere.querySelector("p").hidden       = !metin;
+    const [hayir, evet] = onay.querySelectorAll("[data-kp-onay]");
+    onay.querySelector("h2").textContent = baslik;
+    onay.querySelector("p").textContent  = metin;
+    onay.querySelector("p").hidden       = !metin;
     hayir.textContent = vazgec;
     evet.textContent  = eylem;
     evet.classList.toggle("kp-yikici", yikici);
-    pencere.showModal();
+    onay.showModal();
     (yikici ? hayir : evet).focus();
     return new Promise((r) => { coz = r; });
+}
+
+let pencere = null, pencereDonus = null;
+
+// Telefonda klavye açılınca pencere görünür alana sığar: yerleşim klavyeyle küçülmez, alttaki eylemler klavyenin arkasında kalıyordu.
+// Yakınlaştırma da görünür alanı küçültür, o sayılmaz
+function gorunurAlan() {
+    const { scale, height, offsetTop } = visualViewport;
+    const klavye = scale < 1.01 && document.documentElement.clientHeight - height > 100;
+    pencere.style.setProperty("--kp-p-ust", klavye ? `${offsetTop}px` : "");
+    pencere.style.setProperty("--kp-p-boy", klavye ? `${height}px` : "");
+    if (klavye && pencere.contains(document.activeElement)) document.activeElement.scrollIntoView({ block : "nearest" });
+}
+
+function pencereKur() {
+    pencere = document.createElement("dialog");
+    pencere.setAttribute("aria-labelledby", "kp-pencere-baslik");
+    pencere.innerHTML = '<div class="kp-p-ic"></div>';
+    pencere.addEventListener("click", (e) => { if (e.target.closest("[data-kp-kapat]")) pencereKapat(); });
+    kapatmaYollari(pencere, pencereKapat);
+    // Telefonda alttan açılan büyük pencere çekmece gibi baştan aşağı sürüklenerek de kapanır
+    surukleKapat(pencere, {
+        sart  : () => TELEFON.matches && !pencere.classList.contains("kp-pencere-kucuk"),
+        kapat : pencereKapat,
+        ortu  : (pay) => pencere.style.setProperty("--kp-p-ortu", pay),
+    });
+    document.body.append(pencere);
+}
+
+export function pencereKapat() {
+    if (!pencere?.open) return;
+    for (const olay of ["resize", "scroll"]) visualViewport.removeEventListener(olay, gorunurAlan);
+    odakBastir(() => {
+        pencere.close();
+        // Bir kez gösterilen bilgi kapanan pencerenin içinde kalmaz
+        pencere.querySelector(".kp-p-ic").replaceChildren();
+        pencereDonus()?.focus({ preventScroll : true });
+    });
+}
+
+// boy pencerenin enidir ve içerikten ölçülmez: "kucuk" 480 (tek ayar, bir kez gösterilen bilgi), "orta" 600 (form), "genis" 960 (iki
+// sütun). Küçük pencere telefonda da ortadadır, ötekiler alttan açılır. govde ve eylem HTML; eylem dipte sabittir, gönderen düğme formu
+// `form` özniteliğiyle söyler. donus: kapanınca odaklanacak öğeyi bulan işlev, verilmezse açan öğe. Açık pencerede yeniden çağrılırsa
+// içerik değişir, odak dönüşü ilk açanda kalır
+export function pencereAc({ boy = "kucuk", baslik, alt = "", durum = null, govde, eylem = "", donus : bul = null }) {
+    if (!pencere) pencereKur();
+    pencere.className = `kp-onay kp-pencere kp-pencere-${boy}`;
+    pencere.querySelector(".kp-p-ic").innerHTML = `<header class="kp-p-bas"><span class="kp-c-tutamak" aria-hidden="true"></span>${
+        kimlikSatiri({ id : "kp-pencere", durum, baslik })}${
+        cekmeceDugmesi({ etiket : "Kapat", ic : '<i class="fa-solid fa-xmark" aria-hidden="true"></i>', ozellik : "data-kp-kapat" })}${
+        alt ? `<p class="kp-p-alt">${kacir(alt)}</p>` : ""}</header><div class="kp-p-govde">${govde}</div>${
+        eylem ? `<footer class="kp-p-dip kp-eylemler">${eylem}</footer>` : ""}`;
+    if (!pencere.open) {
+        const acan   = document.activeElement;
+        pencereDonus = bul ?? (() => (acan?.isConnected ? acan : null));
+        pencere.showModal();
+        for (const olay of ["resize", "scroll"]) visualViewport.addEventListener(olay, gorunurAlan);
+        gorunurAlan();
+    }
+    // Odak başlıkta: ekran okuyucu başlığı okur, telefonda klavye kendiliğinden açılmaz, Tab ilk denetime geçer
+    pencere.querySelector("h2").focus({ preventScroll : true });
 }

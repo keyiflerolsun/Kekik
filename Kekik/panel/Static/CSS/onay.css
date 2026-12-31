@@ -18,3 +18,47 @@
 @media (prefers-reduced-motion: reduce) { .kp-onay[open], .kp-onay[open]::backdrop { animation: none; } }
 /* Telefonda iki eylem eşit genişlikte */
 @media (width < 43.8125em) { .kp-onay .kp-eylemler > * { flex: 1; } }
+
+/* İçerik penceresi: onayın kabuğunda baş ve dip sabit, gövde kayar. En boydan gelir (kp-pencere-kucuk, -orta, -genis), içerikten
+   ölçülmez; boy içeriği kadardır. Yeri görünür alandır: telefonda klavye açılınca onay.js alanın üstünü ve boyunu yazar */
+.kp-pencere {
+    --kp-p-yan: 24px; --kp-p-pay: 64px;
+    inset: var(--kp-p-ust, 0px) 0 calc(100% - var(--kp-p-ust, 0px) - var(--kp-p-boy, 100%)); margin: auto; overflow: clip;
+    width: min(480px, calc(100vw - 48px)); height: fit-content; max-height: calc(var(--kp-p-boy, 100dvh) - var(--kp-p-pay));
+}
+.kp-pencere-orta { width: min(600px, calc(100vw - 48px)); }
+.kp-pencere-genis { width: min(960px, calc(100vw - 48px)); }
+.kp-pencere[open] { display: flex; }
+.kp-pencere::backdrop { opacity: var(--kp-p-ortu, 1); }
+.kp-pencere.kp-suruklen { animation: none; }
+.kp-p-ic { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.kp-p-bas {
+    position: relative; flex-shrink: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 2px 12px;
+    padding: 14px var(--kp-p-yan) 12px; border-bottom: 1px solid var(--kp-cizgi);
+}
+.kp-p-bas > .kp-c-kimlik { min-height: 32px; margin: 0; }
+.kp-p-bas > .kp-p-alt { grid-column: 1 / -1; }
+.kp-p-govde { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px var(--kp-p-yan) 20px; }
+.kp-p-dip { flex-shrink: 0; padding: 14px var(--kp-p-yan); border-top: 1px solid var(--kp-cizgi); }
+.kp-pencere .kp-eylemler { margin: 0; }
+/* Arkadaki sayfa kaymaz: telefonda pencerenin ucuna gelince sayfa oynuyordu */
+body:has(> .kp-pencere[open]) { overflow: hidden; }
+
+@media (width < 43.8125em) {
+    .kp-pencere { --kp-p-yan: 16px; --kp-p-pay: 32px; width: min(480px, calc(100vw - 28px)); }
+    /* Artan en paylaşılır, yazı kırılmaz: eşit enli düğmede uzun eylem 320'de iki satıra iniyordu */
+    .kp-pencere .kp-eylemler > * { flex: 1 1 auto; }
+    .kp-pencere .kp-eylemler > .kp-simge-dugme { flex: none; }
+    /* Küçük içerik alttan açılınca ekranın dibinde kalıp zor okunuyordu, ortada durur; form ve iki sütun alttan */
+    :is(.kp-pencere-orta, .kp-pencere-genis) {
+        width: 100%; margin-bottom: 0; max-height: calc(var(--kp-p-boy, 100dvh) * 0.92); border-width: 1px 0 0;
+        border-radius: var(--kp-r-5) var(--kp-r-5) 0 0;
+    }
+    :is(.kp-pencere-orta, .kp-pencere-genis)[open]:not(.kp-suruklen) { animation-name: kp-pencere-cik; }
+    :is(.kp-pencere-orta, .kp-pencere-genis) .kp-p-bas { padding-top: 22px; touch-action: none; }
+    :is(.kp-pencere-orta, .kp-pencere-genis) .kp-p-dip { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+}
+/* Tutamak yalnız sürüklenebilen pencerede (çekmece 64em altında kendi kuralıyla çizer) */
+@media (width >= 43.8125em) { .kp-pencere .kp-c-tutamak { display: none; } }
+.kp-pencere-kucuk .kp-c-tutamak { display: none; }
+@keyframes kp-pencere-cik { from { transform: translateY(100%); } }

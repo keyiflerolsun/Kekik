@@ -221,6 +221,17 @@ class Tema(unittest.TestCase):
         self.assertIn(":where(.kp-onay) p {", self.css["onay.css"])
         self.assertNotRegex(self.css["onay.css"], r"(?m)^\.kp-onay p\b")
 
+    def test_kucuk_pencere_telefonda_ortada(self):
+        "Alttan açılma ve tutamak yalnız büyük boylardadır; her boyun kuralı vardır ve onay.js onu adıyla seçer."
+        masaustu, telefon = self.css["onay.css"].rsplit("@media (width < 43.8125em)", 1)
+        for boy, en in (("orta", 600), ("genis", 960)):
+            self.assertIn(f".kp-pencere-{boy} {{ width: min({en}px", masaustu)
+
+        alttan = [ad for ad, govde in re.findall(r"([^{}]+)\{([^{}]*)\}", telefon) if "margin-bottom: 0" in govde or "kp-pencere-cik" in govde]
+        self.assertEqual(len(alttan), 2)
+        self.assertTrue(all("kp-pencere-orta" in ad and "kp-pencere-kucuk" not in ad for ad in alttan), alttan)
+        self.assertIn(".kp-pencere-kucuk .kp-c-tutamak { display: none; }", telefon)
+
     def test_dokunma_katmani(self):
         "Görünür boyu 44 px'ten kısa denetim dokunmatikte katman taşır; katman listede komşu satırın arkasındadır."
         for dosya, secici in (
