@@ -1,14 +1,20 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
 """Uygulama boyunca açık kalan HTTP istemcisi (curl_cffi): tek oturum, eşzamanlılık sınırı, çağıranın adı.
-Yanıt ve hata sınıfları curl_cffi'nindir. Ek: `Kekik[http]`."""
+Yanıt, başlık, çerez ve hata sınıfları curl_cffi'nindir; proje onları da buradan alır (`__all__`), istemci değişirse değişiklik burada kalır.
+Kendi oturumunu açan kod (`AsyncSession`) curl_cffi'yi doğrudan kullanır. Ek: `Kekik[http]`."""
 
 from .request_limiter              import RequestLimiter
-from curl_cffi.requests            import AsyncSession, Headers, Response
-from curl_cffi.requests.exceptions import ConnectionError, InvalidSchema, SSLError
+from curl_cffi.requests            import AsyncSession, Cookies, Headers, Response
+from curl_cffi.requests.exceptions import ConnectionError, ConnectTimeout, DNSError, HTTPError, InvalidSchema, RequestException, SSLError, Timeout
 from typing                        import Self
 from urllib.parse                  import urlsplit
 import asyncio
+
+__all__ = (
+    "HttpClient", "Response", "Headers", "Cookies", "RequestException", "HTTPError", "ConnectionError", "ConnectTimeout", "Timeout", "DNSError",
+    "SSLError", "InvalidSchema"
+)
 
 
 class HttpClient:

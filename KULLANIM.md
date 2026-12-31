@@ -309,15 +309,21 @@ add_security_headers(app, noindex=("/api", "/panel"))  # noindex: arama motoruna
 ```
 
 ### **[http](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/http.py)**
-Uygulama boyunca açık kalan HTTP istemcisi. Seçenekler, yanıt ve hata sınıfları `curl_cffi`nindir.
+Uygulama boyunca açık kalan HTTP istemcisi. Seçenekler `curl_cffi`nindir; yanıt ve hata sınıfları da buradan alınır.
 ```python
-from Kekik.http import HttpClient
+from Kekik.http import HttpClient, RequestException
 
 http = HttpClient("OrnekProje", domain_limit=4)  # ad User-Agent olarak gider; taklitte tarayıcınınki gider
 
 await http.start()  # uygulama açılırken
 sayfa = await http.get("https://ornek.com", impersonate="chrome")
 yanit = await http.post("http://servis:8000/is", json={"no" : 1}, timeout=15, retry_after=10)  # bağlantı kurulamaz ya da koparsa 10 sn sonra bir kez daha
+
+try:
+    fiyat = (await http.get("https://ornek.com/fiyat", timeout=5)).json()
+except RequestException:  # ConnectionError, Timeout ve raise_for_status()'un HTTPError'ı
+    fiyat = None
+
 await http.stop()  # uygulama kapanırken
 ```
 

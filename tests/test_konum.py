@@ -2,12 +2,12 @@
 
 """Kekik.api.konum: IP konumunun ön belleği, ağ numarası ve istek kaydında kapatılması (ağsız)."""
 
-from curl_cffi.requests.exceptions import Timeout
-from fastapi                       import FastAPI
-from types                         import SimpleNamespace
-from unittest.mock                 import patch
-from Kekik.api                     import add_request_logging, wait_spawned_tasks
-from Kekik.api                     import istek, konum
+from fastapi       import FastAPI
+from types         import SimpleNamespace
+from unittest.mock import patch
+from Kekik.api     import add_request_logging, wait_spawned_tasks
+from Kekik.api     import istek, konum
+from Kekik.http    import Timeout
 import asyncio, httpx, unittest
 
 KONUM = {"ulke" : "Turkey", "il" : "Istanbul Province", "ilce" : "Kadikoy", "isp" : "X", "sirket" : "X", "host" : "AS1 Ornek Ag Hizmetleri AS"}

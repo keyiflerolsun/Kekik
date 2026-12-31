@@ -33,7 +33,7 @@ from .filtre_adi  import NAMED
 from .sablon      import templates, method_keys, visible_text, unescaped
 from .saat        import clock_threshold
 from .sahte       import internal_fake, loop_envs
-from .ice_aktarma import aliased
+from .ice_aktarma import aliased, client_names, HTTP_NAMES
 from .yorum_izi   import traces, pattern
 from .belge       import dead
 from .olu_kod     import vocabulary, unused_classes, unused_exports, unread_functions

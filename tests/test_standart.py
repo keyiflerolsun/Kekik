@@ -9,7 +9,8 @@ from pathlib        import Path
 from collections    import Counter
 from Kekik.standart import projects, open_project, denetle, repeated_keys, aliased, traces, NAMED, method_keys, visible_text
 from Kekik.standart import clock_threshold, internal_fake, loop_envs, dead, vocabulary, unused_classes, unused_exports, unread_functions
-from Kekik.standart import repeated_sets, copied_blocks, blocking_calls, all_files, unescaped
+from Kekik.standart import repeated_sets, copied_blocks, blocking_calls, all_files, unescaped, client_names, HTTP_NAMES
+from Kekik          import http
 import ast, subprocess, sys
 
 AYAR = """team_traces = ["\\\\bOTURUM-\\\\d+"]
@@ -85,6 +86,22 @@ class Standart(TestCase):
         serbest = ["import numpy as np", "import pandas as pd", "import matplotlib.pyplot as plt"]
         ihlal   = ["import cupy as np", "import numpy as sayi", "from kutuphane import numpy as np"]
         self.assertEqual([aliased(satirlar(kod)) for kod in serbest + ihlal], [[], [], [], ["np"], ["sayi"], ["np"]])
+
+    def test_ortak_istemcinin_adi_curl_cffiden_alinmaz(self):
+        ihlal   = ["from curl_cffi.requests import Response", "from curl_cffi import Headers\nfrom curl_cffi.requests.exceptions import Timeout, HTTPError"]
+        serbest = [
+            "from Kekik.http import Response, Timeout",
+            "from curl_cffi.requests import AsyncSession, Response\nfrom curl_cffi.requests.exceptions import Timeout",
+            "from curl_cffi.requests.exceptions import Timeout\nfrom curl_cffi import CurlInfo",
+            "import curl_cffi",
+            "from requests import Response",
+            "from . import Response",
+        ]
+        self.assertEqual(
+            [client_names(ast.parse(kod).body) for kod in ihlal + serbest],
+            [["Response"], ["Headers", "Timeout", "HTTPError"], [], [], [], [], [], []]
+        )
+        self.assertEqual({*http.__all__}, HTTP_NAMES | {"HttpClient"})
 
     def test_uretilmis_protobuf_denetlenmez(self):
         adlar = ["Veri/akis_pb2.py", "Veri/akis_pb2_grpc.py", "Veri/pb2.py"]

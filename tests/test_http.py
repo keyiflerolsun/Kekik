@@ -2,11 +2,10 @@
 
 """Ortak HTTP istemcisi (`Kekik.http`), gerçek yerel sunucuyla."""
 
-from contextlib                    import asynccontextmanager
-from curl_cffi.requests.exceptions import ConnectionError, DNSError, InvalidSchema, RequestException, SSLError, Timeout
-from Kekik.http                    import HttpClient
-from pathlib                       import Path
-from time                          import monotonic
+from contextlib import asynccontextmanager
+from Kekik.http import ConnectionError, DNSError, HttpClient, InvalidSchema, RequestException, SSLError, Timeout
+from pathlib    import Path
+from time       import monotonic
 import asyncio, socket, struct, unittest
 
 
