@@ -253,6 +253,17 @@ class Standart(TestCase):
             subprocess.run(["git", "rm", "-qf", "Veri/uzun.py"], cwd=self.depo, check=True)
 
 
+    def test_yorum_izi_belge_dizgisinde_ve_parantez_icinde(self):
+        belge = '"""9 Ara."""\n'
+        kod   = f"{belge}class Kayit:\n    {belge}    async def oku(self):\n        {belge}        return (\n            1, # 9 Ara\n        )\n"
+        (self.depo / "Veri" / "izli.py").write_text(kod, "utf-8")
+        subprocess.run(["git", "add", "Veri/izli.py"], cwd=self.depo, check=True)
+        try:
+            self.assertEqual(denetle(self.depo)[self.depo]["comment-trace"], {"Veri/izli.py" : 4})
+            self.assertEqual(len(traces("izli.py", kod)), 4)
+        finally:
+            subprocess.run(["git", "rm", "-qf", "Veri/izli.py"], cwd=self.depo, check=True)
+
     def test_alt_dizindeki_test_islevi_olu_sayilmaz(self):
         "Alt dizinin `tests/`'i de testtir; adı yalnız `tests` ile biten dizin değildir."
         kod    = "def test_bul():\n    assert True\n"

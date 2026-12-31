@@ -94,12 +94,13 @@ def text(path):
     return (root() / path).read_text("utf-8")
 
 
-@cached
-def continued(path):
-    """Parantez içinde başlayan kod satırları (çok satıra bölünmüş ifadenin devamı): satır sayısı denetimleri bunları saymaz,
-    biçim tercihi (sığmayan parantezde her öğe ayrı satır) kod büyüklüğünü şişirmez. Yorum ve metin satırı sayılır."""
-    rows, depth, seen = set(), 0, set()
-    for tok in tokenize.generate_tokens(io.StringIO(text(path)).readline):
+def scan(source):
+    """Python kaynağının tek sözcük geçişi: parantez içinde başlayan kod satırları ve `#` yorumları."""
+    rows, depth, seen, comments = set(), 0, set(), []
+    for tok in tokenize.generate_tokens(io.StringIO(source).readline):
+        if tok.type == tokenize.COMMENT:
+            comments.append(tok.string)
+
         if tok.type in (tokenize.NL, tokenize.NEWLINE, tokenize.COMMENT, tokenize.INDENT, tokenize.DEDENT):
             continue
 
@@ -113,7 +114,18 @@ def continued(path):
         elif tok.type == tokenize.OP and tok.string in ")]}":
             depth -= 1
 
-    return frozenset(rows)
+    return frozenset(rows), tuple(comments)
+
+
+@cached
+def scanned(path):
+    return scan(text(path))
+
+
+def continued(path):
+    """Çok satıra bölünmüş ifadenin devam satırları: satır sayısı denetimleri bunları saymaz, biçim tercihi (sığmayan parantezde
+    her öğe ayrı satır) kod büyüklüğünü şişirmez. Yorum ve metin satırı sayılır."""
+    return scanned(path)[0]
 
 
 def logical(path):

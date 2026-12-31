@@ -8,9 +8,9 @@ Projenin kendi iz kalıpları (ekip ve iş adları) ayardan gelir (`team_traces`
 Okunan yorumlar: Python `#` ve belge dizgisi, JS `//` ve `/* */`, CSS `/* */`, HTML ve Jinja `<!-- -->` ile `{# #}`, TOML, sh,
 YAML, conf ve Dockerfile `#`. Markdown belgedir, okunmaz. Dosya başına iz sayısı."""
 
-from .depo   import cached, all_files, text, setting
+from .depo   import cached, all_files, text, setting, scan, scanned, of_type
 from pathlib import Path
-import ast, io, re, tokenize
+import ast, re, tokenize
 
 MONTHS  = "Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık|Oca|Şub|Mar|Nis|May|Haz|Tem|Ağu|Eyl|Eki|Kas|Ara"
 DAY     = rf"[\s,]+\d{{1,2}}\s+(?:{MONTHS})\b"
@@ -46,14 +46,18 @@ def pattern():
     return re.compile("|".join((*GENERAL, *setting("team_traces"))))
 
 
+def docstrings(owners):
+    return [doc for node in owners if (doc := ast.get_docstring(node, clean=False))]
+
+
 def python_comments(source):
     try:
-        found = [token.string for token in tokenize.generate_tokens(io.StringIO(source).readline) if token.type == tokenize.COMMENT]
+        found = scan(source)[1]
         tree  = ast.parse(source)
     except (SyntaxError, tokenize.TokenError):
         return []
 
-    return found + [doc for node in ast.walk(tree) if isinstance(node, OWNERS) and (doc := ast.get_docstring(node, clean=False))]
+    return [*found, *docstrings(node for node in ast.walk(tree) if isinstance(node, OWNERS))]
 
 
 def comments(path, source):
@@ -69,10 +73,23 @@ def comments(path, source):
     return []
 
 
+def matches(found, calendar=False):
+    """Yorumlardaki izler; `calendar` dosyasında yalnız gün-ay olan iz sayılmaz."""
+    hits = [hit for comment in found for hit in pattern().findall(QUOTED.sub('""', comment))]
+    return [hit for hit in hits if not (calendar and DATE.fullmatch(hit))]
+
+
 def traces(path, source, calendar=False):
-    """Dosyanın yorumlarındaki izler, sırayla; `calendar` dosyasında yalnız gün-ay olan iz sayılmaz."""
-    found = [hit for comment in comments(path, source) for hit in pattern().findall(QUOTED.sub('""', comment))]
-    return [hit for hit in found if not (calendar and DATE.fullmatch(hit))]
+    """Verilen metnin yorumlarındaki izler; `path` yalnız türü söyler."""
+    return matches(comments(path, source), calendar)
+
+
+def file_comments(path):
+    """İzlenen dosyanın yorumları; Python'da ortak ağaç ve sözcük geçişi kullanılır."""
+    if path.endswith(".py"):
+        return [*scanned(path)[1], *docstrings(of_type(path, *OWNERS))]
+
+    return comments(path, readable(path))
 
 
 def readable(path):
@@ -89,7 +106,7 @@ def comment_traces():
     found    = {}
     for path in all_files():
         if Path(path).suffix in KINDS or Path(path).name == "Dockerfile":
-            if count := len(traces(path, readable(path), path in calendar)):
+            if count := len(matches(file_comments(path), path in calendar)):
                 found[path] = count
 
     return found
