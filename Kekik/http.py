@@ -51,7 +51,13 @@ class HttpClient:
         """Oturumu kapatır (uygulama kapanırken)."""
         if self._session is not None:
             session, self._session = self._session, None
+            task  = asyncio.current_task()
+            asked = task.cancelling()
             await session.close()
+
+            # curl_cffi kapanırken CancelledError'ı susturur: o sırada çağırana gelen iptal de kaybolur, görev durmazdı
+            if task.cancelling() > asked:
+                raise asyncio.CancelledError
 
     async def __aenter__(self) -> Self:
         await self.start()

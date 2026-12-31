@@ -282,6 +282,39 @@ class Istemci(unittest.IsolatedAsyncioTestCase):
                 with self.assertRaises(RequestException):
                     await http.get(f"{kok}/asili")
 
+    async def test_kapanista_gelen_iptal_yutulmaz(self):
+        async def baglamla():
+            async with HttpClient("Deneme"):
+                pass
+
+        http = HttpClient("Deneme")
+        await http.start()
+        for ad, kapanis in (("stop", http.stop), ("async with", baglamla)):
+            with self.subTest(ad):
+                gorev = asyncio.create_task(kapanis())
+                # Bir döngü turu sonra görev oturumun kapanmasını bekliyordur
+                await asyncio.sleep(0)
+                gorev.cancel()
+                await asyncio.wait([gorev])
+                self.assertTrue(gorev.cancelled())
+                self.assertIsNone(http._session)
+
+    async def test_iptal_edilen_gorev_kapanisi_bitirir(self):
+        async def calis():
+            async with HttpClient("Deneme") as http:
+                try:
+                    await asyncio.sleep(60)
+                finally:
+                    await http.stop()
+                    kapandi.append(http._session is None)
+
+        kapandi = []
+        gorev   = asyncio.create_task(calis())
+        await asyncio.sleep(0)
+        gorev.cancel()
+        await asyncio.wait([gorev])
+        self.assertEqual((gorev.cancelled(), kapandi), (True, [True]))
+
 
 if __name__ == "__main__":
     unittest.main()
