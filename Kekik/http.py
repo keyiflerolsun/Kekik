@@ -5,6 +5,7 @@ Yanıt, başlık, çerez ve hata sınıfları curl_cffi'nindir; proje onları da
 Kendi oturumunu açan kod (`AsyncSession`) curl_cffi'yi doğrudan kullanır. Ek: `Kekik[http]`."""
 
 from .request_limiter              import RequestLimiter
+from curl_cffi                     import CurlOpt
 from curl_cffi.requests            import AsyncSession, Cookies, Headers, Response
 from curl_cffi.requests.exceptions import ConnectionError, ConnectTimeout, DNSError, HTTPError, InvalidSchema, RequestException, SSLError, Timeout
 from typing                        import Self
@@ -20,14 +21,18 @@ __all__ = (
 class HttpClient:
     """
     `agent` çağıranın adıdır, User-Agent olarak gider. Aynı anda en çok `global_limit`, alan adı başına `domain_limit` istek açılır;
-    `timeout` isteğin bütün süresidir (sn). Çerez istekler arasında taşınmaz.
+    `timeout` isteğin bütün süresidir (sn). `stall` sessizlik sınırıdır (tam sn): o kadar süre veri gelmezse istek `Timeout` olur, damlayan
+    büyük dosya kesilmez. Yanıt başlamadan geçen bekleme de sayılabilir; geç yanıtlayan uca verilmez.
+    Çerez istekler arasında taşınmaz; `cookies=True` ile saklanır, kavanoz istemcinindir ve onunla kapanır.
     """
 
-    def __init__(self, agent: str, *, global_limit: int = 200, domain_limit: int = 50, timeout: float = 30):
+    def __init__(self, agent: str, *, global_limit: int = 200, domain_limit: int = 50, timeout: float = 30, stall: int | None = None, cookies: bool = False):
         self.agent        = agent
         self.global_limit = global_limit
         self.domain_limit = domain_limit
         self.timeout      = timeout
+        self.stall        = stall
+        self.cookies      = cookies
 
         self._session : AsyncSession   | None = None
         self._limiter : RequestLimiter | None = None
@@ -35,7 +40,8 @@ class HttpClient:
     async def start(self):
         """Oturumu açar (uygulama açılırken)."""
         if self._session is None:
-            self._session = AsyncSession(max_clients=self.global_limit, timeout=self.timeout, discard_cookies=True)
+            quiet         = {CurlOpt.LOW_SPEED_LIMIT : 1, CurlOpt.LOW_SPEED_TIME : self.stall} if self.stall else {}
+            self._session = AsyncSession(max_clients=self.global_limit, timeout=self.timeout, discard_cookies=not self.cookies, curl_options=quiet)
             self._limiter = RequestLimiter(self.global_limit, self.domain_limit)
 
     async def stop(self):
@@ -60,7 +66,7 @@ class HttpClient:
 
     async def request(self, method: str, url: str, *, retry_after: float | None = None, **options) -> Response:
         """`options` curl_cffi'nin istek seçenekleridir. `retry_after` yalnız yinelenmesi zararsız isteğe verilir: bağlantı kurulamaz ya da
-        yanıt gelirken koparsa o kadar saniye beklenip istek bir kez daha atılır. Hata yanıtı, süre aşımı ve TLS hatası yinelenmez.
+        yanıt gelirken koparsa (yarım gövde dahil) o kadar saniye beklenip istek bir kez daha atılır. Hata yanıtı, süre aşımı ve TLS hatası yinelenmez.
         Yeniden başlayan Docker'ın portu, uygulama açılana dek bağlantıyı kabul edip kapatır: kopan bağlantı da bu yüzden sayılır."""
         try:
             return await self._send(method, url, options)
@@ -89,4 +95,11 @@ class HttpClient:
             options = options | {"headers" : headers}
 
         async with self._limiter.slot(target.netloc), self._limiter.global_semaphore:
-            return await self._session.request(method, url, **options)
+            try:
+                return await self._session.request(method, url, **options)
+            except HTTPError as error:
+                # curl_cffi yarım gövdeyi ve HTTP/2 kopmasını da HTTPError sayar; HTTPError yalnız hata yanıtıdır, onun curl kodu yoktur
+                if not error.code:
+                    raise
+
+                raise ConnectionError(str(error), error.code, error.response) from error
