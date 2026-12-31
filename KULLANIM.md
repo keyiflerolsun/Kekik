@@ -281,6 +281,9 @@ pencereAc({
     eylem  : '<button type="submit" form="kayit" class="kp-birincil">Kaydet</button>',
 });
 pencereKapat();
+
+// Adresi olan kısa kayıt: konum ve gezinti başta, kısayol dipte; kapat ürünün yolunu çağırır, o da pencereKapat()'ı
+pencereAc({ iz : "Kayıtlar", gez : gezDugmeleri, baslik : "Örnek", govde, kisayol : "<kbd>Esc</kbd> kapatır", kapat : () => history.back() });
 ```
 
 ### **[format](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/format)**

@@ -41,10 +41,22 @@
 .kp-p-govde { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px var(--kp-p-yan) 20px; }
 .kp-p-dip { flex-shrink: 0; padding: 14px var(--kp-p-yan); border-top: 1px solid var(--kp-cizgi); }
 .kp-pencere .kp-eylemler { margin: 0; }
+.kp-p-govde > .kp-c-bolum:first-child { padding-top: 0; }
+.kp-p-govde > .kp-c-bolum:last-child { padding-bottom: 0; }
+/* Kısayollar dibin solunda, eylem sağda; telefonda klavye yok, kısayol çizilmez */
+.kp-p-kisayol { margin-right: auto; align-self: center; font-size: var(--kp-boy-2); color: var(--kp-metin-3); }
+.kp-p-kisayol kbd { font-size: var(--kp-boy-1); border: 1px solid var(--kp-kenar); border-radius: var(--kp-r-1); padding: 1px 5px; }
+.kp-p-dip:has(> .kp-p-kisayol:only-child) { padding-block: 10px; }
+/* Konum satırlı baş: ad satırı düğmelerin altında tam ende */
+.kp-p-bas > .kp-c-iz { align-self: center; }
+.kp-p-bas > .kp-c-gez { grid-column: 2; }
+.kp-p-bas > .kp-c-iz ~ .kp-c-kimlik { grid-column: 1 / -1; margin-top: 4px; }
+.kp-p-bas > .kp-c-kopuk { grid-column: 1 / -1; }
 
 @media (width < 43.8125em) {
     /* Arkadaki sayfa pencerenin ucuna gelince oynamaz; geniş ekranda kilit yok: kaydırma çubuğu kalkınca sayfa yana kayardı */
     body:has(> .kp-pencere[open]) { overflow: hidden; }
+    .kp-p-kisayol, .kp-p-dip:has(> .kp-p-kisayol:only-child) { display: none; }
     .kp-pencere { --kp-p-yan: 16px; --kp-p-pay: 32px; width: min(480px, calc(100vw - 28px)); }
     /* Artan en paylaşılır, yazı kırılmaz: eşit enli düğmede uzun eylem 320'de iki satıra iniyordu */
     .kp-pencere .kp-eylemler > * { flex: 1 1 auto; }

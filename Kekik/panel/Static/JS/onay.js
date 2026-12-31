@@ -66,7 +66,7 @@ export function onayIste({ baslik, metin = "", eylem = "Onayla", vazgec = "Vazge
     return new Promise((r) => { coz = r; });
 }
 
-let pencere = null, pencereDonus = null;
+let pencere = null, pencereDonus = null, kapatan = null;
 
 // Telefonda klavye açılınca pencere görünür alana sığar: yerleşim klavyeyle küçülmez, alttaki eylemler klavyenin arkasında kalıyordu.
 // Yakınlaştırma da görünür alanı küçültür, o sayılmaz
@@ -82,41 +82,58 @@ function pencereKur() {
     pencere = document.createElement("dialog");
     pencere.setAttribute("aria-labelledby", "kp-pencere-baslik");
     pencere.innerHTML = '<div class="kp-p-ic"></div>';
-    pencere.addEventListener("click", (e) => { if (e.target.closest("[data-kp-kapat]")) pencereKapat(); });
-    kapatmaYollari(pencere, pencereKapat);
+    pencere.addEventListener("click", (e) => { if (e.target.closest("[data-kp-kapat]")) kapatan(); });
+    kapatmaYollari(pencere, () => kapatan());
     // Telefonda alttan açılan büyük pencere çekmece gibi baştan aşağı sürüklenerek de kapanır
     surukleKapat(pencere, {
         sart  : () => TELEFON.matches && !pencere.classList.contains("kp-pencere-kucuk"),
-        kapat : pencereKapat,
+        kapat : () => kapatan(),
         ortu  : (pay) => pencere.style.setProperty("--kp-p-ortu", pay),
     });
     document.body.append(pencere);
 }
 
 export function pencereKapat() {
-    if (!pencere?.open) return;
+    if (!pencereDonus) return;
+    const donus  = pencereDonus;
+    pencereDonus = null;
     for (const olay of ["resize", "scroll"]) visualViewport.removeEventListener(olay, gorunurAlan);
     odakBastir(() => {
         pencere.close();
         // Bir kez gösterilen bilgi kapanan pencerenin içinde kalmaz
         pencere.querySelector(".kp-p-ic").replaceChildren();
-        pencereDonus()?.focus({ preventScroll : true });
+        donus()?.focus({ preventScroll : true });
     });
 }
 
-// boy pencerenin enidir ve içerikten ölçülmez: "kucuk" 480 (tek ayar, bir kez gösterilen bilgi), "orta" 600 (form), "genis" 960 (iki
-// sütun). Küçük pencere telefonda da ortadadır, ötekiler alttan açılır. govde ve eylem HTML; eylem dipte sabittir, gönderen düğme formu
-// `form` özniteliğiyle söyler. donus: kapanınca odaklanacak öğeyi bulan işlev, verilmezse açan öğe. Açık pencerede yeniden çağrılırsa
-// içerik değişir, odak dönüşü ilk açanda kalır
-export function pencereAc({ boy = "kucuk", baslik, alt = "", durum = null, govde, eylem = "", donus : bul = null }) {
+// Baş: konum satırı (iz) varsa üstte, düğmeler onun sağında; yoksa düğmeler ad satırının sağında. Kopukluk çipi boş gelir, ürün akış
+// koptuğunda doldurur
+function pencereBasi({ iz, gez, durum, baslik, alt }) {
+    const ad       = kimlikSatiri({ id : "kp-pencere", durum, baslik });
+    const simge    = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+    const kapat    = cekmeceDugmesi({ etiket : "Kapat", ic : simge, ozellik : 'data-kp-kapat data-odak="kapat"' });
+    const dugmeler = `<div class="kp-c-gez">${gez}${kapat}</div>`;
+    return `<header class="kp-p-bas"><span class="kp-c-tutamak" aria-hidden="true"></span>${
+        iz ? `<nav class="kp-c-iz" aria-label="Konum">${iz}</nav>${dugmeler}${ad}` : ad + dugmeler}${
+        alt ? `<p class="kp-p-alt">${kacir(alt)}</p>` : ""}<div class="kp-c-kopuk" role="status"></div></header>`;
+}
+
+// boy pencerenin enidir ve içerikten ölçülmez: "kucuk" 480 (tek ayar, bir kez gösterilen bilgi, kısa künye), "orta" 600 (form), "genis"
+// 960 (iki sütun). Küçük pencere telefonda da ortadadır, ötekiler alttan açılır. govde ve eylem HTML; eylem dipte sabittir, gönderen
+// düğme formu `form` özniteliğiyle söyler. iz ve gez cekmeceBasi'ndeki gibi (HTML; kapat düğmesini pencere ekler), kisayol dibin solunda.
+// kapat: ürünün kapatma yolu (adres, geçmiş), sonunda pencereKapat'ı çağırır; verilmezse pencere kendisi kapanır. donus: kapanınca
+// odaklanacak öğeyi bulan işlev, verilmezse açan öğe. Açık pencerede yeniden çağrılırsa içerik değişir: odak aynı denetimde
+// (data-odak) kalır, dönüşü ilk açandadır; üstte başka pencere (palet, onay) varsa odağı almaz
+export function pencereAc({
+    boy = "kucuk", iz = "", gez = "", baslik, alt = "", durum = null, govde, eylem = "", kisayol = "", kapat = pencereKapat, donus : bul = null,
+}) {
     if (!pencere) pencereKur();
+    const odak        = document.activeElement?.closest?.(".kp-pencere [data-odak]")?.dataset.odak;
+    kapatan           = kapat;
     pencere.className = `kp-onay kp-pencere kp-pencere-${boy}`;
-    pencere.querySelector(".kp-p-ic").innerHTML = `<header class="kp-p-bas"><span class="kp-c-tutamak" aria-hidden="true"></span>${
-        kimlikSatiri({ id : "kp-pencere", durum, baslik })}${
-        cekmeceDugmesi({ etiket : "Kapat", ic : '<i class="fa-solid fa-xmark" aria-hidden="true"></i>', ozellik : "data-kp-kapat" })}${
-        alt ? `<p class="kp-p-alt">${kacir(alt)}</p>` : ""}</header><div class="kp-p-govde">${govde}</div>${
-        eylem ? `<footer class="kp-p-dip kp-eylemler">${eylem}</footer>` : ""}`;
-    if (!pencere.open) {
+    pencere.querySelector(".kp-p-ic").innerHTML = `${pencereBasi({ iz, gez, durum, baslik, alt })}<div class="kp-p-govde">${govde}</div>${
+        eylem || kisayol ? `<footer class="kp-p-dip kp-eylemler">${kisayol ? `<span class="kp-p-kisayol">${kisayol}</span>` : ""}${eylem}</footer>` : ""}`;
+    if (!pencereDonus) {
         const acan   = document.activeElement;
         pencereDonus = bul ?? (() => (acan?.isConnected ? acan : null));
         pencere.showModal();
@@ -124,5 +141,7 @@ export function pencereAc({ boy = "kucuk", baslik, alt = "", durum = null, govde
         gorunurAlan();
     }
     // Odak başlıkta: ekran okuyucu başlığı okur, telefonda klavye kendiliğinden açılmaz, Tab ilk denetime geçer
-    pencere.querySelector("h2").focus({ preventScroll : true });
+    if (document.activeElement?.closest?.("dialog[open]:not(.kp-pencere)")) return;
+    const ayni = odak && pencere.querySelector(`[data-odak="${CSS.escape(odak)}"]:not(:disabled)`);
+    (ayni || pencere.querySelector("h2")).focus({ preventScroll : true });
 }
