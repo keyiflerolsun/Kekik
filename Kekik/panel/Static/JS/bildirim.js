@@ -7,12 +7,21 @@ import { kacir } from "./bicim.js";
 const EN_COK = 3;
 let kap = null;
 
+// Açık pencerenin gerisi etkisizdir: bildirim örtünün altında kalıp okunmuyor, düğmesi çalışmıyordu. Kap en üstteki pencerenin içine
+// girer, pencere kapanınca sayfaya döner
+function yerlestir() {
+    const yer = [...document.querySelectorAll("dialog:modal")].at(-1) ?? document.body;
+    if (kap.parentElement !== yer) yer.append(kap);
+}
+
 function kapKur() {
     kap = document.createElement("section");
     kap.className = "kp-bildirimler";
     kap.setAttribute("aria-label", "Bildirimler");
     kap.setAttribute("aria-live", "polite");
-    document.body.append(kap);
+    yerlestir();
+    // close kabarmaz, yakalamada görülür
+    document.addEventListener("close", yerlestir, true);
 }
 
 function kaldir(el) {
@@ -56,6 +65,7 @@ export function bildir(metin, { sinif = "kp-iyi", eylem = null, sure = sinif ===
     }, { once : true });
     // Bölge ilk kez kurulduysa satır bir kare sonra girer: canlı bölgeye eklenen ilk içerik de okunur
     requestAnimationFrame(() => {
+        yerlestir();
         kap.append(el);
         const fazla = [...kap.children].filter((c) => !c.classList.contains("kp-gidiyor")).slice(0, -EN_COK);
         fazla.forEach(kaldir);
