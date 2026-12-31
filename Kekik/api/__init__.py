@@ -10,7 +10,7 @@ from .yayin    import Signal, event, event_stream
 from .statik   import BuiltOnlyStaticFiles
 from .sablon   import html_templates
 from .hata     import add_error_handlers
-from .ag       import USER_AGENT, GlobalClient, global_request
+from .ag       import GlobalClient, global_request
 from .gorev    import spawn_task, wait_spawned_tasks, cancel_spawned_tasks, prune_bounded_cache, cache_miss_protection, async_singleton_task, scheduler_lock
 from .bot      import BOT_UA_PATTERNS, detect_bot, bot_chart
 from .istemci  import TRUSTED_PROXIES, trusted_proxy, request_ip
