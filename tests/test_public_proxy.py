@@ -139,5 +139,47 @@ class PublicOnly(unittest.IsolatedAsyncioTestCase):
             await CONNECT("127.0.0.1", port)
 
 
+class Gate(unittest.IsolatedAsyncioTestCase):
+    """Kapının kendisi, SOCKS5 isteğiyle."""
+
+    async def ask(self, address: str, request: bytes):
+        reader, writer = await CONNECT("127.0.0.1", int(address.rpartition(":")[2]))
+        writer.write(b"\5\1\0" + request)
+        self.assertEqual(await reader.readexactly(2), b"\5\0")
+
+        return (await reader.readexactly(10))[1], writer
+
+    async def test_yalniz_tcp_baglantisi_kurulur(self):
+        server, address = await public_proxy.start_public_proxy()
+        status, writer  = await self.ask(address, b"\5\3\0\1" + socket.inet_aton(PUBLIC) + bytes(2))
+        self.assertEqual(status, 2)
+        writer.close()
+        server.close()
+
+    async def test_istemci_kapatinca_sitenin_baglantisi_da_kapanir(self):
+        """Site bağlantıyı kendisi hiç kapatmaz."""
+        closed = asyncio.Event()
+
+        async def serve(reader, writer):
+            await reader.read()
+            closed.set()
+            await asyncio.sleep(5)
+            writer.close()
+
+        remote = await asyncio.start_server(serve, "127.0.0.1", 0)
+        port   = remote.sockets[0].getsockname()[1]
+        with patch.object(public_proxy, "public_addresses", return_value=["127.0.0.1"]):
+            server, address = await public_proxy.start_public_proxy()
+            status, writer  = await self.ask(address, b"\5\1\0\1" + socket.inet_aton("127.0.0.1") + port.to_bytes(2))
+            self.assertEqual((status, len(public_proxy._connections)), (0, 1))
+            writer.close()
+            await asyncio.wait_for(closed.wait(), 2)
+            await asyncio.sleep(0.05)
+            self.assertEqual(public_proxy._connections, set())
+
+        server.close()
+        remote.close()
+
+
 if __name__ == "__main__":
     unittest.main()
