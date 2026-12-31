@@ -318,9 +318,10 @@ add_security_headers(app, noindex=("/api", "/panel"))  # noindex: arama motoruna
 ### **[http](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/http.py)**
 Uygulama boyunca açık kalan HTTP istemcisi. Seçenekler `curl_cffi`nindir; yanıt ve hata sınıfları da buradan alınır.
 ```python
-from Kekik.http import HttpClient, RequestException
+from Kekik.http import USER_AGENT, HttpClient, RequestException
 
 http = HttpClient("OrnekProje", domain_limit=4)  # ad User-Agent olarak gider; taklitte tarayıcınınki gider
+site = HttpClient(USER_AGENT)                    # tarayıcı kimliğiyle
 
 await http.start()  # uygulama açılırken
 sayfa = await http.get("https://ornek.com", impersonate="chrome")

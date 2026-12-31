@@ -14,7 +14,7 @@ import ast
 # Modül ve ad birlikte: başka modüle verilen `np` takma addır
 CONVENTIONAL = {("numpy", "np"), ("pandas", "pd"), ("matplotlib.pyplot", "plt")}
 
-# Kekik.http.__all__ ile eşittir (testi var); modül burada yüklenmez, denetim curl_cffi kurulu olmadan da koşar
+# Kekik.http'nin curl_cffi'den aktardığı adlar (testi var); modül burada yüklenmez, denetim curl_cffi kurulu olmadan da koşar
 HTTP_NAMES   = {
     "Response",
     "Headers",

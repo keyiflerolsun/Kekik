@@ -101,7 +101,7 @@ class Standart(TestCase):
             [client_names(ast.parse(kod).body) for kod in ihlal + serbest],
             [["Response"], ["Headers", "Timeout", "HTTPError"], [], [], [], [], [], []]
         )
-        self.assertEqual({*http.__all__}, HTTP_NAMES | {"HttpClient"})
+        self.assertEqual({*http.__all__}, HTTP_NAMES | {"HttpClient", "USER_AGENT"})
 
     def test_uretilmis_protobuf_denetlenmez(self):
         adlar = ["Veri/akis_pb2.py", "Veri/akis_pb2_grpc.py", "Veri/pb2.py"]

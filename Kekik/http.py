@@ -12,9 +12,12 @@ from typing                        import Self
 from urllib.parse                  import urlsplit
 import asyncio
 
+# Tarayıcı kimliği isteyen sitede istemcinin adı yerine: HttpClient(USER_AGENT)
+USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
+
 __all__ = (
-    "HttpClient", "Response", "Headers", "Cookies", "RequestException", "HTTPError", "ConnectionError", "ConnectTimeout", "Timeout", "DNSError",
-    "SSLError", "ProxyError", "InvalidSchema"
+    "HttpClient", "USER_AGENT", "Response", "Headers", "Cookies", "RequestException", "HTTPError", "ConnectionError", "ConnectTimeout", "Timeout",
+    "DNSError", "SSLError", "ProxyError", "InvalidSchema"
 )
 
 
