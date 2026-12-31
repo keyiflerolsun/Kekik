@@ -6,12 +6,12 @@ Kendi oturumunu açan kod (`AsyncSession`) curl_cffi'yi doğrudan kullanır. Ek:
 
 from .public_proxy                 import start_public_proxy
 from .request_limiter              import RequestLimiter
-from curl_cffi                     import CurlOpt
+from curl_cffi                     import CurlError, CurlOpt
 from curl_cffi.requests            import AsyncSession, Cookies, Headers, Response
 from curl_cffi.requests.exceptions import ConnectionError, ConnectTimeout, DNSError, HTTPError, InvalidSchema, InvalidURL, ProxyError, RequestException, SSLError, Timeout
 from typing                        import Self
-from urllib.parse                  import urlsplit
-import asyncio
+from urllib.parse                  import SplitResult, urlsplit
+import asyncio, re
 
 # Tarayıcı kimliği isteyen sitede istemcinin adı yerine: HttpClient(USER_AGENT)
 USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
@@ -20,6 +20,22 @@ __all__ = (
     "HttpClient", "USER_AGENT", "Response", "Headers", "Cookies", "RequestException", "HTTPError", "ConnectionError", "ConnectTimeout", "Timeout",
     "DNSError", "SSLError", "ProxyError", "InvalidSchema", "InvalidURL"
 )
+
+
+# Sunucu adında bulunamayan karakterler
+_BAD_HOST = re.compile(r"[\x00-\x20\x7f%<>\\^`{|}\"]")
+
+
+def _parsed(url: str) -> SplitResult:
+    """Ayrıştırılan adres; bozuk köşeli ayraç ve geçersiz port da `InvalidURL` olur."""
+    try:
+        target = urlsplit(url)
+        # Port ancak okununca denetlenir
+        _      = target.port
+    except ValueError as error:
+        raise InvalidURL("Adres geçersiz") from error
+
+    return target
 
 
 class HttpClient:
@@ -122,9 +138,13 @@ class HttpClient:
             raise RuntimeError("HttpClient açık değil: önce start() çağrılır")
 
         # libcurl file:// ile diskten okur, şemasız adresi de kendisi tamamlar
-        target = urlsplit(url)
+        target = _parsed(url)
         if target.scheme not in ("http", "https"):
             raise InvalidSchema(f"Yalnız http ve https adresi açılır: {target.scheme or 'şema yok'}")
+
+        # urlsplit satır sonunu sessizce atar, curl reddeder: atıldıysa sunucu bölümü adreste birebir geçmez
+        if not (target.hostname or "").strip(".") or _BAD_HOST.search(target.hostname) or target.netloc not in url:
+            raise InvalidURL("Adreste geçerli bir sunucu adı yok")
 
         # Boş `proxies` da oturumun kapısını kaldırır
         if self.public_only and options.keys() & {"proxy", "proxies"}:
@@ -154,3 +174,9 @@ class HttpClient:
                     raise
 
                 raise ConnectionError(str(error), error.code, error.response) from error
+            except CurlError as error:
+                # curl'ün ayrıştıramadığı adres RequestException değil, ham CurlError'dır
+                if isinstance(error, RequestException) or "URL rejected" not in str(error):
+                    raise
+
+                raise InvalidURL("Adres geçersiz", error.code) from error
