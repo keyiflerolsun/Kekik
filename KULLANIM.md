@@ -17,6 +17,7 @@ Kurulum ve genel bakış [README](README.md)'de.
 | `telegram`  | `Kekik.telegram` | telethon, cryptg, tinydb, pymongo, pyyaml, uvloop |
 | `zamanlama` | `Kekik.telegram.zamanlama` | apscheduler |
 | `search`    | `Kekik.search.suggest` | rapidfuzz |
+| `http`      | `Kekik.http` | curl_cffi |
 
 ## <img src="https://i.imgur.com/ETZ1ABF.png" height="24" align="center"> Kullanım
 
@@ -305,6 +306,19 @@ from Kekik.api import basla, bot_chart, cancel_spawned_tasks, datetime_str, str2
 from Kekik.api import add_security_headers, log_worker_ready
 
 add_security_headers(app, noindex=("/api", "/panel"))  # noindex: arama motoruna kapalı yollar; headers= başlıkları değiştirir
+```
+
+### **[http](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/http.py)**
+Uygulama boyunca açık kalan HTTP istemcisi. Seçenekler, yanıt ve hata sınıfları `curl_cffi`nindir.
+```python
+from Kekik.http import HttpClient
+
+http = HttpClient("OrnekProje", domain_limit=4)  # ad User-Agent olarak gider; taklitte tarayıcınınki gider
+
+await http.start()  # uygulama açılırken
+sayfa = await http.get("https://ornek.com", impersonate="chrome")
+yanit = await http.post("http://servis:8000/is", json={"no" : 1}, timeout=15, retry_after=10)  # bağlanamazsa 10 sn sonra bir kez daha
+await http.stop()  # uygulama kapanırken
 ```
 
 ### **[mcp](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/mcp)**

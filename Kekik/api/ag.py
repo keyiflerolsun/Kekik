@@ -1,36 +1,12 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-from urllib.parse import urlparse
-from contextlib   import asynccontextmanager
-from typing       import Self
-import httpx, asyncio
+from Kekik.request_limiter import RequestLimiter
+from urllib.parse          import urlparse
+from typing                import Self
+import httpx
 
 # Paylaşımlı istemcinin tarayıcı kimliği; kendi istemcisini kuran kod da bunu kullanır.
 USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
-
-
-class RequestLimiter:
-    """Eşzamanlı istek sınırı: bütün istekler için `global_limit`, alan adı başına `domain_limit`."""
-
-    def __init__(self, global_limit: int = 200, domain_limit: int = 50):
-        self.global_semaphore                   = asyncio.Semaphore(global_limit)
-        self.domain_limit                       = domain_limit
-        # Alan adı → [semafor, tutan + bekleyen sayısı]; son çıkan kaydı siler, sözlük yalnız o an kullanılan alanları tutar.
-        self.domains          : dict[str, list] = {}
-
-    @asynccontextmanager
-    async def slot(self, domain: str):
-        """Alan adının semaforunu tutar. Kayıt bekleyenlerle birlikte sayılır: bekleyen varken silinip aynı alana ikinci semafor
-        açılmaz. Sayım await'siz adımlarda yapılır, kilit gerekmez."""
-        entry     = self.domains.setdefault(domain, [asyncio.Semaphore(self.domain_limit), 0])
-        entry[1] += 1
-        try:
-            async with entry[0]:
-                yield
-        finally:
-            entry[1] -= 1
-            if not entry[1]:
-                del self.domains[domain]
 
 
 class GlobalClient:

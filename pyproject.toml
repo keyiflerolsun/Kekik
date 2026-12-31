@@ -31,6 +31,7 @@ tablo     = ["jinja2"]
 telegram  = ["telethon", "cryptg", "tinydb", "pymongo", "pyyaml", "uvloop"]
 zamanlama = ["apscheduler"]
 search    = ["rapidfuzz"]
+http      = ["curl_cffi"]
 
 [project.scripts]
 py_format = "Kekik.format.python:main"
@@ -48,4 +49,4 @@ build-backend = "hatchling.build"
 
 # Testlerin ek modül bağımlılıkları (uv run kendiliğinden kurar; paketle gitmez).
 [dependency-groups]
-dev = ["fastmcp", "fastapi", "httpx[http2]", "uvicorn", "httptools", "redis", "aiosmtplib", "user-agents", "telethon", "cryptg", "tinydb", "pymongo", "pyyaml", "uvloop", "jinja2", "apscheduler", "cryptography", "pycryptodome", "pyte", "rapidfuzz"]
+dev = ["fastmcp", "fastapi", "httpx[http2]", "uvicorn", "httptools", "redis", "aiosmtplib", "user-agents", "telethon", "cryptg", "tinydb", "pymongo", "pyyaml", "uvloop", "jinja2", "apscheduler", "cryptography", "pycryptodome", "pyte", "rapidfuzz", "curl_cffi"]

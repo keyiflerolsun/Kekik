@@ -1,0 +1,175 @@
+# Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
+
+"""Ortak HTTP istemcisi (`Kekik.http`), gerçek yerel sunucuyla."""
+
+from contextlib                    import asynccontextmanager
+from curl_cffi.requests.exceptions import ConnectionError, RequestException, Timeout
+from Kekik.http                    import HttpClient
+from time                          import monotonic
+import asyncio, socket, unittest
+
+
+class Sunucu:
+    """Gelen istekleri (yol, başlıklar) saklar; yola göre yanıtlar."""
+
+    def __init__(self):
+        self.istekler, self.acik, self.tepe = [], 0, 0
+
+    @asynccontextmanager
+    async def ac(self, port: int = 0):
+        sunucu = await asyncio.start_server(self._baglanti, "127.0.0.1", port, backlog=256)
+        try:
+            yield f"http://127.0.0.1:{sunucu.sockets[0].getsockname()[1]}"
+        finally:
+            sunucu.close()
+            sunucu.close_clients()
+
+    def sayi(self, yol: str) -> int:
+        return sum(y == yol for y, _ in self.istekler)
+
+    async def _baglanti(self, okur, yazar):
+        try:
+            while bas := await okur.readuntil(b"\r\n\r\n"):
+                ilk, *satirlar = bas.decode().split("\r\n")
+                basliklar      = {ad.lower() : deger for ad, _, deger in (s.partition(": ") for s in satirlar if s)}
+                await okur.readexactly(int(basliklar.get("content-length", 0)))
+                yol = ilk.split()[1]
+                self.istekler.append((yol, basliklar))
+
+                if yol == "/kopar":
+                    return
+
+                if yol == "/yavas":
+                    self.acik += 1
+                    self.tepe  = max(self.tepe, self.acik)
+                    await asyncio.sleep(0.05)
+                    self.acik -= 1
+
+                if yol == "/asili":
+                    await asyncio.sleep(5)
+
+                kod = {"/hata" : "500 Hata", "/yonlendir" : "302 Found"}.get(yol, "200 OK")
+                ek  = "Set-Cookie: oturum=1; Path=/\r\n" if yol in ("/cerez", "/yonlendir") else ""
+                ek += "Location: /son\r\n" if yol == "/yonlendir" else ""
+                yazar.write(f"HTTP/1.1 {kod}\r\n{ek}Content-Length: 2\r\n\r\nok".encode())
+                await yazar.drain()
+        except (asyncio.IncompleteReadError, ConnectionResetError):
+            pass
+        finally:
+            yazar.close()
+
+
+def bos_port() -> int:
+    with socket.socket() as soket:
+        soket.bind(("127.0.0.1", 0))
+
+        return soket.getsockname()[1]
+
+
+class Istemci(unittest.IsolatedAsyncioTestCase):
+    async def test_kimlik(self):
+        sunucu = Sunucu()
+        async with sunucu.ac() as kok, HttpClient("Deneme") as http:
+            await http.get(kok)
+            await http.get(kok, headers={"user-agent" : "Baska", "X-Ek" : "1"})
+            await http.get(kok, impersonate="chrome")
+
+        kimlikler = [basliklar["user-agent"] for _, basliklar in sunucu.istekler]
+        self.assertEqual((kimlikler[:2], sunucu.istekler[1][1]["x-ek"]), (["Deneme", "Baska"], "1"))
+        self.assertIn("Chrome/", kimlikler[2])
+        self.assertNotIn("Deneme", kimlikler[2])
+
+    async def test_cerez_tasinmaz(self):
+        sunucu = Sunucu()
+        async with sunucu.ac() as kok, HttpClient("Deneme") as http:
+            self.assertEqual((await http.get(f"{kok}/cerez")).cookies["oturum"], "1")
+            await http.get(f"{kok}/", cookies={"elle" : "1"})
+            await http.get(f"{kok}/yonlendir")
+            await http.get(f"{kok}/bos")
+
+        cerezler = {yol : basliklar.get("cookie") for yol, basliklar in sunucu.istekler}
+        self.assertEqual(cerezler, {"/cerez" : None, "/" : "elle=1", "/yonlendir" : None, "/son" : "oturum=1", "/bos" : None})
+
+    async def test_baglanamayan_istek_bir_kez_yinelenir(self):
+        sunucu, port = Sunucu(), bos_port()
+        async with HttpClient("Deneme", global_limit=1) as http:
+            istek = asyncio.create_task(http.post(f"http://127.0.0.1:{port}/is", json={}, retry_after=0.5))
+            await asyncio.sleep(0.2)
+            async with sunucu.ac() as baska:
+                # Tek yer var: bekleyen istek onu tutsaydı bu istek 0,5 sn beklerdi
+                self.assertEqual((await asyncio.wait_for(http.get(baska), 0.2)).status_code, 200)
+
+            async with sunucu.ac(port):
+                self.assertEqual((await istek).status_code, 200)
+
+        self.assertEqual(sunucu.sayi("/is"), 1)
+
+    async def test_hata_kodu(self):
+        # Yineleme curl'ün koduna bakar: kütüphane kodu başka yere taşırsa burada görülür
+        async with HttpClient("Deneme") as http:
+            for url, kod in ((f"http://127.0.0.1:{bos_port()}", 7), ("http://yok.invalid", 6)):
+                for bekle, en_az in ((None, 0), (0.2, 0.2)):
+                    with self.subTest(url=url, bekle=bekle):
+                        basla = monotonic()
+                        with self.assertRaises(ConnectionError) as hata:
+                            await http.get(url, retry_after=bekle)
+
+                        self.assertEqual(hata.exception.code, kod)
+                        self.assertGreaterEqual(monotonic() - basla, en_az)
+
+    async def test_sunucuya_ulasan_istek_yinelenmez(self):
+        sunucu = Sunucu()
+        async with sunucu.ac() as kok, HttpClient("Deneme") as http:
+            self.assertEqual((await http.post(f"{kok}/hata", json={}, retry_after=0)).status_code, 500)
+
+            with self.assertRaises(Timeout):
+                await http.post(f"{kok}/asili", json={}, timeout=0.2, retry_after=0)
+
+        self.assertEqual([sunucu.sayi(yol) for yol in ("/hata", "/asili")], [1, 1])
+
+    async def test_kopan_baglanti(self):
+        # Kopan bağlantı da ConnectionError'dır ama istek sunucuya ulaşmıştır. Açık duran bağlantıda ikinci istek libcurl'ündür.
+        for once, sayi in ((False, 1), (True, 2)):
+            sunucu = Sunucu()
+            async with sunucu.ac() as kok, HttpClient("Deneme") as http:
+                if once:
+                    await http.get(kok)
+
+                with self.assertRaises(ConnectionError):
+                    await http.post(f"{kok}/kopar", json={}, retry_after=0)
+
+            with self.subTest(once=once):
+                self.assertEqual(sunucu.sayi("/kopar"), sayi)
+
+    async def test_sinirlar(self):
+        for secenek, tepe in (({"domain_limit" : 3}, 3), ({"global_limit" : 2}, 2), ({}, 20)):
+            sunucu = Sunucu()
+            async with sunucu.ac() as kok, HttpClient("Deneme", **secenek) as http:
+                await asyncio.gather(*(http.get(f"{kok}/yavas") for _ in range(20)))
+
+            with self.subTest(secenek=secenek):
+                self.assertEqual((sunucu.tepe, sunucu.sayi("/yavas")), (tepe, 20))
+
+    async def test_acilis_ve_kapanis(self):
+        sunucu, http = Sunucu(), HttpClient("Deneme", timeout=0.2)
+        with self.assertRaisesRegex(RuntimeError, "start"):
+            await http.get("http://127.0.0.1")
+
+        async with sunucu.ac() as kok:
+            for _ in range(2):
+                await http.start()
+                await http.start()
+                self.assertEqual((await http.get(kok)).text, "ok")
+                await http.stop()
+                await http.stop()
+
+            with self.assertRaisesRegex(RuntimeError, "start"):
+                await http.get(kok)
+
+            async with http:
+                with self.assertRaises(RequestException):
+                    await http.get(f"{kok}/asili")
+
+
+if __name__ == "__main__":
+    unittest.main()
