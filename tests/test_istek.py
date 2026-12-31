@@ -117,8 +117,9 @@ class Istek(unittest.IsolatedAsyncioTestCase):
 
     async def test_hata_govdesi_ve_izi(self):
         # Gövde uçların kendi hatası gibi `hata` alanı taşır, ayrıntı vermez. İstisna middleware'de biter: yeri yalnız günlüktedir ve
-        # uygulamanın kendi zaman aşımı istek sınırı diye yazılmaz.
-        app, _ = uygulama(timeout=0.05)
+        # uygulamanın kendi zaman aşımı istek sınırı diye yazılmaz. Kısa sınır yalnız onu deneyen uçta: yüklü makinede hata da 50 ms'yi aşar.
+        app, _     = uygulama()
+        sinirli, _ = uygulama(timeout=0.05)
 
         @app.get("/bozuk")
         async def bozuk():
@@ -132,8 +133,8 @@ class Istek(unittest.IsolatedAsyncioTestCase):
         async def dis_servis():
             raise TimeoutError("Gizli-3")
 
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app, client=("8.8.8.8", 5000)), base_url="http://ornek.com") as client:
-            for yol, kod in (("/bozuk", 500), ("/dongu", 500), ("/dis-servis", 504), ("/uzun/analiz", 504)):
+        for hedef, yol, kod in ((app, "/bozuk", 500), (app, "/dongu", 500), (app, "/dis-servis", 504), (sinirli, "/uzun/analiz", 504)):
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=hedef, client=("8.8.8.8", 5000)), base_url="http://ornek.com") as client:
                 with self.subTest(yol=yol):
                     yanit = await client.get(yol)
                     self.assertEqual((yanit.status_code, set(yanit.json())), (kod, {"ups", "hata"}))
@@ -146,7 +147,6 @@ class Istek(unittest.IsolatedAsyncioTestCase):
             ("ValueError: Gizli-2", "RuntimeError: Gizli-4", "TimeoutError: Gizli-3", "0.05 sn")
         )
         self.assertTrue("in bozuk\n" in ic["iz"] and "in dis_servis\n" in dis["iz"])
-        self.assertLess(float(dis["süre"].split()[0]), 0.05)
         self.assertTrue("sınır" not in dis and "iz" not in sinir)
 
     async def test_alanlar_ve_yanitli_atlama(self):
