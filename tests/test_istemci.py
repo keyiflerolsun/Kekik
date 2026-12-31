@@ -21,12 +21,12 @@ def request(peer, headers=None):
 class RequestIp(unittest.TestCase):
     def test_dogrudan_baglanti(self):
         # Güvenilmeyen bağlantıda başlıklar okunmaz, soket adresi döner.
-        for peer in ("198.51.100.7", "2001:db8::7", "192.168.1.1", "11.0.0.1", "testclient", ""):
+        for peer in ("198.51.100.7", "2001:db8::7", "11.0.0.1", "testclient", ""):
             with self.subTest(peer=peer):
                 self.assertEqual(request_ip(request(peer, HEADERS)), peer)
 
     def test_vekil(self):
-        for peer in ("172.20.2.1", "::ffff:172.20.2.1", "127.0.0.1", "::1", "fd00:dead:beef::2", "10.20.30.40", "::ffff:10.1.2.3"):
+        for peer in ("172.20.2.1", "::ffff:172.20.2.1", "127.0.0.1", "::1", "fd12:3456::2", "10.20.30.40", "::ffff:10.1.2.3", "172.17.0.1", "192.168.1.1"):
             with self.subTest(peer=peer):
                 self.assertEqual(request_ip(request(peer, HEADERS)), "203.0.113.9")
 
@@ -42,12 +42,11 @@ class RequestIp(unittest.TestCase):
         self.assertEqual(request_ip(request(None, HEADERS)), "")
 
     def test_guvenilen_ag(self):
-        self.assertTrue(trusted_proxy("172.23.255.254"))
-        self.assertFalse(trusted_proxy("172.24.0.1"))
-        self.assertTrue(trusted_proxy("10.255.255.254"))
-        self.assertFalse(trusted_proxy("11.0.0.1"))
-        self.assertFalse(trusted_proxy("192.168.1.1"))
-        self.assertFalse(trusted_proxy("2001:db8::1"))
+        for address in ("172.16.0.1", "172.31.255.254", "10.255.255.254", "192.168.255.254", "fc00::1", "fdff::1"):
+            self.assertTrue(trusted_proxy(address), address)
+
+        for address in ("172.15.255.254", "172.32.0.1", "11.0.0.1", "192.167.1.1", "192.169.1.1", "198.51.100.7", "2001:db8::1", "fe80::1"):
+            self.assertFalse(trusted_proxy(address), address)
 
 
 if __name__ == "__main__":

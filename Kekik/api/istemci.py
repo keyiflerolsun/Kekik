@@ -2,10 +2,9 @@
 
 from ipaddress import ip_address, ip_network
 
-# Proxy başlıklarının (Cf-Connecting-Ip, X-Forwarded-For) okunduğu bağlantı ağları: yerel adres, özel ağ (proxy ya da tünel başka
-# makinedeyse yerel ağdan bağlanır) ve docker adres havuzu (tünel kabı host adresinden gelir, bağlantı ağ geçidinden görünür).
+# Proxy başlıklarının (Cf-Connecting-Ip, X-Forwarded-For) okunduğu bağlantı ağları: yerel adres ve özel ağlar.
 TRUSTED_PROXIES = tuple(
-    ip_network(network) for network in ("127.0.0.0/8", "::1/128", "10.0.0.0/8", "172.20.0.0/14", "fd00:dead:beef::/48")
+    ip_network(network) for network in ("127.0.0.0/8", "::1/128", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7")
 )
 
 
