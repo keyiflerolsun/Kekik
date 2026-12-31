@@ -41,10 +41,10 @@
 .kp-p-govde { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px var(--kp-p-yan) 20px; }
 .kp-p-dip { flex-shrink: 0; padding: 14px var(--kp-p-yan); border-top: 1px solid var(--kp-cizgi); }
 .kp-pencere .kp-eylemler { margin: 0; }
-/* Arkadaki sayfa kaymaz: telefonda pencerenin ucuna gelince sayfa oynuyordu */
-body:has(> .kp-pencere[open]) { overflow: hidden; }
 
 @media (width < 43.8125em) {
+    /* Arkadaki sayfa pencerenin ucuna gelince oynamaz; geniş ekranda kilit yok: kaydırma çubuğu kalkınca sayfa yana kayardı */
+    body:has(> .kp-pencere[open]) { overflow: hidden; }
     .kp-pencere { --kp-p-yan: 16px; --kp-p-pay: 32px; width: min(480px, calc(100vw - 28px)); }
     /* Artan en paylaşılır, yazı kırılmaz: eşit enli düğmede uzun eylem 320'de iki satıra iniyordu */
     .kp-pencere .kp-eylemler > * { flex: 1 1 auto; }
