@@ -27,7 +27,8 @@ HTTP_NAMES   = {
     "DNSError",
     "SSLError",
     "ProxyError",
-    "InvalidSchema"
+    "InvalidSchema",
+    "InvalidURL"
 }
 
 

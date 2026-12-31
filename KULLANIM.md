@@ -333,6 +333,8 @@ except RequestException:  # ConnectionError, Timeout ve raise_for_status()'un HT
     fiyat = None
 
 await http.stop()  # uygulama kapanırken
+
+acik = HttpClient("OrnekProje", public_only=True)  # yalnız herkese açık adrese bağlanır; ötekiler InvalidURL
 ```
 
 ### **[mcp](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/mcp)**
