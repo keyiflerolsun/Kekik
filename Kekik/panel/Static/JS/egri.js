@@ -9,7 +9,7 @@ const EGRI_RENK = { ok : "var(--kp-seri)", iyi : "var(--kp-seri)", uyari : "var(
 const [EN, BOY]  = [80, 18];
 
 // Parçanın yumuşak yolu (Catmull-Rom). Teğet noktalar arası süreye bölünür: seyrek ölçümün yanındaki sık ölçümde denetim noktası
-// komşusunu geçiyor, çizgi geri kıvrılıp karttan taşıyordu. Tek noktalı parça sıfır boylu çizgidir, yuvarlak uçla nokta görünür
+// komşusunu geçer, çizgi geri kıvrılıp karttan taşardı. Tek noktalı parça sıfır boylu çizgidir, yuvarlak uçla nokta görünür
 function parcaYolu(p) {
     if (p.length === 1) return `M${p[0]}h0`;
     const egim = p.map((_, i) => {
@@ -36,13 +36,13 @@ const IZLER = new Map();  // imleçli eğrinin kimliği -> { seri, p, birim, uzu
 // düzleştirir). Kaynağın sustuğu aralık köprülenmez (parcalar); son ölçüm SVG dışında konumlanır, yoksa esnetilen kutuda daire basıklaşır.
 // imlec (değer kartı): altta en düşük ve en yüksek değer; imleç gezerken o satır noktanın saatini ve değerini yazar. donem:
 // noktanın penceresi ("günlük"), uç etiketinin başında; değeri başka pencereden olan kartta eğrinin en düşüğü değerle çelişiyor
-// gibi okunuyordu
+// gibi okunurdu
 export function egri(seri, { seviye = "ok", esik = null, yukseklik = 22, imlec = false, birim = "", donem = "", sayim = false } = {}) {
     const n = seri?.length || 0;
-    // Birikirken boş eğri alanının ortasında tek satır sönük sayaç: dipteki kesik çizgi ve not alanı boş gösteriyordu, darda
-    // "eğri birikiyor" düşünce yalnız "3/7 ölçüm" kalıp anlamı kayboluyordu; metin düşmez, sarılır. İmleçli eğri (değer kartı) dolu
+    // Birikirken boş eğri alanının ortasında tek satır sönük sayaç: dipteki kesik çizgi ve not alanı boş gösterirdi, darda
+    // "eğri birikiyor" düşünce yalnız "3/7 ölçüm" kalıp anlamı kaybolurdu; metin düşmez, sarılır. İmleçli eğri (değer kartı) dolu
     // hâlin boyunu uç etiketleriyle birlikte tutar (14 + 3 px), tablo hücresi kısa biçimde yazar. Hiç ölçülmemiş seri de aynı
-    // kutuyu çizer: boş hücre satırlar arasında yeni Docker'ı ölçülenlerden ayrı bir dil gibi gösteriyordu
+    // kutuyu çizer: boş hücre satırlar arasında yeni kaydı ölçülenlerden ayrı bir dil gibi gösterirdi
     if (n < EN_AZ) {
         const sayac = `${n}/${EN_AZ}`;
         return `<div class="kp-egri-bos" style="min-height:${imlec ? yukseklik + 17 : yukseklik}px" role="img" aria-label="Eğri birikiyor · ${sayac} ölçüm">${
@@ -59,7 +59,7 @@ export function egri(seri, { seviye = "ok", esik = null, yukseklik = 22, imlec =
     const d     = parca.map(parcaYolu).join("");
     const dolgu = parca.filter((s) => s.length > 1).map((s) => `${parcaYolu(s)}L${s.at(-1)[0]},${BOY}L${s[0][0]},${BOY}Z`).join("");
     // Sağlıklı eğri, eşikli de eşiksiz de, seri renginde; sorunlu eğri durum renginde. Eşikli sağlıklı eğri yeşil çizilince kardeş
-    // grafiklerle iki dil oluşuyordu
+    // grafiklerle iki dil oluşurdu
     const r  = EGRI_RENK[seviye] || EGRI_RENK.ok;
     const id = `kp-egri${++sayac}`;
     const ey = esikVar ? `<line class="kp-egri-esik" x1="0" x2="${EN}" y1="${y(esik)}" y2="${y(esik)}"/>` : "";
@@ -109,7 +109,7 @@ function egriImlec(kap, e) {
 
 // Satır içi eğilim: listedeki satırın günlük serisi eksensiz, kendi en düşük ve en yüksek değerine ölçekli küçük çizgi (48 × 14;
 // satır listesinde kalan ene uzar).
-// Nötr renkte; sinif (kp-kritik) yalnız sapan satırda. Yan yana pay çubukları birbirine yakın satırlarda ayırt edilmiyordu
+// Nötr renkte; sinif (kp-kritik) yalnız sapan satırda. Yan yana pay çubukları birbirine yakın satırlarda ayırt edilmezdi
 export function egilim(degerler, { sinif = "" } = {}) {
     if (degerler.length < 2) return "";
     const en    = Math.min(...degerler), boy = Math.max(...degerler) - en || 1;
@@ -126,9 +126,9 @@ export function egriBaglan() {
 }
 
 // Uç etiketleri ("günlük en yüksek 653,1 bin") kutuya sığmazsa sırayla dönem düşer, etiketler alt alta iner, birim düşer (kartın değeri
-// birimi yazar). Ad hiç düşmez: adsız "68,6 bin … 644,9 bin" başlangıç ve bitiş gibi okunuyordu. Sabit eşik etiket boyunu bilmiyordu:
-// 320'de "72,6 Mbps 72,6 Mbps" 17 px taşıyordu. İki satır kartı 14 px uzatır; aynı hizadaki komşu da iki satıra iner, yoksa eğrisi 14 px
-// aşağıda kalıyordu. Hiza sınıflar eklenmeden okunur: uzayan kart altındakileri kaydırır. Ürün çizimden ve yerleşimden sonra çağırır
+// birimi yazar). Ad hiç düşmez: adsız "68,6 bin … 644,9 bin" başlangıç ve bitiş gibi okunurdu. Sabit eşik etiket boyunu bilmezdi:
+// dar ekranda iki uzun etiket taşar. İki satır kartı 14 px uzatır; aynı hizadaki komşu da iki satıra iner, yoksa eğrisi 14 px
+// aşağıda kalırdı. Hiza sınıflar eklenmeden okunur: uzayan kart altındakileri kaydırır. Ürün çizimden ve yerleşimden sonra çağırır
 export function egriSigdir(kok = document) {
     const uclar = [...kok.querySelectorAll(".kp-egri-uclar")];
     const tasan = (u) => u.scrollWidth > u.clientWidth;

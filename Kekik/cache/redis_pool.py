@@ -23,8 +23,8 @@ class RedisConfig:
     DB              : int          = 0
     PASSWORD        : str   | None = None
     MAX_CONNECTIONS : int          = 50
-    # Canlı ölçüm (aynı ağdaki Redis): GET p99.9 0,74 ms, ilk bağlantı 12 ms. 0,25 sn bunun yüzlerce katı; yanıt vermeyen Redis'te
-    # çağrı başına bekleme 5 sn zaman aşımı ve yeniden denemeyle 20 sn'ydi, bu sınırla en çok bir kez 0,25 sn.
+    # Aynı ağdaki Redis bir milisaniye dolayında yanıt verir; 0,25 sn bunun çok üstüdür. Yanıt vermeyen Redis'te çağrı uzun zaman
+    # aşımı ve yeniden denemelerle değil, en çok bir kez bu süre kadar bekler.
     TIMEOUT         : float        = 0.25
     PAUSE           : float        = 30
 

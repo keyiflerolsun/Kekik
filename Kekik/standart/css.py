@@ -96,7 +96,7 @@ def block_end(css, start):
 def without_calm(css):
     """Hareketi kapatan blokların içi `!important` denetiminden düşer: hareket azaltma (`prefers-reduced-motion: reduce`) ve tema
     değişiminin karesi (`:root[data-theme-swap]`, motion.css). İkisi de bütün geçişleri bitirmelidir; önemsiz kural `.card.is-compact`
-    gibi özgül seçicideki geçişi ezemiyordu (öznitelik açıkken geçişli öğelerin %30'u)."""
+    gibi özgül seçicideki geçişi ezemez."""
     while found := CALM.search(css):
         css = css[:found.start()] + css[block_end(css, found.end()):]
 

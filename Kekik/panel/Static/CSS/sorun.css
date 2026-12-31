@@ -12,7 +12,7 @@
     display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 11px; align-items: center; margin-inline: -10px; padding: 10px;
     border-radius: var(--kp-r-2); transition: background var(--kp-gecis);
 }
-/* Sütunlu liste dikeyde kırpar: son satırın halkasının altı kesiliyordu, halka satırın dolgusunun içindedir */
+/* Sütunlu liste dikeyde kırpar: son satırın halkasının altı kesilirdi, halka satırın dolgusunun içindedir */
 :is(.kp-sorun summary, a.kp-sorun-satir):focus-visible { outline-offset: -2px; }
 .kp-sorun-son { display: inline-flex; align-items: center; gap: 8px; font-size: var(--kp-boy-2); color: var(--kp-metin-2); white-space: nowrap; }
 .kp-sorun-son > i { width: 14px; text-align: center; color: var(--kp-metin-3); }
@@ -35,7 +35,7 @@
 }
 .kp-sorun-meta { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 14px; margin: 0; }
 .kp-sorun-meta dt { font-size: var(--kp-boy-1); color: var(--kp-metin-3); }
-/* Ayrıntıdaki tablo telefonda başlıksızdır: ilk kaydın çizgisi kutunun kenarının altında ikinci bir çizgi oluyordu */
+/* Ayrıntıdaki tablo telefonda başlıksızdır: ilk kaydın çizgisi kutunun kenarıyla çift çizgi olurdu */
 @media (width < 43.8125em) {
     .kp-sorun-ayrinti .kp-tablo tbody tr:first-child { border-top: 0; padding-top: 0; }
     .kp-sorun-ayrinti .kp-tablo tbody tr:last-child { padding-bottom: 0; }
@@ -46,18 +46,18 @@
 /* Sorunsuz hâl başlığın sağında tek satır: nokta ve metin */
 :is(.kp-sorun-yok, .kp-sorun-gri) { display: inline-flex; align-items: center; gap: 6px; }
 .kp-sorun-gri { min-width: 0; color: var(--kp-metin-2); }
-/* Geniş kartta liste sütunlu: tam genişlikte tek sütunda satırların sağı boş kalıyordu. Kenar çizgisi her
-   satırın altında (üst çizgide son sıra eksikken tek kalan kaydın çizgisi yalnız kendi hücresindeydi); hücreler satır boyunca
+/* Geniş kartta liste sütunlu: tam genişlikte tek sütunda satırların sağı boş kalırdı. Kenar çizgisi her
+   satırın altında (üst çizgi olsa eksik son sırada yalnız dolu hücrenin üstünde kalırdı); hücreler satır boyunca
    uzar. Çizgi kutunun dışında gölgedir: son sıranınki listenin dışına düşer, dikey clip keser (yatayda satırın zemini taşar). clip-path ile kırpılan kenarlık
-   kesirli konumda yarım ton bırakıyordu (1440'ta 15 sorun: 248/255) */
+   kesirli konumda yarım ton bırakır */
 @container (min-width: 960px) {
     /* auto-fit: tek kayıt bütün satırı alır, uzun mesaj sarılmaz. Son sırada
-       tek kalacak sayıda (4, 7, …) en çok iki sütun: üç sütunda 4. kayıt tek başına kalıyordu */
+       tek kalacak sayıda (4, 7, …) en çok iki sütun: üç sütunda 4. kayıt tek başına kalırdı */
     .kp-sorunlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); column-gap: var(--kp-sutun-ara); overflow: visible clip; }
     .kp-sorunlar.kp-iki-sutun { grid-template-columns: repeat(auto-fit, minmax(max(440px, 34%), 1fr)); }
     .kp-sorunlar > .kp-sorun { border-top: 0; box-shadow: 0 1px 0 var(--kp-cizgi); }
 }
-/* İki bağımsız sütun: ortak sıralı ızgarada açılan satır komşu sütunda aynı boyda boşluk bırakıyordu. Darda alt alta, sıra aynı */
+/* İki bağımsız sütun: ortak sıralı ızgarada açılan satır komşu sütunda aynı boyda boşluk bırakırdı. Darda alt alta, sıra aynı */
 @container (min-width: 960px) {
     .kp-sorun-sutunlar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--kp-sutun-ara); align-items: start; }
     .kp-sorun-sutunlar > .kp-sorunlar { grid-template-columns: minmax(0, 1fr); }

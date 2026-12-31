@@ -4,12 +4,12 @@
 //     grafiklere, sonra ürünün işaretlediği satır listelerine ([data-satir-esner], satır kuralı payı --satir-ek ile alır) gider ===
 
 // Yan yana kutuların kalan dip farkı karttaki grafiklere gider: zaman grafiğinin çizim alanı (kit .kp-zg-alan) ve satır eğrisi
-// (.kp-egri, .kp-egri-bos). Kart esner ama boşluk kalmaz, fark çizgiye gider (Sunucular üç host kartı 59–111 px, Ağ NextDNS
-// 42–47 px; Docker En çok tüketen 26–30 px). Grafik en çok kendi boyu kadar büyür; satırdaki eğri satırın yazı boyunu
+// (.kp-egri, .kp-egri-bos). Kart esner ama boşluk kalmaz, fark çizgiye gider.
+// Grafik en çok kendi boyu kadar büyür; satırdaki eğri satırın yazı boyunu
 // geçene dek satırı uzatmaz, bu yüzden dağıtım dip eşitlenene dek birkaç tur sürer
 const GRAFIK = ".kp-zg:not(.kp-mini) .kp-zg-alan, .kp-egri, .kp-egri-bos";
 // Kutunun grafik payı: grafiklere tavan verilir, boy farkı okunur, eski boy geri konur. Boylar toplanmaz: çok sütunlu listede yan yana
-// eğriler kutuyu bir kez uzatır, toplam payı gerçeğin iki katından çok gösteriyordu (Lab Web 1920: 196 px dip farkı kapanır sanıldı)
+// eğriler kutuyu bir kez uzatır, toplam payı gerçeğinden çok gösterirdi
 export function grafikPayi(kutu) {
     const ogeler = [...kutu.querySelectorAll(GRAFIK)];
     if (!ogeler.length) return 0;
@@ -23,9 +23,9 @@ export function grafikPayi(kutu) {
 }
 
 // Grafiğin karşılayamadığı farkı kutunun işaretli satır listeleri ([data-satir-esner]) alır: bütün listelerin bütün satırlarına
-// eşit pay, satır başına en çok 8 px (yazı ve ritim sabit; Docker 1440 işlerinde 26–45 px fark 4 px'le kapanmıyordu, Karar 1920
-// Meili kaynaklar + akış 16 satırda 55 px). Grafikli kartın listesi grafik tavana dayanınca esner: önce grafik büyür, ama tavandaki
-// grafikle kalan fark kapanmıyordu (Ağ 1920 NextDNS: grafikler 104 px tavanda, 27 px açık). Kutunun boyu payla ölçülür: yan yana
+// eşit pay, satır başına en çok 8 px (yazı ve ritim sabit).
+// Grafikli kartın listesi grafik tavana dayanınca esner: önce grafik büyür, ama tavandaki
+// grafik kalan farkı kapatmaz. Kutunun boyu payla ölçülür: yan yana
 // listelerde dibi uzunu, çok sütunlu listede ilk sütun belirler
 const SATIR_EN_COK = 8;
 const tavanda      = (o) => o.dataset.tabanBoy && o.getBoundingClientRect().height >= 2 * o.dataset.tabanBoy - 0.5;
@@ -139,7 +139,7 @@ function payKipi(kok) {
 }
 
 // Kökün aynı üst kenardaki dar çocukları (sütun çifti, eş kartlar) en uzununun dibine uzar. Sütun wrapper'ı ızgara satırına
-// uzar: dibi son kartının altıdır (Lab kare.py ölçüsüyle aynı)
+// uzar: dibi son kartının altıdır
 export function dipEsitle(kok) {
     if (!kok) return;
     const en = kok.getBoundingClientRect().width, gruplar = new Map();

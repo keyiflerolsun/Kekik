@@ -109,7 +109,7 @@ def align_assignments_and_types(lines):
     depths, in_string = line_context(lines)
     for k, line in enumerate(lines):
         stripped = line.strip()
-        # Üç tırnağı açan ve kapatan satır da metindir: "söylenir : …" tip ipucu sanılıp öbeğin hizasını bozuyordu
+        # Üç tırnağı açan ve kapatan satır da metindir: "söylenir : …" tip ipucu sanılırsa öbeğin hizası bozulur
         textual  = in_string[k] or '"""' in stripped or "'''" in stripped
         if block and (depths[k] == 0 and _is_comment(line) and not textual or depths[k] > 0 and not in_string[k]):
             block.append((line, depths[k] > 0))

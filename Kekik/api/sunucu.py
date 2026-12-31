@@ -12,14 +12,14 @@ import os, sys
 
 class HTTP(HttpToolsProtocol):
     """Kapanışta boştaki bağlantıyı kesmez, son isteğine bırakır. uvicorn boştaki bağlantıyı (yeni kabul edilmiş ya da keep-alive)
-    hemen kapatır; yolda olan istek yanıtsız düşer (HUP'ta 20 yenilemede yeni bağlantıyla 10, keep-alive ile 33 istek). Burada gelen
+    hemen kapatır; yolda olan istek yanıtsız düşer. Burada gelen
     istek Connection: close ile yanıtlanır (uvicorn'un bağlantı yaşı sınırı), istek gelmezse keep-alive süresinde kapanır.
-    Canlı akışlar (`yayin.event_stream`) kapanış haberini buradan alır: 4 açık akışla kapanış 10 sn'lik sınıra dayanıyordu, haberle
-    akışlar 1 sn'nin altında biter; süreç boştaki bağlantıların keep-alive süresini yine bekler.
+    Canlı akışlar (`yayin.event_stream`) kapanış haberini buradan alır: habersiz akış kapanışı süre sınırına dek bekletir;
+    süreç boştaki bağlantıların keep-alive süresini yine bekler.
 
     WebSocket dışındaki `Upgrade` başlığını (düz http'de `h2c`: curl --http2, curl_cffi) yok sayar. httptools böyle isteği gövdesini
     okumadan bitirir, uygulama boş gövde görürdü. İstek uygulamaya verilmeden başlıksız olarak yeniden ayrıştırılır; h11 bunu kendisi
-    yapar ama her istekte üç kat CPU harcar (101 yerine 290 µs)."""
+    yapar ama her istekte daha çok işlemci harcar."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -69,8 +69,8 @@ class HTTP(HttpToolsProtocol):
 
 # uvicorn yöneticisinin sabit seçenekleri. HUP'ta yönetici işçileri sırayla yeniler: yeni işçi hazır olmadan eskisi kapanmaz, sağlık
 # süresinde açılmazsa yenileme durur. Kapanışta süren istek en çok 10 sn beklenir (docker stop_grace_period 30 sn). Erişim günlüğü
-# kapalı: istek günlüğü uygulamanındır. İşçi istek sınırı (limit_max_requests) yok: iki işçi aynı pencerede yenilenince istekler
-# karşılıksız kalıyordu. İstemci adresini uygulama çözer; sunucunun proxy başlığı middleware'i request.client'ı yeniden yazmaz.
+# kapalı: istek günlüğü uygulamanındır. İşçi istek sınırı (limit_max_requests) yok: işçiler aynı anda yenilenirse istekler
+# karşılıksız kalırdı. İstemci adresini uygulama çözer; sunucunun proxy başlığı middleware'i request.client'ı yeniden yazmaz.
 SERVER = {
     "http"                       : HTTP,
     "lifespan"                   : "on",

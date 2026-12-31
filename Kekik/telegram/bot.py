@@ -72,7 +72,7 @@ class Bot(Akis, Komutlar, Gunluk, Iletim):
 
     def _istemci(self) -> TelegramClient:
         oturum = StringSession(self.ayar.string_session) if self.ayar.string_session else f"@{self.ad}"
-        # Varsayılan beş denemeden sonra istemci kapanır: 5 dakikalık kopuşta süreç 2. dakikada düşüyor, ağ gelene dek her 10 sn'de yeniden açılıyordu
+        # Varsayılan beş denemeden sonra istemci kapanır: uzun kopuşta süreç düşer, ağ gelene dek durmadan yeniden açılırdı
         return TelegramClient(oturum, self.ayar.api_id, self.ayar.api_hash, connection_retries=None)
 
     def _uye_db(self) -> UyeDB:

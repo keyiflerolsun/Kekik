@@ -5,17 +5,17 @@ import { bitisik, sure } from "./bicim.js";
 import { paletAc } from "./palet.js";
 import { tasmaIzle } from "./tasma.js";
 
-// Şerit taşınca kaydırılabilen kenar solar (tasmaIzle). Ok ve yumuşak kayma yok (kullanıcıyı yoruyordu): etkin
+// Şerit taşınca kaydırılabilen kenar solar (tasmaIzle). Ok ve yumuşak kayma yok: etkin
 // sekme (aria-current) açılışta ve sayfa değişince, animasyonsuz şeridin ortasına konur. Dar ekranda etkin sekme şeridin dışında
-// kalıyor, hangi sayfada olunduğu görünmüyordu. Sekmelerin boyu sonradan değişirse (yazı tipi yüklenir, ürün sayı rozeti ekler)
-// kullanıcı şeride dokunmadıkça yeniden ortalanır: rozet ortalamadan sonra gelince 320-820 px'te son sekmeler şeridin dışına itiliyordu.
+// kalsa hangi sayfada olunduğu görünmezdi. Sekmelerin boyu sonradan değişirse (yazı tipi yüklenir, ürün sayı rozeti ekler)
+// kullanıcı şeride dokunmadıkça yeniden ortalanır: rozet ortalamadan sonra gelince 320-820 px'te son sekmeler şeridin dışına itilirdi.
 // Dokunduktan sonra şerit kullanıcının bıraktığı yerde kalır. serit kayan iç şerittir (.kp-sekme-akis); ürün sekmeleri her
 // çizdiğinde çağırır
 const ortala = (serit) => {
     const etkin = serit.querySelector('[aria-current="page"]');
     if (!etkin) return;
     const [s, e] = [serit.getBoundingClientRect(), etkin.getBoundingClientRect()];
-    // Etkin sekme şeridin ortasında: kenara yaslanınca yanındaki sekme maskede yarım harfle kesik okunuyordu ("We|", "enel");
+    // Etkin sekme şeridin ortasında: kenara yaslanınca yanındaki sekme maskede yarım harfle kesik okunurdu ("We|", "enel");
     // ortada iki yanı da görünür, kenar maskesi (kabuk.css, 28 px) etkin sekmeye değmez. Tarayıcı kaymayı uçlarda sınırlar
     serit.scrollLeft += (e.left + e.right) / 2 - (s.left + s.right) / 2;
 };

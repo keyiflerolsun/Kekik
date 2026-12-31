@@ -74,8 +74,8 @@ async def fast_upload(client, path, progress=None):
 
 class Connections:
     """Başka veri merkezine aynı anda birkaç bağlantı. İndirmeyi telethon'un kendi kodu yürütür, bu sınıf istemcinin yerine geçip her parçaya
-    boştaki bağlantıyı verir. telethon o merkeze tek bağlantı açar; paket kaybeden uzak yolda tek bağlantı 0,2, dördü 3,3 MB/sn indirdi,
-    sekizi fazlasını vermedi. İlk bağlantı telethon'undur, ötekiler onun anahtarını kullanır ve iş bitince kapanır."""
+    boştaki bağlantıyı verir. telethon o merkeze tek bağlantı açar; paket kaybeden uzak yolda birkaç bağlantı tekinden çok hızlıdır,
+    dörtten fazlası kazanç getirmez. İlk bağlantı telethon'undur, ötekiler onun anahtarını kullanır ve iş bitince kapanır."""
 
     def __init__(self, client, dc_id: int, count: int):
         self.client, self.dc_id, self.count = client, dc_id, count

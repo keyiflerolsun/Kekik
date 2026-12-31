@@ -1,6 +1,6 @@
 /* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
 
-/* Tek tablolu sayfa: birkaç sütun panel eninde birbirinden kopuyordu */
+/* Tek tablolu sayfa: birkaç sütun panel eninde birbirinden kopardı */
 :root { --kp-ana-en: 1120px; }
 .kp-ust { justify-content: space-between; }
 .kp-marka { flex-shrink: 1; min-width: 0; }

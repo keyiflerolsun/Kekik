@@ -28,8 +28,8 @@
 @media (width >= 68.8125em) { .kp-kahraman .kp-halka { --kp-halka: 140px; } }
 
 /* Bölüm satırları: iki sütun, ad ve nokta solda, değer ve ölçüsü sağda, sapmanın nedeni altında, kesilmeden sarılır. Tek kalan son satır da
-   tek sütun eninde, ızgaranın son hücresi boş kalır. Sütun sayısı listenin kendi eninden: 820'de yarım kartta (~330 px) iki sütunda
-   değer adın üstüne biniyordu */
+   tek sütun eninde, ızgaranın son hücresi boş kalır. Sütun sayısı listenin kendi eninden: yarım kartta iki sütun olsa değer adın
+   üstüne binerdi */
 .kp-bolumler { display: grid; list-style: none; margin: 0; padding: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; container-type: inline-size; }
 .kp-bolum { min-width: 0; border-top: 1px solid var(--kp-cizgi); }
 .kp-bolum:nth-child(-n + 2) { border-top: 0; }
@@ -43,7 +43,7 @@
 :is(a, button).kp-bolum-ic:focus-visible { background: var(--kp-yuzey-2); }
 @media (hover: hover) and (pointer: fine) { :is(a, button).kp-bolum-ic:hover { background: var(--kp-yuzey-2); } }
 .kp-bolum-ad { display: flex; align-items: flex-start; gap: 8px; min-width: 0; overflow-wrap: anywhere; font-size: var(--kp-boy-3); color: var(--kp-metin-2); }
-/* Ad iki satıra kırılınca nokta ilk satırın ortasında: ortalanınca 320'de iki satırın arasında asılı kalıyordu */
+/* Ad iki satıra kırılınca nokta ilk satırın ortasında: ortalansa iki satırın arasında asılı kalırdı */
 .kp-bolum-ad .kp-nokta { margin-top: calc((1lh - 8px) / 2); }
 .kp-bolum-deger { font-size: var(--kp-boy-4); font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kp-bolum-deger small { margin-left: 6px; font-size: var(--kp-boy-2); font-weight: 500; color: var(--kp-metin-3); }
@@ -61,7 +61,7 @@
 @media (width < 43.8125em) {
     .kp-kahraman { padding: 18px; }
     .kp-kahraman-sol { gap: 16px; }
-    /* 96 px: 88'de "%83,3" halkanın iç kenarına ~3 px kalıyordu */
+    /* 96 px: daha küçüğünde ondalıklı yüzde halkanın iç kenarına yapışır */
     .kp-kahraman .kp-halka { --kp-halka: 96px; }
 }
 @media (width < 701px) {

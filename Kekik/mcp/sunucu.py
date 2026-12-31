@@ -32,7 +32,7 @@ REQUIRED        = {"x-required" : True}
 
 
 def operation_id(route) -> str:
-    """FastAPI `generate_unique_id_function`: MCP araç adı. API uçlarında yol ve yöntem (`/api/v1/hisse/{kod}` GET → `hisse_kod_get`),
+    """FastAPI `generate_unique_id_function`: MCP araç adı. API uçlarında yol ve yöntem (`/api/v1/kitap/{kod}` GET → `kitap_kod_get`),
     ötekilerde rota adı ve yol; adlar çakışmaz."""
     method = sorted(route.methods or ["get"])[0].lower()
     api    = API_PREFIX.match(route.path)
@@ -112,7 +112,7 @@ def mount_mcp(app, server: FastMCP, refuse=refuse, body_limit: int = DEFAULT_MAX
     """MCP sunucusunu uygulamanın kendi router'ına `/mcp` yoluyla ekler, alt yola bağlamaz: istek uygulamanın middleware'lerinden
     (istek günlüğü, hız sınırı) geçer. Sunucunun öteki yolları (yetkilendirme, `.well-known`) da eklenir. `refuse(request, status,
     message)`: 405/413 yanıtı. `slash`: `/mcp/` de aynı uç (uygulamanın eğik çizgi yönlendirmesi, 307, bazı istemcilerde POST'u
-    düşürüyordu). Eklenen rotaların adı `mcp:` ile başlar (`mcp:/mcp`): Python işlev adında `:` olmadığından uygulamanın
+    düşürürdü). Eklenen rotaların adı `mcp:` ile başlar (`mcp:/mcp`): Python işlev adında `:` olmadığından uygulamanın
     rotalarıyla karışmaz. Sunucusunu kendi kuran uygulama araç hatasını kendi middleware'iyle (`ToolErrors` gibi) yazar: çatının araç
     hatası satırı günlüğe geçmez."""
     mcp_app = server.http_app(path=PATH, stateless_http=True, json_response=True, transport="http", max_request_body_size=body_limit)

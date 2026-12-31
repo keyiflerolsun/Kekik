@@ -44,9 +44,9 @@ export function altSorun(sayim) {
 //   verinin saati yazılır. "bitti"de çubuk son hâlinde kalır
 // - veriAn: ekrandaki verinin alındığı an (Date.now()), yoksa null; kopukta yaşı yazılır
 // - baglan: "Şimdi bağlan" düğmesinin işi. Uzun kopmada düğme çıkar ve kök kp-kopuk olur (grafikler solar, kabuk.css): kısa kopmada
-//   bütün sayfa nedeni yazılmadan griye dönüyordu
+//   bütün sayfa nedeni yazılmadan griye dönerdi
 // Saat sunucu saatidir. Sayfayla (alt_bolmeler `an`) gelmediyse ilk bağlantıya dek bilinmez, yanlış gün yazılmasın diye tarih boştur.
-// "bağlanıyor…" yalnız bağlantı BEKLE_MS'yi aşınca yazılır: çok sayfalı üründe her geçişte bir an görünüp "canlı"ya dönüyordu
+// "bağlanıyor…" yalnız bağlantı BEKLE_MS'yi aşınca yazılır: çok sayfalı üründe her geçişte bir an görünüp "canlı"ya dönerdi
 export function altBaglanti({ durum, kopukSn = null, veriAn = null, baglan }) {
     if (durum === "bitti") return;
     const uzun = durum === "kopuk" && kopukSn >= UZUN_KOPMA;
@@ -64,7 +64,7 @@ export function altBaglanti({ durum, kopukSn = null, veriAn = null, baglan }) {
     const yazi   = { baglaniyor : "bağlanıyor…", canli : "canlı", kopuk : "koptu", veri : veriAn ? `Veri ${saatBicim.format(new Date(simdi - (Date.now() - veriAn)))}` : "" };
     sinifla(nokta, `kp-nokta ${canli ? "kp-iyi kp-nabiz" : "kp-gri"}`);
     gizle(nokta, veri);
-    // Yaş okunan bölgenin dışında: içindeyken ekran okuyucu her saniye yeniden okuyordu
+    // Yaş okunan bölgenin dışında: içindeyken ekran okuyucu her saniye yeniden okurdu
     const hal = bolme("hal");
     sinifla(hal, `kp-alt-hal${canli ? " kp-renkli kp-iyi" : bekler ? " kp-alt-bekler" : ""}`);
     yaz(hal, yazi[bekler ? "canli" : durum]);

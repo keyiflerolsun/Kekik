@@ -6,8 +6,8 @@ from .depo    import all_files, text, setting, front, vendored
 from .kirilim import WIDTH, breakpoints, off_scale, scale
 import re
 
-# Frontend dosyasının satır sınırı (CSS, JS, şablon): 1.500 satırlık modülde bir bileşenin kuralları dosyanın üç yerine dağılıyordu
-# (koyu tema ve dokunmatik blokları sonda). Python'un 250'si kural başına çok satırlı CSS'te bölümü parçalıyor; bölümler 100–450 satır.
+# Frontend dosyasının satır sınırı (CSS, JS, şablon): çok uzun dosyada bir bileşenin kuralları birkaç yere dağılır
+# (koyu tema ve dokunmatik blokları sonda). Python'un 250'si kural başına çok satırlı CSS'te bölümü parçalar.
 FRONT_LIMIT = 800
 FRONT       = (".css", ".js", ".j2")
 KEBAB       = re.compile(r"_?[a-z0-9]+(-[a-z0-9]+)*")

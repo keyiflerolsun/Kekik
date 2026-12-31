@@ -59,7 +59,7 @@ class Tiny(IsolatedAsyncioTestCase):
             self.assertEqual((await db.tum_uyeler(), await db.kullanici_idleri()), ({}, []))
 
             await db.ekle(5, "@ali", "Ali")
-            # Tek üyede de sözlük döner (eski `ara` tek kayıtta kaydın alanlarını döndürüyordu).
+            # Tek üyede de sözlük döner.
             self.assertEqual(await db.tum_uyeler(), {5 : {"uye_nick" : "@ali", "uye_adi" : "Ali", "komut_say" : 0}})
             await db.ekle(5, "@ali2", "Ali V")
             await db.ekle(6, None, "Veli")

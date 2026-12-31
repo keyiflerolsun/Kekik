@@ -11,8 +11,8 @@ STYLED    = re.compile(r"\sstyle\s*=\s*[\"']")
 SCRIPT    = re.compile(r"<script\b([^>]*)>(.*?)</script\s*>", re.S | re.I)
 DATA      = re.compile(r"type\s*=\s*[\"']application/(ld\+)?json[\"']", re.I)
 # Şablon durumu ham dizeyle karşılaştırmaz, görünüm bayrak ya da hazır alan taşır Kural yalnız Jinja ifadesinde
-# arar ve karşılaştırmanın iki yönünü, `in` listesini ve dizeyle `equalto` sınamasını tanır: alan adına bağlı eski kural (`.state ==`) `key ==`,
-# `"x" in` ve `selectattr(…, "equalto", "x")` biçimlerini görmüyordu. Değişkenle karşılaştırma, var/yok denetimi (`length > 1`) ve dağıtım
+# arar ve karşılaştırmanın iki yönünü, `in` listesini ve dizeyle `equalto` sınamasını tanır: yalnız alan adına bağlı kural (`.state ==`) `key ==`,
+# `"x" in` ve `selectattr(…, "equalto", "x")` biçimlerini görmezdi. Değişkenle karşılaştırma, var/yok denetimi (`length > 1`) ve dağıtım
 # tablosu (`tablo[anahtar]`) serbest.
 STATE     = re.compile(
     r"""(==|!=)\s*["']|["']\s*(==|!=)|\b(not\s+)?in\s*[\[(]\s*["']|["']\s+(not\s+)?in\b"""
@@ -20,7 +20,7 @@ STATE     = re.compile(
 )
 # Dizeyi şablonda bölmek ya da başını sınamak görünüm mantığıdır: parçalar ve bayrak görünümden gelir.
 STRINGS   = re.compile(r"\.(startswith|endswith|split|rsplit|partition|rpartition|find|rfind)\s*\(")
-# İkiden büyük sabit dilim sınırı (`[:5]`) görünümün adlı sabitidir: aynı sayı şablonda ikinci kez ayrı yazılıyordu. İlk öğeyi
+# İkiden büyük sabit dilim sınırı (`[:5]`) görünümün adlı sabitidir: yoksa aynı sayı şablonda ikinci kez ayrı yazılırdı. İlk öğeyi
 # ayıran `[1:]` ve `[:1]` sınır değildir.
 # Döngü başlığındaki sabit liste (`{% for x in ["a", "b"] %}`) karşılaştırma değildir: `in` kuralı başlığın ardından arar.
 LOOP      = re.compile(r"\{%-?\s*for\b.*?\bin\b", re.S)

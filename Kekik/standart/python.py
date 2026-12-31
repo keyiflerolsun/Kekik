@@ -81,6 +81,6 @@ def duplicate_keys():
 
 def hand_thousands():
     """Binlik ayracı elle yazan dosyalar (`:,}` biçiminden sonra virgülü noktaya çeviren `replace`): biçim yalnız
-    `Kekik.konsol.thousands`'tan. Elle yazılan biçim bütün string'e uygulanınca metindeki virgülü de noktaya çeviriyordu
-    ("(dilekçe, karar, not)" metni "(dilekçe. karar. not)" oldu)."""
+    `Kekik.konsol.thousands`'tan. Elle yazılan biçim bütün string'e uygulanınca metindeki virgülü de noktaya çevirirdi
+    ("(elma, armut)" metni "(elma. armut)" olur)."""
     return {path for path in files(".py") if HAND_THOUSANDS.search(text(path))}

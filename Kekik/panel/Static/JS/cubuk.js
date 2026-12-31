@@ -8,7 +8,7 @@ import { kacir, kisaSayi, sayi } from "./bicim.js";
 import { zamanBos } from "./zaman.js";
 
 // Eksenin üstü yuvarlak değer: 1, 1,5, 2, 2,5, 5 × 10^k (en büyük çubuk alanın tepesine yapışmaz, etiket okunur). 1,5 olmadan 12'lik
-// dizi 20'lik eksenin yarısında kalıyordu
+// dizi 20'lik eksenin yarısında kalırdı
 function tavan(n) {
     if (n <= 0) return 1;
     const k = 10 ** Math.floor(Math.log10(n));
@@ -20,7 +20,7 @@ const EN_AZ_PAY = 1.43, EN_AZ_YIGIN = 2.15;
 
 // etiketler: eksendeki kısa kategori adları ("14"); adlar: başlıkta okunan uzun adları ("14.00–15.00", verilmezse etiketler);
 // seriler: [{ ad, degerler, sinif }] (sinif durum ya da seri rengi, varsayılan kp-seri); etiket: grafiğin erişilebilir adı; birim:
-// değerin birimi ("istek"), eksende değil başlıkta yazılır (olukta iki satır oluyordu); ozet: seçimsiz başlık (verilmezse toplam;
+// değerin birimi ("istek"), eksende değil başlıkta yazılır (olukta iki satır olurdu); ozet: seçimsiz başlık (verilmezse toplam;
 // en yoğun kategoriyi ürün kendi diliyle yazar: "en yoğun saat 19.00"); sinir: aşılmaması gereken değer (günlük kota): eksen yuvarlanmaz,
 // sınırda ya da onu aşan en yüksek sütunda biter, sınır her iki hâlde aynı kesikli çizgi ve sayısıyla durur; sinirAdi: çizginin
 // açıklamadaki adı ("günlük sınır"); sondan: etiketler son sütundan geriye

@@ -6,7 +6,7 @@ import { kacir, sayi, ayracli, yolKir } from "./bicim.js";
 
 const sinifli = (taban, ek) => (ek ? `${taban} ${ek}` : taban);
 
-// Kart, tablo ve gösterge kutusu çıktısında " · " ayracı sonraki birime bağlanır (ayracli): darda satır sonunda yetim "·" kalıyordu.
+// Kart, tablo ve gösterge kutusu çıktısında " · " ayracı sonraki birime bağlanır (ayracli): darda satır sonunda yetim "·" kalırdı.
 // Ürün kendi katmanında da uygulayabilir: ikinci uygulama değiştirmez
 export const kart = ({ baslik, sag = "", govde = "", sinif = "" }) => ayracli(
     `<section class="${sinifli("kp-kart", sinif)}"><div class="kp-kart-bas"><h2>${kacir(baslik)}</h2>${sag ? `<span class="kp-sag">${sag}</span>` : ""}</div>${govde}</section>`);
@@ -33,10 +33,10 @@ export const satirlar = (ogeler, { esner = false, sinif : ek = "" } = {}) =>
 // düğmeleri) sağda ve içeriği kadar dar. Geniş ekranda tablo kartı doldurur, artan en sütun aralarına eşit dağılır; ad (ilk sütun) en
 // çok --kp-ad-tavan, yer darsa yalnız genis (metin) sütunları kırılır (tablo.css). Kayıt yokken başlık satırı da çizilmez. Ad ve eylem
 // dışındaki hücre sütun adını data-etiket'te taşır: telefonda satır kartlaşınca değer etiketiyle çift olur, çıplak değer hangi sütunun
-// olduğunu söylemiyordu; değeri kendini anlatan sütun ("84 ms") etiket: false ile etiketsiz kalır
+// olduğunu söylemezdi; değeri kendini anlatan sütun ("84 ms") etiket: false ile etiketsiz kalır
 // siki: telefonda satır sabit iki satırlık kayıt olur (kayıt günlüğü gibi uzun listeler): üstte alt olmayan sütunlar (durum, ad üç
 // noktayla tek satır, sağda sayı), altında { alt : true } sütunlar "·" ayraçla sönük tek satır, eylem sağda iki satırın ortasında.
-// Etiketli çift kartı elli kayıtta ekranlarca sürüyordu. Boş alt hücre ("" ya da "—") data-bos taşır, telefonda çizilmez
+// Etiketli çift kartı elli kayıtta ekranlarca sürerdi. Boş alt hücre ("" ya da "—") data-bos taşır, telefonda çizilmez
 // ikili: az sütunlu tablo geniş kapta iki eşit yarıda (sütun payı ürünün --kp-ikili'si); başlık ikinci yarı için yinelenir, ekran
 // okuyucu ilkini okur. En çok 12 sütun (tablo.css [data-sutun])
 export function tablo({ sutunlar, satirlar : satirVeri, bos = "Kayıt yok", siki = false, ikili = false }) {
@@ -67,7 +67,7 @@ export function satirTik(kap) {
 }
 
 // Sıkı ad ızgarası sütun sırasıyla okunur (yukarıdan aşağı, sonra sağa); sütunları CSS çok sütunu kabın genişliğinden kurar ve
-// dengeler (liste.css). Sütun sayısı ekrandan alınınca 1920'de 1600 px kartta 3 sütun arası ~400 px boş kalıyordu. hucreler:
+// dengeler (liste.css). Sütun sayısı ekrandan alınınca geniş kartta sütunların arası boş kalırdı. hucreler:
 // hücre HTML dizisi; hücre sık ad (kp-sik-hucre) ya da satır (kp-satir) olabilir; sütun eni --kp-sik-en ile
 export const sikIzgara = (hucreler, sinif = "") => `<div class="${sinifli("kp-sik-izgara", sinif)}">${hucreler.join("")}</div>`;
 
@@ -79,7 +79,7 @@ export const iskeletKart = (baslik, sinif = "", n = 4, { esner = false } = {}) =
 
 // Dağılım şeridi: parçaların toplamdaki payı tek yığılmış şeritte, altında noktalı açıklama ("26 geride · 2 sabit"). Parça durum
 // sınıfı taşıyorsa o renkte (Sorunlar'daki satırın karşılığı), taşımıyorsa nötr; sayısı 0 olan parça çizilmez. Durum sayıları
-// düz metin satırında zayıf okunuyordu
+// düz metin satırında zayıf okunurdu
 export function dagilim(parcalar) {
     const dolu = parcalar.filter((p) => p.sayi > 0);
     if (!dolu.length) return "";

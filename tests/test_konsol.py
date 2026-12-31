@@ -228,7 +228,7 @@ class Konsol(unittest.TestCase):
         self.assertEqual((row["url"], row["sure_sn"], row["veri"]), ("https://example.com/ara?q=kira", 0.123, "{'q': 'kira'}"))
 
     def test_istek_alanlari_esdeger(self):
-        # Aynı çağrının jsonl alanları eski ayrıştırmayla birebir: GET parametresiz, parametreli, 4xx, 5xx + hata, istek kimlikli, konumsuz.
+        # Aynı çağrının jsonl alanları: GET parametresiz, parametreli, 4xx, 5xx + hata, istek kimlikli, konumsuz.
         code  = "from Kekik.konsol import request_text\nimport json\nfor case in [" + ", ".join(case for case, _ in CASES) + "]:\n"
         code += "    print(json.dumps(request_text(**case).fields, ensure_ascii=False))"
         with TemporaryDirectory() as folder:
@@ -238,7 +238,7 @@ class Konsol(unittest.TestCase):
         self.assertEqual([json.loads(line) for line in done.stdout.splitlines()], [fields for _, fields in CASES])
 
     def test_metin_govdesi(self):
-        # Gövde sözlük değilse (ham metin) tek değer yazılır; eski ayrıştırma boş cihazlı bu satırda bütün alanları kaybediyordu.
+        # Gövde sözlük değilse (ham metin) tek değer yazılır; cihaz boşken de öteki alanlar kaybolmaz.
         with TemporaryDirectory() as folder:
             done = run("from Kekik.konsol import request_text\nprint(request_text('/a', 'GET', 500, 1, '192.0.2.7', '', 'ham gövde').fields)", folder)
 

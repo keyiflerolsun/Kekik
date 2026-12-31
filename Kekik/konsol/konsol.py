@@ -92,7 +92,7 @@ class Konsol(Console):
     def show(self, view, request=False, when=None, note=None):
         """Terminal görünümü (`log` ve kayıttan yeniden çizen `python -m Kekik.konsol` ortak yolu): soluk mavi zaman damgası, ardından metin.
         İstek bloğu öteki satırlardan boş satırla ayrılır: istekten önce ve istekten sonraki ilk olaydan önce. Boş satır metinle tek
-        yazımda çıkar: ayrı yazılınca aynı terminale yazan süreçlerin satırları araya giriyordu. İstek ayrıntıları kendi
+        yazımda çıkar: ayrı yazılınca aynı terminale yazan süreçlerin satırları araya girerdi. İstek ayrıntıları kendi
         girintisini (`  │`) taşır; olayın devam satırları damga genişliğinde girintilidir. `note` sağ kenara yaslanır (`SagKenar`)."""
         blank, self.request = request or self.request, request
         with self:  # rich tamponu: içindeki yazımlar çıkışta birlikte basılır.

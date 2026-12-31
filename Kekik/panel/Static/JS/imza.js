@@ -8,8 +8,8 @@ const [TURUNCU, KOYU, SOLUK] = ["#EF7F1A", "#2B2A29", "#968e84"];
 // ad: ürünün adı; satirlar: altına soluk yazılan satırlar (sürüm, iletişim adresi: kit adres seçmez, ürün verir)
 export function konsolImzasi({ ad = "Kekik", satirlar = [] } = {}) {
     const yazi  = getComputedStyle(document.documentElement).getPropertyValue("--kp-yazi").trim() || "system-ui, sans-serif";
-    // Parçalar aynı yazı boyunda: konsol satır içi kutuları taban çizgisine hizalar, küçük yazılı parça 1 px aşağı kayıyordu.
-    // nowrap: dar konsolda iki parça arasından alt satıra kırılıyordu
+    // Parçalar aynı yazı boyunda: konsol satır içi kutuları taban çizgisine hizalar, küçük yazılı parça 1 px aşağı kayardı.
+    // nowrap: dar konsolda iki parça arasından alt satıra kırılırdı
     const kutu  = `font-family: ${yazi}; font-size: 14px; line-height: 20px; white-space: nowrap; padding: 7px 14px; border: 1px solid ${TURUNCU};`;
     console.log(
         `%c🌿 ${ad}%c@keyiflerolsun`,

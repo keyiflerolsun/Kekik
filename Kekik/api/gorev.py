@@ -185,7 +185,7 @@ def scheduler_lock(redis, ttl_seconds: int, scope: str):
     """Zamanlanmış görev bütün işçilerde aynı dönemde bir kez koşar: Redis SET NX kilidini alan işçi koşar, ötekiler atlar (None).
     `scope` kilidin sahibidir (uygulama adı): aynı Redis'i paylaşan uygulamaların aynı adlı görevleri birbirinin kilidini almaz.
     Kilit başarıda dönem (`ttl_seconds`, görevin aralığı) boyunca tutulur: işçilerin zamanlayıcıları farklı anlarda tetiklenir, erken
-    bırakılan kilidi geç tetiklenen işçi yeniden alıp görevi ikinci kez koşuyordu. Hata ya da iptal (kapanış) olursa kilit bırakılır,
+    bırakılan kilidi geç tetiklenen işçi yeniden alıp görevi ikinci kez koşardı. Hata ya da iptal (kapanış) olursa kilit bırakılır,
     sonraki tetik yeniden dener."""
     def decorator(func):
         @functools.wraps(func)

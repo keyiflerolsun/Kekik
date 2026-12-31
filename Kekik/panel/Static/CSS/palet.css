@@ -53,7 +53,7 @@
 @media (pointer: coarse) {
     .kp-palet-ac { position: relative; }
     .kp-palet-ac::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; }
-    /* Alt yazısı olmayan satır 35 px'e iniyordu; satırlar bitişik, görünmez katman komşusuna binerdi */
+    /* Alt yazısı olmayan satır 35 px'e inerdi; satırlar bitişik olduğundan görünmez katman komşusuna biner, yükseklik satırın kendisine verilir */
     .kp-palet-satir { min-height: 44px; }
 }
 

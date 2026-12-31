@@ -22,7 +22,7 @@
 .kp-egri-uclar.kp-uc-donemsiz .kp-egri-uc-donem, .kp-egri-uclar.kp-uc-sayi .kp-egri-uc-birim { display: none; }
 .kp-egri-uclar.kp-imlecli > * { display: none; }
 .kp-egri-uclar.kp-imlecli::before { content: attr(data-imlec); color: var(--kp-metin); }
-/* Sabit seride uç etiketi yok: boş satır yer tutunca çizgi kartın tabanına inmiyordu. Satır sıfır boyda kalır, imleç okuması kart
+/* Sabit seride uç etiketi yok: boş satır yer tutunca çizgi kartın tabanına inmezdi. Satır sıfır boyda kalır, imleç okuması kart
    dolgusuna taşar; yükseklik değişmediğinden imleçte eğri kaymaz */
 .kp-egri-uclar:empty { height: 0; overflow: visible; }
 /* Satır içi eğilim: nötr ince çizgi; durum sınıfında durum renginde */

@@ -7,7 +7,7 @@ import { kacir } from "./bicim.js";
 const EN_COK = 3;
 let kap = null;
 
-// Açık pencerenin gerisi etkisizdir: bildirim örtünün altında kalıp okunmuyor, düğmesi çalışmıyordu. Kap en üstteki pencerenin içine
+// Açık pencerenin gerisi etkisizdir: bildirim örtünün altında kalsa okunmaz, düğmesi çalışmazdı. Kap en üstteki pencerenin içine
 // girer, pencere kapanınca sayfaya döner
 function yerlestir() {
     const yer = [...document.querySelectorAll("dialog:modal")].at(-1) ?? document.body;

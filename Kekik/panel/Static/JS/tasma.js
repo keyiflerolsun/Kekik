@@ -1,7 +1,7 @@
 // Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 // === Kayan kutunun kaydırılabilen kenarı solar: yatayda kp-sol-tasma / kp-sag-tasma (kabuk.css .kp-yatay-solma, sekme şeridi,
 // günlüğün kutu çizimli satırları), dikeyde kp-ust-tasma / kp-alt-tasma (.kp-dikey-solma, komut paleti listesi). Kenar ipucusuz
-// kesilince içeriğin sürdüğü okunmuyordu (390'da günlük kutusu "kull" diye, paletin son öğesi dip şeridinde yarım bitiyordu).
+// kesilince içeriğin sürdüğü okunmaz.
 // Kaydırmada ve pencere boyunda yeniden okunur; ürün içerik değişince yeniden çağırır ===
 
 const tasmaOku = (kutu) => {
@@ -10,8 +10,8 @@ const tasmaOku = (kutu) => {
     kutu.classList.toggle("kp-ust-tasma", kutu.scrollTop > 0.5);
     kutu.classList.toggle("kp-alt-tasma", kutu.scrollTop + kutu.clientHeight < kutu.scrollHeight - 1);
 };
-// Klavyeyle gelinen öğe bütünüyle görünür: tarayıcı bir ucu görünen öğeyi odaklarken kutuyu kaydırmıyor, 390'da süzgeç çipinin 40-50 px'i
-// dışarıda kalıyordu. Yalnız klavye odağında (:focus-visible): basarken kayan şerit dokunulan öğeyi parmağın altından çekerdi
+// Klavyeyle gelinen öğe bütünüyle görünür: tarayıcı bir ucu görünen öğeyi odaklarken kutuyu kaydırmaz, dar ekranda çipin bir kısmı
+// dışarıda kalırdı. Yalnız klavye odağında (:focus-visible): basarken kayan şerit dokunulan öğeyi parmağın altından çekerdi
 const odagiGoster = ({ target }) => { if (target.matches(":focus-visible")) target.scrollIntoView({ block : "nearest", inline : "nearest" }); };
 // Pencere boyu dinleyicisi ilk izlenen kutuyla kurulur: modül içe aktarılınca yan etki yok (palet araması DOM'suz da yüklenir)
 let boyIzleniyor = false;

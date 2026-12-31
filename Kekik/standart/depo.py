@@ -56,8 +56,8 @@ def tracked(repo):
 
 @cached
 def all_files():
-    """İzlenen dosyalar. Disk yürüyüşü derleme çıktısını da (karma adlı woff2, `.min`) denetliyordu:
-    derlenen her ağaçta `file-name` düşüyordu. İzlenmeyen dosya, öteki worktree ve önbellek böylece girmez; diskte
+    """İzlenen dosyalar. Disk yürüyüşü derleme çıktısını da (karma adlı woff2, `.min`) denetlerdi:
+    derlenen her ağaçta `file-name` düşerdi. İzlenmeyen dosya, öteki worktree ve önbellek böylece girmez; diskte
     olmayan (silinmiş, henüz commit'lenmemiş) dosya atlanır."""
     return tuple(sorted(tracked(root())))
 
@@ -136,7 +136,7 @@ def tree(path):
 @cached
 def nodes(path):
     """Ağacın düğümleri türüne göre, tek yürüyüşte; `inside` fonksiyon gövdesindeki import'lardır. İfade bağlamı (`ctx`)
-    yürünmez: depodaki düğümlerin %28'idir, hiçbir denetim okumaz."""
+    yürünmez: hiçbir denetim okumaz, ağacın büyük bir payıdır."""
     index, inside, stack = defaultdict(list), [], [(tree(path), False)]
     while stack:
         node, nested = stack.pop()

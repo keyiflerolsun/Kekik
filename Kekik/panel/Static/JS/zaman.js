@@ -24,11 +24,11 @@ function saatIzgarasi(t0, t1) {
 const imlecler = new Map();  // grup -> imlecin zamanı; aynı grubun grafikleri eş zamanlı gezer, yeniden çizimde imleç kalır
 let sayac      = 0;
 
-// Eksen negatif olmayan veride sıfırdan başlar (aynı figürde RAM %20'den, CPU %0'dan başlayınca seriler kıyaslanmıyordu; sayıda da
+// Eksen negatif olmayan veride sıfırdan başlar (aynı figürde RAM %20'den, CPU %0'dan başlayınca seriler kıyaslanmazdı; sayıda da
 // taban değeri olduğundan büyük okutur), üstü en büyük + %10 pay, yuvarlak adıma; yüzde 0–100 içinde, adımı en az 1 puan. Eşik ölçeğe yalnız
 // yakınsa girer: eşikle genişleyen eksende verinin aralığı çizim boyunun en az ESIK_ORAN'ını kaplamalı (%64,7–65,2 arasında gezen
-// seride %80 eşiği çizgiyi düzleştiriyordu). Eşik etiketi çizim alanının dışında, başlık satırında; ölçek dışı eşiğin çizgisi
-// yok, etiket yönü okla söyler (alanın içindeki etiket ve zemini veriyi örtüyordu)
+// seride %80 eşiği çizgiyi düzleştirirdi). Eşik etiketi çizim alanının dışında, başlık satırında; ölçek dışı eşiğin çizgisi
+// yok, etiket yönü okla söyler (alanın içindeki etiket ve zemini veriyi örterdi)
 const ESIK_ORAN = 0.4;
 const esikYakin = (esik, a, b, yuzde) =>
     esik != null && Math.max(b - a, yuzde ? 1 : Math.abs(b) * 0.05 || 1) / (Math.max(b, esik) - Math.min(a, esik) || 1) >= ESIK_ORAN;
@@ -43,9 +43,9 @@ function olcek(degerler, yuzde, esik) {
     return [Math.floor(a / adim) * adim, Math.ceil(b / adim) * adim];
 }
 
-// Kardeş grafiklerin ortak ekseni (yan yana node'lar, PBS depoları): aynı adlı serinin bütün grafiklerdeki değerleri ve her
+// Kardeş grafiklerin ortak ekseni (yan yana sunucular, depolar): aynı adlı serinin bütün grafiklerdeki değerleri ve her
 // grafiğin kendi verisine yakın eşiği tek eksende. Dönen { ad: [alt, üst] } her grafiğin serisine olcek olarak verilir; her
-// grafik kendi verisine oturunca %5 CPU ile %50 CPU aynı yükseklikte çiziliyor, kardeşler kıyaslanamıyordu
+// grafik kendi verisine oturunca %5 CPU ile %50 CPU aynı yükseklikte çizilir, kardeşler kıyaslanamazdı
 export function ortakOlcek(grafikler) {
     const kume = new Map();
     for (const s of grafikler.flat()) {
@@ -60,10 +60,10 @@ export function ortakOlcek(grafikler) {
 }
 
 const yaz    = (s, d) => (s.yuzde ? `%${Math.round(d)}` : `${olcuSayi(d)}${s.birim ? ` ${s.birim}` : ""}`);
-// Eksende yalnız sayı: birim başlıktaki değerde yazılı, 50 px olukta "MB/sn" ikinci satıra iniyordu
+// Eksende yalnız sayı: birim başlıktaki değerde yazılı, 50 px olukta "MB/sn" ikinci satıra inerdi
 const eksen  = (s, d) => (s.yuzde ? `%${Math.round(d)}` : kisaSayi(d));
 // Eşik etiketi şerit boyunun bu oranından yakınsa uç etiketiyle çakışır: uç etiketi (11 px) ve çizgisine ortalı eşik etiketinin
-// yarısı, 1 px arayla 40 px'lik şeritte 17,5 px (0,3'te "12,5" ile "8" 390 px'te üst üste biniyordu)
+// yarısı, 1 px arayla 40 px'lik şeritte 17,5 px
 const ESIK_CAKISMA = 0.44;
 // Tepe şimdiki değere eşitse yazı yok: başlık aynı değeri zaten yazar
 const tepeYazi = (s, tepe) => (yaz(s, tepe) === yaz(s, s.nokta.at(-1)[1]) ? "" : `en yüksek ${yaz(s, tepe)}`);
@@ -72,10 +72,10 @@ const yakin  = (liste, t) => liste.reduce((e, n) => (Math.abs(n[0] - t) < Math.a
 
 function farkMetni(m, s, d, t) {
     if (!m.karsi || !s.onc.length) return "";
-    // Fark gösterilen basamakta: yüzde tam puan, öteki iki ondalık (yük 0,8 → 1,2 tam sayıda "aynı" çıkıyordu)
+    // Fark gösterilen basamakta: yüzde tam puan, öteki iki ondalık (yük 0,8 → 1,2 tam sayıda "aynı" çıkardı)
     const o = yakin(s.onc, t)[1], f = s.yuzde ? Math.round(d - o) : +(d - o).toFixed(2), [ad, ile] = m.karsi;
     if (!f) return `${ile} aynı`;
-    // Birim değerin yanında yazılı; farkta tekrar edince ("−11,99 MB/sn · dün 12,32 MB/sn") telefonda şerit üç satıra çıkıyordu
+    // Birim değerin yanında yazılı; farkta tekrar edince ("−11,99 MB/sn · dün 12,32 MB/sn") telefonda şerit üç satıra çıkardı
     if (s.yuzde) return `${f > 0 ? "+" : "−"}${sayi(Math.abs(f))} puan · ${ad} ${yaz(s, o)}`;
     return `${f > 0 ? "+" : "−"}${olcuSayi(Math.abs(f))} · ${ad} ${olcuSayi(o)}`;
 }
@@ -89,7 +89,7 @@ export function parcalar(nokta) {
 // Tek noktalı parça sıfır boylu çizgidir: yuvarlak uçla nokta olarak görünür (boşluktan sonraki "şimdi" ölçümü kaybolmaz)
 const parcaYolu = (p, x, y) => p.map(([t, v], i) => `${i ? "L" : "M"}${x(t).toFixed(1)},${y(v).toFixed(1)}`).join("") + (p.length === 1 ? "h0" : "");
 const yol = (nokta, x, y) => parcalar(nokta).map((p) => parcaYolu(p, x, y)).join("");
-// Dolgu her parçanın altında ayrı kapanır: tek yol boşluğu köprüleyip çizginin bittiği yerden öteye uzanıyordu
+// Dolgu her parçanın altında ayrı kapanır: tek yol boşluğu köprüleyip çizginin bittiği yerden öteye uzanırdı
 const dolgu = (nokta, x, y, boy) => parcalar(nokta).filter((p) => p.length > 1)
     .map((p) => `${parcaYolu(p, x, y)}L${x(p.at(-1)[0]).toFixed(1)},${boy}L${x(p[0][0]).toFixed(1)},${boy}Z`).join("");
 
@@ -105,7 +105,7 @@ export const zamanBos = (metin, mini) => `<div class="kp-zg-bos${mini ? " kp-min
 // satır içi küçük eğride verilmez); gecikme: kaynağın olağan yayın gecikmesi (sn); son ölçüm bu süre de geçmeden bayat sayılmaz;
 // dolarNotu: az ölçümde altta "dolar" notu (başlığı birikmeyi zaten söyleyen çağıran kapatır). Eşik çizgisi ve etiketi serinin
 // durumuyla (sinif) renklenir: renk kuralın tetiklendiğini (süre koşulu dahil) söyler, penceredeki anlık tepe değil
-// (günlük verisi birkaç gün geriden gelen kaynakta her gün bayat uyarısı çıkıyordu)
+// (günlük verisi birkaç gün geriden gelen kaynakta her gün bayat uyarısı çıkardı)
 export function zamanGrafigi(seriler, { karsi = null, grup = "", etiket = "", mini = false, ozet = false, gecikme = 0, dolarNotu = true } = {}) {
     const ana = seriler[0]?.nokta || [];
     if (!ana.length) return zamanBos("Bu aralıkta ölçüm yok.", mini);
@@ -141,8 +141,8 @@ export function zamanGrafigi(seriler, { karsi = null, grup = "", etiket = "", mi
         const asim = !esik || tepe[1] < s.esik ? "" : `<clipPath id="${id}-a${i}"><rect x="0" y="-${BOY}" width="${EN}" height="${(y(s.esik) + BOY + 1).toFixed(1)}"/></clipPath>
             <path class="kp-zg-asim" clip-path="url(#${id}-a${i})" d="${c}"/>`;
         // Çizilen eşik eksende kendi değeriyle etiketlenir (süre koşulu ipucunda); başlıkta yalnız ölçeğin dışındaki eşik (↑/↓) yazılır.
-        // Etiketsiz kesik çizgi üst ızgara çizgisiyle aynı okunuyordu (%95 eşik %100 çizgisine yapışık), başlıktaki "eşik %80 · 10 dk"
-        // her şeritte yineleniyordu. Eşik etiketi uç etiketine çakışırsa uç etiketi kalkar
+        // Etiketsiz kesik çizgi üst ızgara çizgisiyle aynı okunurdu (%95 eşik %100 çizgisine yapışık), başlıktaki "eşik %80 · 10 dk"
+        // her şeritte yinelenirdi. Eşik etiketi uç etiketine çakışırsa uç etiketi kalkar
         // Tepe yalnız sapan seride: tamam hâlde her şeritte "en yüksek …" yazı kalabalığıydı, değer eksende ve ipucunda okunur
         const ust  = [esikSinif ? tepeYazi(s, tepe[1]) : "", s.esik == null || esik ? "" : `<span class="kp-zg-esik${esikSinif}">eşik ${esikYazi}${yon}</span>`].filter(Boolean).join(" · ");
         const ey   = esik ? y(s.esik) / BOY : null;
@@ -151,8 +151,8 @@ export function zamanGrafigi(seriler, { karsi = null, grup = "", etiket = "", mi
         const ileri = tahmin ? `<line class="kp-zg-tahmin" x1="${x(sn[0]).toFixed(1)}" y1="${y(sn[1]).toFixed(1)}" x2="${EN}" y2="${y(tahmin[1]).toFixed(1)}"/>` : "";
         const svg  = `<svg viewBox="0 0 ${EN} ${BOY}" preserveAspectRatio="none" aria-hidden="true">${mini ? "" : `<line class="kp-zg-izgara" x1="0" x2="${EN}" y1="0.5" y2="0.5"/><line class="kp-zg-izgara" x1="0" x2="${EN}" y1="${BOY - 0.5}" y2="${BOY - 0.5}"/>`}
             ${esik}${onc}${a === 0 ? `<path class="kp-zg-dolgu" d="${dolgu(s.nokta, x, y, BOY)}"/>` : ""}<path class="kp-zg-cizgi" d="${c}"/>${asim}${ileri}</svg>`;
-        // Başlık değeri ilk HTML'de son ölçümle yazılır (imleç sonra ciz ile): boş başlıklı ilk çizim kartı 8 px kısa tutuyor, panelin
-        // sığdırması o boyla ölçüp bir kare sonra düzeltiyordu (her akış güncellemesinde titreme)
+        // Başlık değeri ilk HTML'de son ölçümle yazılır (imleç sonra ciz ile): boş başlıklı ilk çizim kartı 8 px kısa tutar, sığdırma
+        // o boyla ölçüp bir kare sonra düzeltir, kart titrerdi
         if (mini) return `<div class="kp-zg-serit ${s.sinif || "kp-seri"}"><div class="kp-zg-alan">${svg}<span class="kp-zg-uc" style="${yz(...sn)}"></span></div></div>`;
         return `<div class="kp-zg-serit ${s.sinif || "kp-seri"}" data-i="${i}">
             <div class="kp-zg-bas"><span>${kacir(s.ad)}</span><strong data-deger>${yaz(s, sn[1])}</strong><small data-fark>${farkMetni(m, s, sn[1], sn[0])}</small>
@@ -216,8 +216,8 @@ function ciz(fig, t) {
         fig.querySelector(".kp-zg-canli").textContent = `${cip.textContent}: ${canli.join(", ")}`;
     }
     // Çipin, son etiketin ya da görünen bir önceki etiketin altında kalan eksen etiketi gizlenir: çakışma gerçek kutularla, 6 px
-    // payla. Son etiket tarih olunca ("14 Ara") yarım aralık eşiği dar grafikte yetmiyor, önceki etiketle bitişiyordu; 320'de
-    // komşu gün etiketleri ("13 Ara" "14 Ara") birbirine biniyordu
+    // payla. Son etiket tarih olunca ("14 Ara") yarım aralık eşiği dar grafikte yetmez, önceki etiketle bitişirdi; 320'de
+    // komşu gün etiketleri ("13 Ara" "14 Ara") birbirine binerdi
     const c   = n0 && cip.getBoundingClientRect();
     const son = fig.querySelector(".kp-zg-x .kp-son")?.getBoundingClientRect();
     const ust = (r, k) => k && r.right + 6 > k.left && r.left - 6 < k.right;
@@ -285,8 +285,8 @@ export function zamanBaglan() {
 }
 
 // Yükleniyor: gerçek grafiğin kalıbı; şerit adı gerçek, değerin yerinde tek yer tutucu, çizim alanı düz yüzey ve taban çizgisi.
-// Her etiket taklit edilmez (onlarca kırık parça bozuk arayüz gibi okunuyordu). Yükseklikler gerçek grafiğinkiyle aynı: boş
-// "en yüksek" yeri dar kapta gerçeği gibi alt satıra iner (yoksa telefonda şerit başına 16 px kısa kalıp sayfayı kaydırıyordu)
+// Her etiket taklit edilmez (onlarca kırık parça bozuk arayüz gibi okunurdu). Yükseklikler gerçek grafiğinkiyle aynı: boş
+// "en yüksek" yeri dar kapta gerçeği gibi alt satıra iner (yoksa telefonda şerit kısa kalıp sayfayı kaydırırdı)
 const ip = (sinif = "") => `<i class="kp-isk-parca${sinif ? ` ${sinif}` : ""}"></i>`;
 export const zamanIskelet = (adlar, mini = false) => `<figure class="kp-zg kp-iskelet${mini ? " kp-mini" : ""}" aria-busy="true" aria-label="Geçmiş yükleniyor" style="--kp-zg-boy:${SERIT_BOY(adlar.length)}px">${adlar.map((a) => `<div class="kp-zg-serit">
     ${mini ? "" : `<div class="kp-zg-bas"><span>${kacir(a)}</span><strong>${ip("kp-zg-isk-deger")}</strong><small class="kp-zg-tepe-yazi" aria-hidden="true">\u00a0</small></div>`}

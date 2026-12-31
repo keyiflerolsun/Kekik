@@ -17,9 +17,9 @@ html { scroll-padding-bottom: calc(var(--kp-alt-yukseklik) + 8px); }
     font: var(--kp-boy-2) var(--kp-mono); letter-spacing: 0.1em; color: var(--kp-alt-zemin); background: var(--kp-vurgu); border: 0;
     padding-right: 22px; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
 }
-/* Sığmayan bölme yarım kesilmez, bütün düşer: bölmeler sarar, sarılan satır çubuğun boyu dışında gizli kalır (820'de son ölçü "22 sa
-   ön…" diye kesiliyordu). Sondaki önce düşer. Yer önce sorun sayısının, kalanı ölçülerin. Kap çizgisiz ve dolgusuz: ayraç ve dolgu
-   her parçada, kabın kendi çizgisi boşken yalnız bir çizgi bırakıyordu */
+/* Sığmayan bölme yarım kesilmez, bütün düşer: bölmeler sarar, sarılan satır çubuğun boyu dışında gizli kalır.
+   Sondaki önce düşer. Yer önce sorun sayısının, kalanı ölçülerin. Kap çizgisiz ve dolgusuz: ayraç ve dolgu
+   her parçada, kabın kendi çizgisi boşken yalnız bir çizgi bırakırdı */
 .kp-alt > :is(.kp-alt-olcu, .kp-alt-sorun) { flex-wrap: wrap; min-width: 0; height: var(--kp-alt-yukseklik); overflow: hidden; padding: 0; border: 0; }
 .kp-alt > .kp-alt-olcu { flex: 1 1 0; }
 .kp-alt > .kp-alt-sorun { gap: 0; }

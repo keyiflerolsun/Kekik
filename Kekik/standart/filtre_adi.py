@@ -8,8 +8,7 @@ from .varlik import owned
 from .depo   import text
 import re
 
-# Liste taraması (AdGuard Turkish, EasyList, EasyPrivacy, Fanboy Annoyance/Social, uBO listeleri, Brave Specific): kodda gerçek
-# çakışma yalnız `footer-links`ti (alt bilgi bağlantıları Brave'de görünmüyordu, ad `footer-group` oldu). Ötekiler aynı
+# Liste taraması (AdGuard Turkish, EasyList, EasyPrivacy, Fanboy Annoyance/Social, uBO listeleri, Brave Specific): bu
 # listelerde tek başına kural olan, bileşen adı olarak seçilmeye yakın adlar.
 BLOCKED = {
     "footer-links"  : "AdGuard Turkish 2.0.69.61, ##.footer-links",

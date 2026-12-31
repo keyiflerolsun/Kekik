@@ -6,7 +6,7 @@
 .kp-perde { position: fixed; inset: 0; z-index: 20; background: hsl(20 10% 4% / 0.28); animation: kp-belir 180ms ease-out; }
 
 .kp-cekmece {
-    /* clip: odak ya da kaydırma isteği kabın kendisini kaydırıp başı ekrandan itemez (hidden kaydırılabilir kalıyordu) */
+    /* clip: odak ya da kaydırma isteği kabın kendisini kaydırıp başı ekrandan itemez (hidden kaydırılabilir kalırdı) */
     position: fixed; z-index: 21; display: flex; overflow: clip;
     background: var(--kp-yuzey); border: 0 solid var(--kp-cizgi);
     box-shadow: -18px 0 48px -28px #000;
@@ -76,13 +76,13 @@
 .kp-c-hata .kp-ikincil { margin-top: 4px; }
 
 @media (width >= 64em) {
-    /* Tek genişlik: kayıt türüne göre değişince gezinirken panelin kenarı zıplıyordu; uzun satır (günlük) kendi içinde kayar */
+    /* Tek genişlik: kayıt türüne göre değişince gezinirken panelin kenarı zıplardı; uzun satır (günlük) kendi içinde kayar */
     .kp-cekmece { top: 0; right: 0; bottom: 0; width: clamp(560px, 42vw, 640px); border-left-width: 1px; }
     .kp-cekmece:not(.kp-acik) { transform: translateX(100%); }
 }
 
 @media (width < 64em) {
-    /* İçerik boyunda: yarım boyla açılan sayfada içerik sığmıyor, her açılışta yukarı çekmek gerekiyordu; uzun içerik gövdede kayar */
+    /* İçerik boyunda: yarım boyla açılsa içerik sığmaz, her açılışta yukarı çekmek gerekirdi; uzun içerik gövdede kayar */
     .kp-cekmece { left: 0; right: 0; bottom: 0; max-height: 92dvh; border-top-width: 1px; border-radius: var(--kp-r-5) var(--kp-r-5) 0 0; box-shadow: 0 -20px 50px -20px #000; }
     .kp-cekmece:not(.kp-acik) { transform: translateY(100%); }
     .kp-c-bas { position: relative; padding-top: 22px; touch-action: none; }
@@ -125,7 +125,7 @@
     .kp-c-eylem-bas > * > i { font-size: var(--kp-boy-4); }
 }
 
-/* Kısayol ipucu yalnız fareli cihazda: dokunmatik tablette (820) klavye yokken "← → gez · Esc kapat" yazıyordu. Kısayolsuz
+/* Kısayol ipucu yalnız fareli cihazda: dokunmatik tablette (820) klavye yoktur. Kısayolsuz
    dip boşsa hiç çizilmez */
 @media not ((hover: hover) and (pointer: fine)) {
     .kp-c-dip span:last-child { display: none; }

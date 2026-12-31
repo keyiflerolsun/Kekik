@@ -8,7 +8,7 @@ import { suzgec as cipler } from "./suzgec.js";
 
 const kritikMi = (s) => s.seviye === "kritik";
 
-// Seviye simgesi: kritik daire, uyarı üçgen, gri (bilgi) i harfli daire; metin "!" / "▲" yazı tipine göre kayıyordu. Simge sınıfı tam yazılır: ürünün yerel
+// Seviye simgesi: kritik daire, uyarı üçgen, gri (bilgi) i harfli daire; metin "!" / "▲" yazı tipine göre kayardı. Simge sınıfı tam yazılır: ürünün yerel
 // alt kümesi kaynaktaki adları tarar
 const SIMGE = { kritik : ["Kritik", "fa-circle-exclamation"], uyari : ["Uyarı", "fa-triangle-exclamation"], gri : ["Bilgi", "fa-circle-info"] };
 export const sorunSimgesi = (seviye) => {
@@ -16,7 +16,7 @@ export const sorunSimgesi = (seviye) => {
     return `<span class="kp-sorun-simge" role="img" aria-label="${ad}" title="${ad}"><i class="fa-solid ${simge}" aria-hidden="true"></i></span>`;
 };
 
-// Yaş mesajın altında, alt metinle aynı satırda: kendi sütunundayken geniş kartta mesajdan 1.840 px uzağa düşüyordu. Başlıkta
+// Yaş mesajın altında, alt metinle aynı satırda: kendi sütunundayken geniş kartta mesajdan uzağa düşerdi. Başlıkta
 // ortaksa satırda yazılmaz; açılış saati yaşın ipucunda
 function sorunSatiri(s, ortakYas) {
     const yas = s.basladi ? once(s.basladi) : "";
@@ -31,7 +31,7 @@ function sorunSatiri(s, ortakYas) {
     return `<li class="kp-sorun ${s.susturuldu ? "kp-gri kp-susturuldu" : sinif(s.seviye)}" data-seviye="${kacir(s.seviye)}"${s.nitelik ? ` ${s.nitelik}` : ""}>${satir}</li>`;
 }
 
-// Sorunsuz hâl başlığın sağında tek satır (gövdedeki tek cümle tam genişlikte boş bant çiziyordu). bos.tur: iyi (yeşil nokta ve
+// Sorunsuz hâl başlığın sağında tek satır (gövdedeki tek cümle tam genişlikte boş bant çizerdi). bos.tur: iyi (yeşil nokta ve
 // metin), gri (sorun doğrulanıyor: nokta ve metin), olculuyor (gri rozet, nedeni ipucunda), yukleniyor (iskelet sayılır)
 const BOS = {
     iyi        : (b) => `<span class="kp-sag kp-sorun-yok kp-iyi"><span class="kp-nokta"></span>${kacir(b.metin)}</span>`,
@@ -47,7 +47,7 @@ export function sorunKarti(satirlar, { secili = "hepsi", bos = { tur : "iyi", me
     const acik    = satirlar.filter((s) => !s.susturuldu);
     const sus     = satirlar.length - acik.length;
     const kritik  = acik.filter(kritikMi).length;
-    // Süzgeç yalnız birden çok grup varken: tek grupta "Hepsi N" ile "Uyarı N" aynı sayıyı yineliyordu. Sayı bir kez yazılır:
+    // Süzgeç yalnız birden çok grup varken: tek grupta "Hepsi N" ile "Uyarı N" aynı sayıyı yinelerdi. Sayı bir kez yazılır:
     // süzgeç varsa "Hepsi N"de, yoksa başlıkta
     const secenek = [["hepsi", `Hepsi ${satirlar.length}`], ["kritik", `Kritik ${kritik}`], ["uyari", `Uyarı ${acik.length - kritik}`], ["sus", `Susturulan ${sus}`]]
         .filter((_, i) => i === 0 || [0, kritik, acik.length - kritik, sus][i] > 0);
@@ -59,7 +59,7 @@ export function sorunKarti(satirlar, { secili = "hepsi", bos = { tur : "iyi", me
     const gorunen  = satirlar.filter(uyan).sort((a, b) => agirlik(a) - agirlik(b));
     const yazilan  = enCok ? gorunen.slice(0, enCok) : gorunen;
     // Görünen 3+ satırın hepsinde aynı yaş başlıkta bir kez. Kısmi paylaşım başlığa çıkmaz: satırların bir kısmında zaman hücresi
-    // boş kalıyor, hangisinin o yaşta olduğu okunmuyordu
+    // boş kalsa hangisinin o yaşta olduğu okunmazdı
     const yaslar   = gorunen.map((s) => (s.basladi ? once(s.basladi) : ""));
     const ortakYas = yaslar.length >= 3 && yaslar[0] && yaslar.every((y) => y === yaslar[0]) ? yaslar[0] : "";
     const mesgul   = !satirlar.length && (bos.tur === "yukleniyor" || bos.tur === "olculuyor");
@@ -68,7 +68,7 @@ export function sorunKarti(satirlar, { secili = "hepsi", bos = { tur : "iyi", me
     else govde = `<ul class="kp-sorunlar${yazilan.length > 1 && yazilan.length % 3 === 1 ? " kp-iki-sutun" : ""}"${liste ? ` ${liste}` : ""}>${yazilan.map((s) => sorunSatiri(s, ortakYas)).join("") || `<li class="kp-bos">Bu süzgeçte sorun yok.</li>`}</ul>${
         yazilan.length < gorunen.length ? `<button type="button" class="kp-sorun-tumu" data-sorun-tumu>tümü · ${gorunen.length}</button>` : ""}`;
     const suz   = suzgecli ? cipler({ ad : "suzgec", etiket : "Süzgeç", secenekler : secenek, secili : f }) : "";
-    // Sayı türüyle yazılır ("1 uyarı"): başlık sağındaki çıplak "1" neyin sayısı olduğunu söylemiyordu
+    // Sayı türüyle yazılır ("1 uyarı"): başlık sağındaki çıplak "1" neyin sayısı olduğunu söylemezdi
     const meta  = [...(suzgecli ? [] : [kritik && `${kritik} kritik`, acik.length - kritik && `${acik.length - kritik} uyarı`]), ortakYas && `hepsi ${ortakYas}`].filter(Boolean);
     sag ??= meta.length ? `<span class="kp-sag">${kacir(meta.join(" · "))}</span>` : "";
     // kp-sorun-bos: açık sorunsuz kart; ürün yerleşimde başa almaz

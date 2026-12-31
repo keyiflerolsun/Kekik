@@ -1,7 +1,7 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
 """İç sahte: testte iç katmanın yöntemi sahtelenmez. Kök: iç yöntemin dönüş biçimi değişince sahte eski biçimde kalır ve test
-yeşil geçer, canlı 500 verir. Sahte yalnız taşıma sınırındadır. Dosya başına sayılır.
+yeşil geçer, uygulama hata verir. Sahte yalnız taşıma sınırındadır. Dosya başına sayılır.
 
 Sahtelenen adın yeri sözdizimi ağacından çözülür (içe alma zinciri, modül içe aktarılmaz): sahte, adın bağlandığı modülde ya da
 adın tanımlandığı modülde iç katmandaysa sayılır. Modül üzerinden (`store, "read"` → `Libs.store`), string yoluyla,

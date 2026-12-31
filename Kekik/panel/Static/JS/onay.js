@@ -11,7 +11,7 @@ import { TELEFON } from "./kirilim.js";
 let onay = null, coz = null, donus = null;
 
 // Kapatma yolları: Esc ve perde. Perdede sayılması için basış da orada başlar: girdide seçilen yazı perdede bırakılınca pencere
-// kapanıp yazılanı siliyordu. Pencerenin iç kabı onu doldurur, hedefi pencerenin kendisi olan basış yalnız perdeye düşer
+// kapanıp yazılanı silerdi. Pencerenin iç kabı onu doldurur, hedefi pencerenin kendisi olan basış yalnız perdeye düşer
 function kapatmaYollari(pencere, kapat) {
     let perdede = false;
     pencere.addEventListener("pointerdown", (e) => { perdede = e.target === pencere; });
@@ -68,7 +68,7 @@ export function onayIste({ baslik, metin = "", eylem = "Onayla", vazgec = "Vazge
 
 let pencere = null, pencereDonus = null, kapatan = null;
 
-// Telefonda klavye açılınca pencere görünür alana sığar: yerleşim klavyeyle küçülmez, alttaki eylemler klavyenin arkasında kalıyordu.
+// Telefonda klavye açılınca pencere görünür alana sığar: yerleşim klavyeyle küçülmez, alttaki eylemler klavyenin arkasında kalırdı.
 // Yakınlaştırma da görünür alanı küçültür, o sayılmaz
 function gorunurAlan() {
     const { scale, height, offsetTop } = visualViewport;

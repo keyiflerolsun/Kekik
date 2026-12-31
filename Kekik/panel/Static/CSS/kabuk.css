@@ -5,7 +5,7 @@
 /* Çubuk yapışkandır: geriye sekmeyle ya da çapayla ulaşılan öğe altında kalmaz */
 html { scroll-padding-top: calc(var(--kp-ust-yukseklik) + 8px); }
 .kp-ust {
-    /* Yatay dolgu içerik sütununa hizalı: geniş ekranda logo x=24, içerik 465'ten başlıyordu */
+    /* Yatay dolgu içerik sütununa hizalı: yoksa geniş ekranda logo kenarda, içerik ortada başlardı */
     position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 20px; min-height: var(--kp-ust-yukseklik);
     padding: 10px max(24px, calc((100% - var(--kp-ana-en)) / 2 + 24px));
     background: var(--kp-ust-zemin); backdrop-filter: blur(14px); border-bottom: 1px solid var(--kp-kenar);
@@ -29,12 +29,12 @@ html { scroll-padding-top: calc(var(--kp-ust-yukseklik) + 8px); }
     border-radius: calc(var(--kp-marka-boy, 34px) * 10 / 34); background: linear-gradient(145deg, var(--kp-kenar), var(--kp-yuzey)); border: 1px solid var(--kp-kenar);
 }
 
-/* Kendi zeminini taşıyan logo: kutunun çerçevesi ikinci bir kare çiziyordu */
+/* Kendi zeminini taşıyan logo: kutunun çerçevesi ikinci bir kare çizerdi */
 .kp-marka.kp-cercevesiz img { padding: 0; border: 0; background: none; }
 
 /* Çerçeve ve zemin dış kapta (.kp-sekmeler), kayan şerit içte (.kp-sekme-akis): taşan kenarda şeridin içeriği maskeyle saydamlaşır,
-   çerçeve ve zemin olduğu gibi kalır. Zemin renginde örtü yalnız aynı renkteki sekmeyi eritiyordu; etkin sekmenin açık kutusu
-   örtünün altında keskin kesiliyordu (kabuk.js sınıfları: kp-sol-tasma, kp-sag-tasma) */
+   çerçeve ve zemin olduğu gibi kalır. Zemin renginde örtü yalnız aynı renkteki sekmeyi eritirdi; etkin sekmenin açık kutusu
+   örtünün altında keskin kesilirdi (kabuk.js sınıfları: kp-sol-tasma, kp-sag-tasma) */
 .kp-sekmeler { display: flex; min-width: 0; border-radius: var(--kp-r-3); background: var(--kp-yuzey); border: 1px solid var(--kp-kenar); overflow: hidden; }
 .kp-sekme-akis {
     display: flex; flex: 1; min-width: 0; gap: 2px; padding: 4px; overflow-x: auto; scrollbar-width: none;
@@ -64,12 +64,12 @@ html { scroll-padding-top: calc(var(--kp-ust-yukseklik) + 8px); }
 .kp-say { font-size: var(--kp-boy-1); font-weight: 700; padding: 1px 5px; border-radius: var(--kp-r-1); color: var(--kp-d); background: color-mix(in srgb, var(--kp-d) 14%, transparent); }
 
 .kp-ana { max-width: var(--kp-ana-en); margin: 0 auto; padding: 18px 24px calc(var(--kp-alt-yukseklik) + 24px); }
-/* Kart ve sütun satıra esnemez (start): kısa kart uzun komşusunun boyuna uzayınca içinde kör taban kalıyordu. Dip farkını düzen
+/* Kart ve sütun satıra esnemez (start): kısa kart uzun komşusunun boyuna uzayınca içinde kör taban kalırdı. Dip farkını düzen
    içerikle kapatır (kartların yeri, sütun sayısı), esneme değil */
 .kp-izgara { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; gap: var(--kp-bosluk); }
 .kp-izgara > * { grid-column: span 12; }
 /* Kopuk akış (kökte kp-kopuk): okumalar son bilinen değerdir. Yalnız grafiğin çizimi ve eğri solar; eksen yazısı, durum rengi ve metin
-   kalır: bütün ızgara gri ve soluk olunca uyarı griye dönüyor, koyu temada metin 3:1'e iniyordu. Verinin yaşı alt çubukta (alt.css) */
+   kalır: bütün ızgara gri ve soluk olunca uyarı griye döner, koyu temada metin okunmaz. Verinin yaşı alt çubukta (alt.css) */
 .kp-kopuk :is(.kp-izgara, .kp-c-govde) :is(.kp-zg-alan > :not(.kp-zg-eksen), .kp-egri) { opacity: 0.45; filter: grayscale(1); transition: opacity 300ms, filter 300ms; }
 /* Genişlik sınıfları: ızgarada kaç sütun; 700 altında hepsi tam satır (duyarli.css) */
 .kp-s-1 { grid-column: span 1; }

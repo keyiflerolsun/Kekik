@@ -20,7 +20,7 @@ const uygula = (tema, renk) => {
     if (meta && renk) meta.content = renk[tema];
     const dugme = document.getElementById("tema");
     dugme.setAttribute("aria-pressed", String(tema === "acik"));
-    // Simge iki temada aynı yarım daire (tema işareti); güneş küçük boyda dişli gibi okunup ayarlarla karışıyordu. Geçerli tema
+    // Simge iki temada aynı yarım daire (tema işareti); güneş küçük boyda dişli gibi okunup ayarlarla karışırdı. Geçerli tema
     // aria-pressed'de, eylem etikette
     dugme.setAttribute("aria-label", tema === "acik" ? "Koyu tema" : "Açık tema");
 };

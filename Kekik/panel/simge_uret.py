@@ -1,7 +1,7 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
 """Font Awesome alt kümesinin üretimi: kaynaklarda geçen simgelerin glifleri yerel yazı tipine (woff2), ad → glif eşlemesi CSS'e
-yazılır. fontTools yalnız üretimde gerekir; denetim (`simge.eksik`) bu modülü yüklemez. İş istasyonunda, yeni simge eklenince:
+yazılır. fontTools yalnız üretimde gerekir; denetim (`simge.eksik`) bu modülü yüklemez. Yeni simge eklenince:
 
     uv run --with Kekik --with fonttools --with brotli python3 -c "from Kekik.panel.simge_uret import uret; uret(kaynaklar, css, font)"
 """

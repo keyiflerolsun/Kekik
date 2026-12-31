@@ -47,7 +47,7 @@ export function cekmeceKabugu(kok, { kapat }) {
     document.addEventListener("keydown", (e) => {
         // Üstte açık pencere (onay) varsa Tab onundur
         if (e.key !== "Tab" || !acikMi() || document.querySelector(":modal")) return;
-        // Form denetimleri de sayılır: son öğesi girdi olan çekmecede Tab sayfaya kaçıyordu
+        // Form denetimleri de sayılır: son öğesi girdi olan çekmecede Tab sayfaya kaçardı
         const odaklar = [...kok.querySelectorAll("a[href], :is(button, input:not([type='hidden']), select, textarea):not(:disabled), [tabindex='0']")];
         if (!odaklar.length) return;
         const [ilk, son] = [odaklar[0], odaklar.at(-1)];
@@ -89,9 +89,9 @@ export const kimlikSatiri = ({ id, durum = null, baslik }) => `<div class="kp-c-
 
 // Baş: kırıntı (iz, HTML) ve sağda gezinti/kapat düğmeleri (gez, HTML); durum noktası, ad ve adın yanında durum yazısı (durum: { sinif,
 // yazi, nabiz }). Yazı satır içi durum dilinde (kp-durum: iyi sessiz, uyarı ve kritik renkli): noktalı rozet baştaki noktayla aynı
-// durumu ikinci kez işaretliyordu; altında tür/çalışma süresi (alt) ve eylemler (eylem, HTML: kp-birincil ya da kp-ikincil, simge + yazı). alt yoksa
+// durumu ikinci kez işaretlerdi; altında tür/çalışma süresi (alt) ve eylemler (eylem, HTML: kp-birincil ya da kp-ikincil, simge + yazı). alt yoksa
 // eylem ad satırının sağında, telefonda gezinti düğmelerinin yanında simge düğmesi (tek düğme kendi satırında kör boşluk
-// bırakıyordu). Kopukluk çipi boş
+// bırakırdı). Kopukluk çipi boş
 // gelir, ürün akış koptuğunda doldurur
 export const cekmeceBasi = ({ id = "cekmece", iz = "", gez = "", durum = null, baslik, alt = "", eylem = "" }) => `<header class="kp-c-bas">
     <span class="kp-c-tutamak" aria-hidden="true"></span>

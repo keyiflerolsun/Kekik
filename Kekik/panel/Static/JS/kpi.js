@@ -5,7 +5,7 @@
 import { kacir, sinif, ayracli } from "./bicim.js";
 
 // dugme: kutu ayrıntı açıyorsa düğme; açmıyorsa (yalnız gösterge) düz kutu, tıklanır görünmez. href: ayrıntısı başka yerde olan kutu, bağlantı
-// seviye null: durum taşımayan bilgi (kur, hava, eşiksiz sayaç) noktasız; gri nokta "veri yok" okutuyordu
+// seviye null: durum taşımayan bilgi (kur, hava, eşiksiz sayaç) noktasız; gri nokta "veri yok" okuturdu
 export function kpiKart({ ad, deger, alt = "", seviye = "ok", ek = "", nitelik = "", dugme = true, href = "" }) {
     const etiket = href ? "a" : dugme ? "button" : "div";
     return ayracli(`<${etiket} class="kp-kart kp-kpi${seviye ? ` ${sinif(seviye)}` : ""}"${href ? ` href="${kacir(href)}"` : ""}${nitelik ? ` ${nitelik}` : ""}><span class="kp-kpi-ad">${seviye ? '<span class="kp-nokta"></span>' : ""}${kacir(ad)}</span><span class="kp-kpi-deger">${deger}</span>${

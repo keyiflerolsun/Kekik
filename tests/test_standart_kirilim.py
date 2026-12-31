@@ -75,7 +75,7 @@ class Kirilim(TestCase):
         self.assertEqual([bozuk(css) for css in uyar + uymaz], [False] * len(uyar) + [True] * len(uymaz))
 
     def test_kitin_yazi_boyu_piksel_sorgusunda(self):
-        # Yazısını büyüten okurda em kırılımı geniş ekranda da açılıyor, kitin yazısı 28 px'ten 22'ye, 18'den 15'e iniyordu
+        # Yazısını büyüten okurda em kırılımı geniş ekranda da açılır, büyütülen yazı geri küçülürdü
         proje()
         olcek = {float(deger) for deger in re.findall(r"[\d.]+", re.search(r"BREAKPOINTS = \[(.+?)\]", (Path(STATIC) / "JS/kirilim.js").read_text("utf-8"))[1])}
         for yol in sorted((Path(STATIC) / "CSS").glob("*.css")):

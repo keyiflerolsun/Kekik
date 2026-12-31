@@ -1,9 +1,9 @@
 /* Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. */
 
 /* Durum dili: iyi, uyarı, kritik, gri (veri yok ya da kapsam dışı), seri (grafik çizgisi ve sütunu, sıcak nötr). Marka turuncusu
-   (--kp-vurgu) durum da seri de söylemez: seri onunla çizilince uyarı gibi okunuyordu. Sınıf --kp-d'yi koyar; nokta, rozet, sayı ve
-   renkli metin onu okur (nokta metnin yanında aynı tonda: açık temada ayrı iki sarı okunuyordu). --kp-dd dolgunun (çubuk, çizgi,
-   halka) rengi: açık temada uyarı metni geniş dolguda zeytin gibi okunuyordu.
+   (--kp-vurgu) durum da seri de söylemez: seri onunla çizilince uyarı gibi okunurdu. Sınıf --kp-d'yi koyar; nokta, rozet, sayı ve
+   renkli metin onu okur (nokta metnin yanında aynı tonda: açık temada ayrı iki sarı okunurdu). --kp-dd dolgunun (çubuk, çizgi,
+   halka) rengi: açık temada uyarı metni geniş dolguda zeytin gibi okunurdu.
    İkisi her sınıfta birlikte konur, iç içe durumlarda üst sınıfın dolgusu kalmaz */
 .kp-iyi    { --kp-d: var(--kp-iyi); --kp-dd: var(--kp-iyi); }
 .kp-uyari  { --kp-d: var(--kp-uyari); --kp-dd: var(--kp-uyari-dolgu); }
@@ -18,7 +18,7 @@
     display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: var(--kp-r-2); font-size: var(--kp-boy-2); font-weight: 500;
     color: var(--kp-d, var(--kp-metin-2)); background: color-mix(in srgb, var(--kp-d, var(--kp-metin-3)) 14%, transparent);
 }
-/* Kodun yanındaki rozet (uç ve yöntemi) neden rozetiyle aynı aralıkta: yalnız sözcük boşluğu 3 px'ti, etiket yola yapışık okunuyordu.
+/* Kodun yanındaki rozet (uç ve yöntemi) neden rozetiyle aynı aralıkta: yalnız sözcük boşluğuyla etiket yola yapışık okunurdu.
    Boşluk öndeki öğenin sağında: alt satıra inen öğe satır başından başlar */
 :is(.kp-kod, .kp-rozet):has(+ .kp-rozet), .kp-rozet:has(+ .kp-kod) { margin-right: 6px; }
 /* Neden rozeti: tablo ya da satırda adın yanında sapmanın kısa nedeni ("4 OOM"); renk satırın durum sınıfından, sınıfsızda kritik */
@@ -27,7 +27,7 @@
     color: var(--kp-d, var(--kp-kritik)); background: color-mix(in srgb, var(--kp-d, var(--kp-kritik)) 14%, transparent);
 }
 /* Satır içi durum: nokta ve kısa metin (200, 404, 350 ms). İyi ve gri sessizdir (metin okunur renkte): elli satırın elli yeşil rozeti
-   üç gerçek hatayı boğuyordu; uyarı ve kritik metni durum renginde ve kalın */
+   üç gerçek hatayı boğardı; uyarı ve kritik metni durum renginde ve kalın */
 .kp-durum { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--kp-metin-2); }
 .kp-durum > .kp-nokta { width: 6px; height: 6px; }
 .kp-durum:is(.kp-uyari, .kp-kritik) { color: var(--kp-d); font-weight: 700; }

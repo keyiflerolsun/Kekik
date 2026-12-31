@@ -12,7 +12,7 @@
 /* Pasif: uçtaki gezinti; yeri durur, düğme sırası kaymaz */
 .kp-simge-dugme:disabled { opacity: 0.35; cursor: default; }
 :is(.kp-birincil, .kp-ikincil):active { transform: scale(0.97); }
-/* Basılı: birincil koyulaşır, ikincil zemin alır (koyulaşan çerçeveli düğme pasif gibi okunuyordu) */
+/* Basılı: birincil koyulaşır, ikincil zemin alır (koyulaşan çerçeveli düğme pasif gibi okunurdu) */
 .kp-birincil:active { filter: brightness(0.88); }
 .kp-ikincil:active { background: var(--kp-iz-parlak); color: var(--kp-metin); }
 /* Eylem düğmesi: birincil vurgu renginde dolu (tek), ikincil çerçeveli */
@@ -35,8 +35,8 @@
 .kp-birincil.kp-yikici { border-color: var(--kp-kritik); background: var(--kp-kritik); }
 
 /* Pasif eylem: yeri durur, tıklanmaz */
-/* Pasif düğme okunur kalır, yalnız etkileşim kapalı: saydamlıkla koyu temada etiketi zeminde kayboluyordu. Çerçevesiz düz zemin: etkin
-   ikincilin çerçevesiyle durunca ikisi yalnız yazının tonundan ayrılıyordu */
+/* Pasif düğme okunur kalır, yalnız etkileşim kapalı: saydamlıkla koyu temada etiketi zeminde kaybolurdu. Çerçevesiz düz zemin: etkin
+   ikincilin çerçevesiyle durunca ikisi yalnız yazının tonundan ayrılırdı */
 :is(.kp-birincil, .kp-ikincil):disabled {
     color: var(--kp-metin-3); background: var(--kp-yuzey-2); border-color: transparent;
     cursor: not-allowed; filter: none; transform: none;
@@ -48,12 +48,12 @@
     animation: kp-don 700ms linear infinite;
 }
 /* Simge düğmesi sürüyor (Yenile): ikinci tık geçmez; simge soluk (hareketsiz de okunan işaret: reduced-motion'da dönme kapalıyken
-   düğme varsayılan hâlinden ayırt edilmiyordu), hareket açıkken ayrıca döner. Çerçeve kalır: pasif düğmeden (bütünü soluk) ayrılır */
+   düğme varsayılan hâlinden ayırt edilmezdi), hareket açıkken ayrıca döner. Çerçeve kalır: pasif düğmeden (bütünü soluk) ayrılır */
 .kp-simge-dugme[aria-busy="true"] { pointer-events: none; }
 .kp-simge-dugme[aria-busy="true"] > i { opacity: 0.4; animation: kp-don 700ms linear infinite; }
 
 /* Dokunmatikte (tablet dahil) düğme görünür boyunu korur, dokunma alanı görünmez katmanla en az 44 × 44 px açılır: düğmeyi görünürde
-   44 px'e büyütmek telefonda başı ve eylem satırını gereğinden iri gösteriyordu */
+   44 px'e büyütmek telefonda başı ve eylem satırını gereğinden iri gösterirdi */
 @media (pointer: coarse) {
     :is(.kp-simge-dugme, .kp-birincil, .kp-ikincil) { position: relative; }
     :is(.kp-simge-dugme, .kp-birincil, .kp-ikincil)::after {

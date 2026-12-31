@@ -59,7 +59,7 @@ const satir = (o, terimler, grup) => `<div class="kp-palet-satir" role="option" 
 
 function listeCiz() {
     const kutu = $("palet-liste");
-    // Liste dip şeridinin altına kayıyorsa alt kenar solar (kp-dikey-solma): son öğe şeritte yarım kesik okunuyordu
+    // Liste dip şeridinin altına kayıyorsa alt kenar solar (kp-dikey-solma): son öğe şeritte yarım kesik okunurdu
     const yaz  = (html) => { htmlYaz(kutu, html); tasmaIzle(kutu); };
     palet.liste = [];
     if (!ayar.hazir()) {

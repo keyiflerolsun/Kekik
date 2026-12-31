@@ -5,7 +5,7 @@
 import { kacir, sinif } from "./bicim.js";
 import { durumHalkasi } from "./halka.js";
 
-// lejant: [{ seviye, metin }] halkanın renk anahtarı; bilgi: [[ad, deger]] ("Proxmox 3/3"). İkisi aynı listede, lejant üst satırda
+// lejant: [{ seviye, metin }] halkanın renk anahtarı; bilgi: [[ad, deger]] ("Sunucu 3/3"). İkisi aynı listede, lejant üst satırda
 const bilgiListesi = (lejant, bilgi) => {
     const anahtar = lejant.map((l) => `<li class="kp-lejant ${sinif(l.seviye)}"><span class="kp-nokta"></span>${kacir(l.metin)}</li>`);
     const kisa    = bilgi.map(([ad, deger]) => `<li>${kacir(ad)} <b>${deger}</b></li>`);
@@ -15,7 +15,7 @@ const bilgiListesi = (lejant, bilgi) => {
 
 // satirlar: sağ yarının bölüm satırları (bolumSatirlari, liste etiketi sagBaslik); yoksa kart tek sütun: boş sağ yarı kör bant olurdu.
 // olculuyor: ilk ölçüm turu bitmedi. Halka gri iz, başlık "Ölçülüyor"; satırlar adlarıyla yerinde durur, değerin yerinde sönük
-// "ölçülüyor" yazar. Kart dolu hâlin yerleşiminde kalır: yalnız halka ve cümleyle 1440'ta sağda ~1000 px boş bant kalıyordu
+// "ölçülüyor" yazar. Kart dolu hâlin yerleşiminde kalır: yalnız halka ve cümleyle sağda boş bant kalırdı
 // ekMetin: bilginin altına ürünün HTML'i (dağılım şeridi, eylem satırı); halka verilmezse metin sütunu kartın sol yarısını alır
 export const kahraman = ({ halka = "", baslik = "", cumle = "", lejant = [], bilgi = [], ekMetin = "", sagBaslik = "", satirlar = [], olculuyor = false, sinif : ek = "" }) => {
     const sag = bolumSatirlari(satirlar, { etiket : sagBaslik || "Bölümler", olculuyor });
@@ -27,7 +27,7 @@ export const kahraman = ({ halka = "", baslik = "", cumle = "", lejant = [], bil
 };
 
 // Yükleniyor: dolu kahramanın kalıbı, satır satır aynı öğelerle (halka izi, başlık, cümle ve bilgi satırı; sağda bölüm satırları):
-// iskeletten veriye geçerken kart boyu oynamaz. Liste iskeleti (iskeletKart) halka ve başlık yerine satır listesi çiziyordu.
+// iskeletten veriye geçerken kart boyu oynamaz. Liste iskeleti (iskeletKart) bunun yerini tutmaz, satır listesi çizerdi.
 // Sayılar gerçeğe yakın verilir: lejant ve bilgi bilgi listesinin öğe sayısı (dar ekranda dolu hâli gibi sarılır), satir sağdaki
 // bölüm satırı; satir 0 ya da sagBaslik yoksa kart tek sütun, dolu hâli gibi
 const isk = (en) => `<i class="kp-isk-parca kp-isk-metin" style="--kp-en:${en}"></i>`;
@@ -44,7 +44,7 @@ export const kahramanIskelet = ({ sagBaslik = "", satir = 0, lejant = 0, bilgi =
     </section>`;
 };
 
-// Bölüm satırları: iki sütun, tek kalan son satır da tek sütun eninde (tam satırda 2560'ta ad ile değer ~1000 px ayrı düşüyordu).
+// Bölüm satırları: iki sütun, tek kalan son satır da tek sütun eninde (tam satırda ad ile değer birbirinden uzak düşer).
 // Satır { ad, seviye, deger, olcu, neden, alt, href, nitelik }: deger ve alt HTML (alt sönük ayrıntı satırı, kesilmez); neden yalnız
 // sapan satırda, durum renginde, kesilmeden sarılır (tamam hâlde açıklama yok).
 // href ya da nitelik (ürünün data-*) satırı tıklanır yapar. olculuyor: değer yerinde sönük "ölçülüyor", nokta gri

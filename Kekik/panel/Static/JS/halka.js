@@ -9,7 +9,7 @@ const CEVRE      = 2 * Math.PI * R;
 const ARALIK     = KALIN + 2.5;
 
 // dilimler: [{ sayi, seviye }] çağıranın sırasıyla tepeden saat yönünde (ağırdan hafife). Sıfır dilim çizilmez; hepsi sıfırsa
-// (ısınma) yalnız iz kalır: sıfır uzunluklu yuvarlak uç tepede durum renginde nokta çiziyordu
+// (ısınma) yalnız iz kalır: sıfır uzunluklu yuvarlak uç tepede durum renginde nokta çizerdi
 export function durumHalkasi(dilimler, { ust, alt = "", etiket = "" } = {}) {
     const dolu   = dilimler.filter((d) => d.sayi > 0);
     const toplam = dolu.reduce((t, d) => t + d.sayi, 0);

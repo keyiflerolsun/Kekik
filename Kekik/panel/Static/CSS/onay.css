@@ -11,7 +11,7 @@
 .kp-onay[open]::backdrop { animation: kp-belir 180ms ease-out; }
 .kp-onay-ic { display: grid; gap: 8px; padding: 20px 22px 18px; }
 .kp-onay h2 { font-size: var(--kp-boy-5); font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
-/* Yalnız sınıfsız paragrafın görünümü: `.kp-onay p` sınıfı ezip formdaki alan hatasını kırmızı yerine gri çiziyordu */
+/* Yalnız sınıfsız paragrafın görünümü: `.kp-onay p` sınıfı ezip formdaki alan hatasını kırmızı yerine gri çizerdi */
 :where(.kp-onay) p { margin: 0; font-size: var(--kp-boy-3); color: var(--kp-metin-2); overflow-wrap: anywhere; }
 .kp-onay .kp-eylemler { margin-top: 12px; }
 @keyframes kp-onay-gir { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
@@ -58,10 +58,10 @@
     body:has(> .kp-pencere[open]) { overflow: hidden; }
     .kp-p-kisayol, .kp-p-dip:has(> .kp-p-kisayol:only-child) { display: none; }
     .kp-pencere { --kp-p-yan: 16px; --kp-p-pay: 32px; width: min(480px, calc(100vw - 28px)); }
-    /* Artan en paylaşılır, yazı kırılmaz: eşit enli düğmede uzun eylem 320'de iki satıra iniyordu */
+    /* Artan en paylaşılır, yazı kırılmaz: eşit enli düğmede uzun eylem dar telefonda iki satıra inerdi */
     .kp-pencere .kp-eylemler > * { flex: 1 1 auto; }
     .kp-pencere .kp-eylemler > .kp-simge-dugme { flex: none; }
-    /* Küçük içerik alttan açılınca ekranın dibinde kalıp zor okunuyordu, ortada durur; form ve iki sütun alttan */
+    /* Küçük içerik alttan açılınca ekranın dibinde kalıp zor okunurdu, ortada durur; form ve iki sütun alttan */
     :is(.kp-pencere-orta, .kp-pencere-genis) {
         width: 100%; margin-bottom: 0; max-height: calc(var(--kp-p-boy, 100dvh) * 0.92); border-width: 1px 0 0;
         border-radius: var(--kp-r-5) var(--kp-r-5) 0 0;
