@@ -3,8 +3,9 @@
 """Ortak HTTP istemcisi (`Kekik.http`), gerçek yerel sunucuyla."""
 
 from contextlib                    import asynccontextmanager
-from curl_cffi.requests.exceptions import ConnectionError, DNSError, RequestException, SSLError, Timeout
+from curl_cffi.requests.exceptions import ConnectionError, DNSError, InvalidSchema, RequestException, SSLError, Timeout
 from Kekik.http                    import HttpClient
+from pathlib                       import Path
 from time                          import monotonic
 import asyncio, socket, struct, unittest
 
@@ -89,6 +90,17 @@ class Istemci(unittest.IsolatedAsyncioTestCase):
 
         cerezler = {yol : basliklar.get("cookie") for yol, basliklar in sunucu.istekler}
         self.assertEqual(cerezler, {"/cerez" : None, "/" : "elle=1", "/yonlendir" : None, "/son" : "oturum=1", "/bos" : None})
+
+    async def test_yalniz_http_adresi_acilir(self):
+        sunucu = Sunucu()
+        async with sunucu.ac() as adres, HttpClient("Deneme") as istemci:
+            for url in (Path(__file__).as_uri(), " FILE:///etc/hostname", "ftp://127.0.0.1/a", adres.removeprefix("http://"), "/etc/hostname", ""):
+                with self.subTest(url), self.assertRaises(InvalidSchema):
+                    await istemci.get(url)
+
+            self.assertEqual((await istemci.get(adres.upper() + "/a")).status_code, 200)
+
+        self.assertEqual([yol for yol, _ in sunucu.istekler], ["/a"])
 
     async def test_baglanamayan_istek_bir_kez_yinelenir(self):
         sunucu, port = Sunucu(), bos_port()

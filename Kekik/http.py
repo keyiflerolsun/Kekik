@@ -5,7 +5,7 @@ Yanıt ve hata sınıfları curl_cffi'nindir. Ek: `Kekik[http]`."""
 
 from .request_limiter              import RequestLimiter
 from curl_cffi.requests            import AsyncSession, Headers, Response
-from curl_cffi.requests.exceptions import ConnectionError, SSLError
+from curl_cffi.requests.exceptions import ConnectionError, InvalidSchema, SSLError
 from typing                        import Self
 from urllib.parse                  import urlsplit
 import asyncio
@@ -71,11 +71,16 @@ class HttpClient:
         if self._session is None or self._limiter is None:
             raise RuntimeError("HttpClient açık değil: önce start() çağrılır")
 
+        # libcurl file:// ile diskten okur, şemasız adresi de kendisi tamamlar
+        target = urlsplit(url)
+        if target.scheme not in ("http", "https"):
+            raise InvalidSchema(f"Yalnız http ve https adresi açılır: {target.scheme or 'şema yok'}")
+
         # Taklitte User-Agent tarayıcınınkidir: proje adı Chrome başlıklarıyla çelişirdi
         if not options.get("impersonate"):
             headers = Headers(options.get("headers"))
             headers.setdefault("User-Agent", self.agent)
             options = options | {"headers" : headers}
 
-        async with self._limiter.slot(urlsplit(url).netloc), self._limiter.global_semaphore:
+        async with self._limiter.slot(target.netloc), self._limiter.global_semaphore:
             return await self._session.request(method, url, **options)
