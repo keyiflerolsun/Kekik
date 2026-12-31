@@ -1,6 +1,6 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-"""Kekik.api.basla: tek işçide de HUP işçiyi kesintisiz yeniler (yeni işçi hazır olunca eskisi kapanır)."""
+"""Kekik.api.basla: tek işçide de HUP işçiyi kesintisiz yeniler (yeni işçi hazır olunca eskisi kapanır), kapanışta port hemen kapanır."""
 
 from pathlib  import Path
 from tempfile import TemporaryDirectory
@@ -23,6 +23,11 @@ app = FastAPI(lifespan=lifespan)
 @app.get("/pid")
 async def pid():
     return os.getpid()
+
+@app.get("/uzun")
+async def uzun():
+    await asyncio.sleep(2)
+    return "bitti"
 """
 
 
@@ -85,6 +90,46 @@ class Sunucu(unittest.TestCase):
                 self.assertEqual(failures, [])
                 self.assertGreater(len(pids), 1)
                 print(f"\nHUP yük testi: başarısız 0, işçi {sorted(pids)}, en uzun yanıt {slowest * 1000:.0f} ms", file=sys.stderr)
+            finally:
+                proc.terminate()
+                self.assertEqual(proc.wait(timeout=20), 0)
+
+    def test_kapanirken_port_hemen_kapanir(self):
+        # Süren istek tamamlanır, yeni gelen reddedilir: port açık kalsaydı istek, işçisi kalmamış sokette yanıtsız beklerdi.
+        with TemporaryDirectory() as folder:
+            Path(folder, "uygulama.py").write_text(APP)
+            port  = free_port()
+            komut = f"from Kekik.api import basla; basla('uygulama:app', 'test', '127.0.0.1', {port}, 2)"
+            proc  = subprocess.Popen(
+                [sys.executable, "-c", komut],
+                cwd    = folder,
+                env    = os.environ | {"KEKIK_LOG_DIR" : ""},
+                stdout = subprocess.DEVNULL,
+                stderr = subprocess.DEVNULL
+            )
+            url   = f"http://127.0.0.1:{port}"
+            try:
+                deadline = monotonic() + 30
+                while True:
+                    try:
+                        httpx.get(f"{url}/pid", timeout=1)
+                        break
+                    except httpx.TransportError:
+                        self.assertLess(monotonic(), deadline, "sunucu açılmadı")
+                        sleep(0.1)
+
+                yanit = []
+                uzun  = threading.Thread(target=lambda: yanit.append(httpx.get(f"{url}/uzun", timeout=10).json()))
+                uzun.start()
+                sleep(0.3)
+                proc.terminate()
+                sleep(1)
+                with self.assertRaises(httpx.ConnectError):
+                    httpx.get(f"{url}/pid", timeout=0.5)
+
+                self.assertIsNone(proc.poll(), "süren istek beklenmeden kapandı")
+                uzun.join()
+                self.assertEqual(yanit, ["bitti"])
             finally:
                 proc.terminate()
                 self.assertEqual(proc.wait(timeout=20), 0)

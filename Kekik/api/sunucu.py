@@ -84,6 +84,17 @@ SERVER = {
 }
 
 
+class Manager(Multiprocess):
+    """Kapanışta portu hemen kapatır. Dinleyen soketi yönetici de tutar: süren isteğin bitmesini beklerken port açık kalır, işçisi
+    kalmamış sokete gelen istek reddedilmek yerine yanıtsız beklerdi. HUP'ta çağrılmaz, soket açık kalır."""
+
+    def terminate_all(self) -> None:
+        for sock in self.sockets:
+            sock.close()
+
+        super().terminate_all()
+
+
 def log_worker_ready(imported: float, began: float):
     """`lifespan` kaynaklarını açınca çağrılır. HUP'ta yeni işçi bu satırdan görülür (pid eskisinden farklı); süreler içe aktarma ile
     kaynakların payını ayırır: `imported` içe aktarmanın, `began` kaynakların başladığı `monotonic()`."""
@@ -108,4 +119,4 @@ def basla(app: str, proje: str, host: str, port: int, workers: int, **options):
         prepared = Constrain(Group(*satirlar), width=70)
     )
     config = Config(app, host=host, port=port, workers=workers, **(SERVER | options))
-    Multiprocess(config, sockets=[config.bind_socket()]).run()
+    Manager(config, sockets=[config.bind_socket()]).run()
