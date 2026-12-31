@@ -1,0 +1,54 @@
+# Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
+
+# Depolar bu akışı çağırır: uses: keyiflerolsun/Kekik/.github/workflows/pypiOrtak.yml@master
+name: 🚀 PyPI Ortak
+
+on:
+  workflow_call:
+    inputs:
+      prepare:
+        description: Testten önce koşan kurulum komutu
+        type: string
+        default: ""
+      test:
+        description: Test komutu; düşerse sürüm yayınlanmaz
+        type: string
+        default: ""
+    secrets:
+      PYPI_PASSWORD:
+        required: true
+
+jobs:
+  PyPIYukleyici:
+    name: 🚢 PyPI
+    runs-on: ubuntu-latest
+
+    steps:
+      - name : 📥 Depoyu al
+        uses : actions/checkout@v6.0.2
+
+      - name : 🔧 uv'yi kur
+        uses : astral-sh/setup-uv@v7.6.0
+        with :
+          enable-cache: true
+
+      - name : 🔧 Python'ı kur
+        run  : uv python install 3.14
+
+      - name : 🔧 Hazırla
+        if   : inputs.prepare != ''
+        run  : ${{ inputs.prepare }}
+
+      - name : 🧪 Testleri koş
+        if   : inputs.test != ''
+        run  : ${{ inputs.test }}
+
+      - name : 🔨 Paketi derle
+        run  : uv build
+
+      - name : 🚢 PyPI'ye yükle
+        uses : pypa/gh-action-pypi-publish@release/v1
+        with :
+          password: ${{ secrets.PYPI_PASSWORD }}
+          # Sürümü değişmeyen itiş de bu işi başlatır; yayındaki sürüm atlanır, kırmızı yalnız gerçek hatada görünür.
+          skip-existing: true

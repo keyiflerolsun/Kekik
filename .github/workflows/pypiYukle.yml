@@ -16,33 +16,9 @@ on:
 jobs:
   PyPIYukleyici:
     name: 📦 Kekik
-    runs-on: ubuntu-latest
-
-    steps:
-      - name : 📥 Depoyu al
-        uses : actions/checkout@v6.0.2
-
-      - name : 🔧 uv'yi kur
-        uses : astral-sh/setup-uv@v7.6.0
-        with :
-          enable-cache: true
-
-      - name : 🔧 Python'ı kur
-        run  : uv python install 3.14
-
-      - name : 🔧 esbuild'i kur
-        run  : npm install --global esbuild@0.28.2
-
-      # Test düşerse sürüm yayınlanmaz.
-      - name : 🧪 Testleri koş
-        run  : uv run python -m unittest discover --durations 15 -s tests -v
-
-      - name : 🔨 Paketi derle
-        run  : uv build
-
-      - name : 🚢 PyPI'ye yükle
-        uses : pypa/gh-action-pypi-publish@release/v1
-        with :
-          password: ${{ secrets.PYPI_PASSWORD }}
-          # Sürümü değişmeyen itiş de bu işi başlatır; yayındaki sürüm atlanır, kırmızı yalnız gerçek hatada görünür.
-          skip-existing: true
+    uses: ./.github/workflows/pypiOrtak.yml
+    with:
+      prepare: npm install --global esbuild@0.28.2
+      test: uv run python -m unittest discover --durations 15 -s tests -v
+    secrets:
+      PYPI_PASSWORD: ${{ secrets.PYPI_PASSWORD }}
