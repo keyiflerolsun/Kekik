@@ -46,13 +46,20 @@ def front():
     return (setting("frontend") + "/",) if setting("frontend") else ()
 
 
+def tracked(repo):
+    """Dizinin izlenen dosyaları (`git ls-files`, dizine göre yol); diskte olmayan ve arşivdeki (`archived`) dosya girmez."""
+    listed = subprocess.run(["git", "ls-files", "-z"], cwd=repo, capture_output=True, check=True).stdout.decode("utf-8")
+    found  = [path for path in listed.split("\0") if path and (repo / path).is_file()]
+
+    return [path for path in found if not any((repo / path).is_relative_to(folder) for folder in setting("archived"))]
+
+
 @cached
 def all_files():
-    """İzlenen dosyalar (`git ls-files`). Disk yürüyüşü derleme çıktısını da (karma adlı woff2, `.min`) denetliyordu:
+    """İzlenen dosyalar. Disk yürüyüşü derleme çıktısını da (karma adlı woff2, `.min`) denetliyordu:
     derlenen her ağaçta `file-name` düşüyordu. İzlenmeyen dosya, öteki worktree ve önbellek böylece girmez; diskte
     olmayan (silinmiş, henüz commit'lenmemiş) dosya atlanır."""
-    listed = subprocess.run(["git", "ls-files", "-z"], cwd=root(), capture_output=True, check=True)
-    return tuple(sorted(path for path in listed.stdout.decode("utf-8").split("\0") if path and (root() / path).is_file()))
+    return tuple(sorted(tracked(root())))
 
 
 def files(suffix, prefixes=("",)):
@@ -72,12 +79,7 @@ def vendored(path):
 @cached
 def consumer_files(suffix):
     """Tüketici depoların izlenen `suffix` dosyaları (mutlak yol)."""
-    found = []
-    for repo in CONTEXT.consumers:
-        listed = subprocess.run(["git", "ls-files", "-z"], cwd=repo, capture_output=True, check=True).stdout.decode("utf-8")
-        found += [repo / path for path in listed.split("\0") if path.endswith(suffix) and (repo / path).is_file()]
-
-    return tuple(found)
+    return tuple(repo / path for repo in CONTEXT.consumers for path in tracked(repo) if path.endswith(suffix))
 
 
 @cached

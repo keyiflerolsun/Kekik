@@ -1,6 +1,6 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-"""Proje ayarının denetime etkisi: paket yolu, kitin sınıfı, kardeş proje, sayfa ömürlü dinleyici, türeyen renk,
+"""Proje ayarının denetime etkisi: paket yolu, kitin sınıfı, kardeş proje, arşiv, sayfa ömürlü dinleyici, türeyen renk,
 ölçeksiz token ve metin sözlüğü."""
 
 from contextlib     import contextmanager
@@ -73,6 +73,27 @@ class Ayar(TestCase):
         with depo({"ortak/kur.py" : "def ekle(app):\n    return app\n", "web/ana.py" : kullanan}) as kok:
             self.assertEqual(bulgu(kok, 'root = "ortak"'), {"dead-py-function" : {"kur.py" : 1}})
             self.assertEqual(bulgu(kok, 'root = "ortak"', 'consumers = ["web"]'), {})
+
+    def test_arsiv_denetlenmez_ve_kullanimi_sayilmaz(self):
+        islev, kullanan = "def ekle(app):\n    return app\n", "from ortak.kur import ekle\n\nekle(1)\n"
+        olu             = {"dead-py-function" : {"kur.py" : 1}}
+        with depo({"kur.py" : islev, "Eski/ana.py" : kullanan.replace("ortak.", ""), "Eski/olu.py" : "def bos():\n    pass\n"}) as kok:
+            self.assertEqual(bulgu(kok), {"dead-py-function" : {"Eski/olu.py" : 1}})
+            self.assertEqual(bulgu(kok, 'archived = ["Eski"]'), olu)
+            with self.assertRaisesRegex(ValueError, "arşiv dizini bulunamadı: Yok"):
+                bulgu(kok, 'archived = ["Eski", "Yok"]')
+
+        # Kardeş projenin ve tüketici deponun arşivindeki kullanım da sayılmaz
+        kardes = '[[project]]\nroot = "ortak"\nconsumers = ["web"]\n\n[[project]]\nroot = "web"\n'
+        with depo({"ortak/kur.py" : islev, "web/Eski/ana.py" : kullanan, "standart.toml" : kardes}) as kok:
+            self.assertEqual(denetle(kok)[kok / "ortak"], {})
+            yaz(kok, "standart.toml", kardes + 'archived = ["Eski"]\n')
+            self.assertEqual(denetle(kok)[kok / "ortak"], olu)
+
+        with depo({"kur.py" : islev}) as kok, depo({"Eski/ana.py" : kullanan}) as tuketici:
+            self.assertEqual(denetle(kok, consumers=[tuketici]), {kok : {}})
+            yaz(tuketici, "standart.toml", '[[project]]\narchived = ["Eski"]\n')
+            self.assertEqual(denetle(kok, consumers=[tuketici]), {kok : olu})
 
     def test_sayfa_omurlu_dinleyicide_sinyal_aranmaz(self):
         js = "Public/Static/JS/ana.js"

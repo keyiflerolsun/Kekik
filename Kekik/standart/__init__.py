@@ -23,7 +23,7 @@ Paket yapısı:
 - `denetimler`: denetim adları."""
 
 from .denetimler  import CHECKS
-from .ayar        import projects, FILE
+from .ayar        import projects, archives, FILE
 from .depo        import open_project, cached, setting, front, root, all_files, files, file_set, text, tree, nodes, of_type, module_name, module_path
 from .python      import oversized, repeated_keys, HARD_LIMIT
 from .css         import sheets, plain
@@ -45,9 +45,11 @@ def denetle(repo, extra=None, consumers=(), patterns=()):
     """Deponun her projesinde denetimler: `{proje kökü: {ad: sonuç}}`, yalnız ihlali olanlar. `extra(proje kökü)` projeye özgü
     denetim sözlüğünü verir; `consumers` kütüphanenin tüketici depolarıdır (ölü kod denetiminde kullanım sayılır); `patterns`
     deponun ayarına eklenen yorum izi kalıplarıdır (kalıpları deposunda tutulamayan, ör. açık depo, çağıranın listesi)."""
-    found = {}
+    found   = {}
+    outside = [folder for consumer in consumers for folder in archives(consumer)]
     for project, settings in projects(repo):
-        open_project(project, {**settings, "team_traces" : [*settings["team_traces"], *patterns]}, [*settings["consumers"], *consumers])
+        merged = {**settings, "team_traces" : [*settings["team_traces"], *patterns], "archived" : [*settings["archived"], *outside]}
+        open_project(project, merged, [*settings["consumers"], *consumers])
         checks          = {**CHECKS, **(extra(project) if extra else {})}
         found[project]  = {name : result for name, check in sorted(checks.items()) if (result := check())}
 

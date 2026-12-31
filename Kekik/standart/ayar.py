@@ -14,6 +14,7 @@ sabitidir. Dosyası olmayan depo tek projedir (kök), frontend'i yoktur.
     api_doc     = "KULLANIM.md"                       # yayımlanan kütüphanenin API belgesi: adı geçen işlev kullanılır
     consumers   = ["Uygulama"]                        # bu projeyi içe aktaran kardeş projeler: oradaki kullanım sayılır
     template_texts = true                             # metin sözlüğü yok, görünen metin şablonda yazılır
+    archived    = ["Eski"]                            # yayında olmayan dizinler: denetlenmez, oradaki kullanım sayılmaz
     page_listeners = true                             # dinleyici sayfayla ölür (sayfa yerinde değişmez): `signal` aranmaz
 
 Bilinmeyen anahtar hata verir: yanlış yazılmış ayar sessizce varsayılana düşmez."""
@@ -41,6 +42,7 @@ DEFAULTS = {
     "allowed_sets"    : {},
     "api_doc"         : None,
     "consumers"       : [],
+    "archived"        : [],
     "page_listeners"  : False,
     "template_texts"  : False,
 }
@@ -67,14 +69,28 @@ def resolve(value):
     return str(package_root(package) / value.partition(":")[2]) if package else value
 
 
+def read(repo):
+    return tomllib.loads((repo / FILE).read_text("utf-8")) if (repo / FILE).is_file() else {}
+
+
+def archives(repo):
+    """Deponun bütün projelerinin `archived` dizinleri (mutlak yol): kardeş projenin arşivindeki kullanım da sayılmaz."""
+    repo  = Path(repo)
+    found = [repo / entry.get("root", ".") / folder for entry in read(repo).get("project", []) for folder in entry.get("archived", [])]
+    if missing := [folder.relative_to(repo).as_posix() for folder in found if not folder.is_dir()]:
+        raise ValueError(f"{FILE}: arşiv dizini bulunamadı: {', '.join(missing)}")
+
+    return found
+
+
 def projects(repo):
     """Deponun projeleri: `(proje kökü, ayar)`; ayar `team_traces` alanını da taşır."""
     repo = Path(repo)
-    data = tomllib.loads((repo / FILE).read_text("utf-8")) if (repo / FILE).is_file() else {}
+    data = read(repo)
     if unknown := set(data) - {"team_traces", "project"}:
         raise ValueError(f"{FILE}: bilinmeyen anahtar: {', '.join(sorted(unknown))}")
 
-    found = []
+    found, archived = [], archives(repo)
     for entry in data.get("project", [{}]):
         if unknown := set(entry) - set(DEFAULTS):
             raise ValueError(f"{FILE}: bilinmeyen proje anahtarı: {', '.join(sorted(unknown))}")
@@ -87,6 +103,7 @@ def projects(repo):
         merged.update({key : resolve(merged[key]) for key in RESOLVED})
         # Kardeşler kendiliğinden sayılmaz: aynı adlı dosyaları olan uygulamalar birbirinin ölü kodunu gizlerdi
         merged["consumers"] = [repo / consumer for consumer in merged["consumers"]]
+        merged["archived"]  = archived
         found.append((repo / merged["root"], merged))
 
     return found
