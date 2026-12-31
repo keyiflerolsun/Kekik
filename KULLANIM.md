@@ -15,7 +15,7 @@ Kurulum ve genel bakış [README](README.md)'de.
 | `mcp`       | `Kekik.mcp` | fastmcp |
 | `mail`      | `Kekik.mail` | aiosmtplib |
 | `telegram`  | `Kekik.telegram` | telethon, cryptg, tinydb, pymongo, pyyaml, uvloop |
-| `zamanlama` | `Kekik.telegram.zamanlama` | apscheduler |
+| `zamanlama` | `Kekik.zamanla`, `Kekik.telegram.zamanlama` | apscheduler |
 | `search`    | `Kekik.search.suggest` | rapidfuzz |
 | `http`      | `Kekik.http` | curl_cffi |
 
@@ -298,6 +298,13 @@ sh_format --check .    # Bash betikleri ve kök Makefile
 
 ### **[guncel](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/guncel.py)**
 Sürümsüz bağımlılıkların yeni sürümü (`python -m Kekik.guncel`).
+
+### **[zamanla](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/zamanla.py)**
+Docker'da crontab yerine: saati gelen komutu ayrı süreç olarak koşar, `docker stop`ta süren işin bitmesini bekler. Saat dilimi `TZ`, haftanın günü adla.
+```yaml
+command: [python3, -m, Kekik.zamanla, "30 0 * * * python3 is.py", "20 4 * * sun python3 is.py hafta"]
+stop_grace_period: 30m  # süren iş bundan uzunsa kesilir
+```
 
 ### **[api](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/api)**
 FastAPI uygulamalarının ortak çekirdeği.
