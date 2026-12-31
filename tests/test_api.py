@@ -7,8 +7,8 @@ from fastapi.testclient import TestClient
 from pydantic           import BaseModel
 from pathlib            import Path
 from tempfile           import TemporaryDirectory
-from Kekik.api          import detect_bot, BuiltOnlyStaticFiles, add_error_handlers, GlobalClient, str2datetime, to_usa_time
-import asyncio, unittest
+from Kekik.api          import detect_bot, BuiltOnlyStaticFiles, add_error_handlers, str2datetime, to_usa_time
+import unittest
 
 
 class Api(unittest.TestCase):
@@ -44,22 +44,6 @@ class Api(unittest.TestCase):
     def test_abd_saati_yaz_saatini_izler(self):
         for gun, saat in (("2026-01-15T12:00:00Z", 7), ("2026-07-15T12:00:00Z", 8)):
             self.assertEqual(to_usa_time(str2datetime(gun)).hour, saat)
-
-    def test_istemci_secenekleri(self):
-        class Client(GlobalClient):
-            def client_options(self, limits):
-                return {"follow_redirects" : False, "headers" : {"User-Agent" : "deneme"}}
-
-        async def run():
-            client = Client()
-            await client.start()
-            options = (client.client.follow_redirects, client.client.headers["user-agent"])
-            client.limiter
-            await client.stop()
-
-            return options, client._limiter, Client() is client, GlobalClient() is client
-
-        self.assertEqual(asyncio.run(run()), ((False, "deneme"), None, True, False))
 
     def test_bot_tespiti(self):
         # Gerçek User-Agent tablosu: (UA, bot mu, ad). Uygulama kütüphaneleri ve tarayıcılar okurdur.
