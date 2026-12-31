@@ -3,7 +3,7 @@
 """CSS denetimleri: frontend kökündeki (`frontend`) `**/Static/CSS/**/*.css`, `.min.css` hariç,
 üçüncü taraf dosya hariç, yorumlar atılmış metin. Desenler bildirim değerine uygulanır (`özellik: değer`), seçicideki `#kimlik` renk sayılmaz."""
 
-from .depo import files, text, setting, front, vendored
+from .depo import files, text, setting, front, under, vendored
 import re
 
 COMMENT    = re.compile(r"/\*.*?\*/", re.S)
@@ -59,7 +59,7 @@ def sheets():
     if not front():
         return []
 
-    return [path for path in files(".css", front()) if "/Static/CSS/" in path and not path.endswith(".min.css") and not vendored(path)]
+    return [path for path in files(".css", front()) if under(path, "/Static/CSS/") and not path.endswith(".min.css") and not vendored(path)]
 
 
 def plain(path):

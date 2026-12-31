@@ -5,9 +5,11 @@ aynı yürüyüşü ve önbelleği paylaşır. Bağlam süreç başına tektir: 
 önbellekleri boşaltır; depolar sırayla denetlenir. Kütüphanenin dışa açtığı ad depoda kullanılmasa da tüketicide kullanılır: ölü kod
 denetimi tüketici depoların izlenen dosyalarını da kullanım sayar (`consumer_files`)."""
 
+from .ayar       import FILE
 from collections import defaultdict
 from functools   import cache
 from pathlib     import Path
+from posixpath   import normpath
 from types       import SimpleNamespace
 import ast, io, subprocess, tokenize
 
@@ -41,9 +43,24 @@ def setting(key):
     return CONTEXT.settings[key]
 
 
+def under(path, *folders):
+    """Yol verilen dizinlerden (`/Static/CSS/`) birinin altındadır; dizin proje kökünde de durabilir."""
+    return any(folder in f"/{path}" for folder in folders)
+
+
+@cached
 def front():
-    """Frontend kökünün öneki (`frontend`); frontend'i olmayan projede boş: frontend denetimleri dosya bulmaz."""
-    return (setting("frontend") + "/",) if setting("frontend") else ()
+    """Frontend kökünün öneki (`frontend`); frontend'i olmayan projede boş: frontend denetimleri dosya bulmaz. Yazılmış kökte varlık ve
+    şablon yoksa hata verir: yanlış yol, denetim koşmadan temiz görünürdü."""
+    if not setting("frontend"):
+        return ()
+
+    folder = normpath(setting("frontend"))
+    prefix = "" if folder == "." else f"{folder}/"
+    if not any(path.startswith(prefix) and under(path, "/Static/", "/Templates/") for path in all_files()):
+        raise ValueError(f"{FILE}: frontend altında Static ya da Templates dosyası yok: {setting('frontend')} ({root().name})")
+
+    return (prefix,)
 
 
 def tracked(repo):
@@ -68,12 +85,12 @@ def files(suffix, prefixes=("",)):
 
 def is_test(path):
     """Test dosyası: kökte ya da alt dizinde duran bir `tests/` altındadır."""
-    return "/tests/" in f"/{path}"
+    return under(path, "/tests/")
 
 
 def vendored(path):
     """Üçüncü taraf dosya (`vendor/` ve yazı tipi dizini): yayımlandığı ad ve yazımla durur, projenin kurallarıyla ölçülmez."""
-    return "/vendor/" in path or "/Static/Fonts/" in path
+    return under(path, "/vendor/", "/Static/Fonts/")
 
 
 @cached

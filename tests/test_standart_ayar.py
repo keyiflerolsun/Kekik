@@ -55,6 +55,29 @@ class Ayar(TestCase):
         with depo(dosyalar) as kok:
             self.assertEqual({ad : sorted(yollar) for ad, yollar in bulgu(kok).items() if "barrel" in ad}, {"barrel-bypass" : ["Routers/giris.py"]})
 
+    def test_kokteki_arayuz_ayni_bulguyu_verir(self):
+        dosyalar = {
+            "Static/CSS/Ana.css"        : ".olu { color: #f00; }\n",
+            "Static/CSS/vendor/Kit.css" : ".kit { color: #f00; }\n",
+            "Static/Fonts/Yazi.css"     : "@font-face { src: url(a); }\n",
+            "Static/JS/ana.js"          : "document.addEventListener('click', ac);\n",
+            "Templates/a.html.j2"       : '<p style="top: 0">Toplam karar</p>\n',
+        }
+        with depo({f"Public/{ad}" : metin for ad, metin in dosyalar.items()}) as kok:
+            beklenen = {ad : {yol.removeprefix("Public/") for yol in yollar} for ad, yollar in bulgu(kok, 'frontend = "Public"').items()}
+            for yazim in ("Public/", "./Public"):
+                self.assertEqual(bulgu(kok, f'frontend = "{yazim}"'), bulgu(kok, 'frontend = "Public"'), yazim)
+
+        self.assertLessEqual({"css-raw-color", "dead-css-class", "file-name", "js-listener-signal", "template-inline-style"}, set(beklenen))
+        with depo(dosyalar) as kok:
+            self.assertEqual({ad : set(yollar) for ad, yollar in bulgu(kok, 'frontend = "."').items()}, beklenen)
+
+    def test_dosyasiz_frontend_hata_verir(self):
+        with depo({"Public/Static/CSS/a.css" : "a { top: 0; }\n", "Kod/a.py" : "A = 1\n"}) as kok:
+            for yazim in ("Pubic", "Kod", "Public/Static/JS"):
+                with self.assertRaisesRegex(ValueError, f"frontend.*{yazim}"):
+                    bulgu(kok, f'frontend = "{yazim}"')
+
     def test_kitin_yazdigi_sinif_olu_sayilmaz(self):
         css = "Public/Static/CSS/simge.css"
         with depo({css : ".kp-sorun-simge { color: red; }\n"}) as kok:

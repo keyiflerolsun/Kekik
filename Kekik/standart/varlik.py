@@ -2,7 +2,7 @@
 
 """Varlık denetimleri: JS dinleyicisi, `matchMedia` kırılımı, dosya adı ve frontend dosyasının boyu."""
 
-from .depo    import all_files, text, setting, front, vendored
+from .depo    import all_files, text, setting, front, under, vendored
 from .kirilim import WIDTH, breakpoints, off_scale, scale
 import re
 
@@ -20,12 +20,12 @@ QUOTES      = "'\"`"
 
 def owned():
     """Projenin kendi statik varlıkları ve şablonları; üçüncü taraf dosyalar dışarıda."""
-    public = [path for path in all_files() if front() and path.startswith(front()) and ("/Static/" in path or "/Templates/" in path)]
+    public = [path for path in all_files() if front() and path.startswith(front()) and under(path, "/Static/", "/Templates/")]
     return [path for path in public if not vendored(path)]
 
 
 def scripts():
-    return [path for path in owned() if "/Static/JS/" in path and path.endswith(".js") and not path.endswith(".min.js")]
+    return [path for path in owned() if under(path, "/Static/JS/") and path.endswith(".js") and not path.endswith(".min.js")]
 
 
 def arguments(source, start):

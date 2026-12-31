@@ -3,7 +3,7 @@
 """Şablon denetimleri: frontend kökündeki (`frontend`) `**/Templates/**/*.j2`, Jinja yorumları (`{# … #}`) atılmış metin; bir de o şablonları
 çizen Python ortamı."""
 
-from .depo import files, text, setting, front, of_type
+from .depo import files, text, setting, front, under, of_type
 import ast, re
 
 COMMENT   = re.compile(r"\{#.*?#\}", re.S)
@@ -48,7 +48,7 @@ METHODS = re.compile(r"\.(clear|copy|items|keys|get|pop|popitem|update|values|se
 
 
 def templates():
-    return [path for path in files(".j2", front()) if "/Templates/" in path] if front() else []
+    return [path for path in files(".j2", front()) if under(path, "/Templates/")] if front() else []
 
 
 def plain(path):
