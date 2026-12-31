@@ -7,14 +7,14 @@ Kendi oturumunu açan kod (`AsyncSession`) curl_cffi'yi doğrudan kullanır. Ek:
 from .request_limiter              import RequestLimiter
 from curl_cffi                     import CurlOpt
 from curl_cffi.requests            import AsyncSession, Cookies, Headers, Response
-from curl_cffi.requests.exceptions import ConnectionError, ConnectTimeout, DNSError, HTTPError, InvalidSchema, RequestException, SSLError, Timeout
+from curl_cffi.requests.exceptions import ConnectionError, ConnectTimeout, DNSError, HTTPError, InvalidSchema, ProxyError, RequestException, SSLError, Timeout
 from typing                        import Self
 from urllib.parse                  import urlsplit
 import asyncio
 
 __all__ = (
     "HttpClient", "Response", "Headers", "Cookies", "RequestException", "HTTPError", "ConnectionError", "ConnectTimeout", "Timeout", "DNSError",
-    "SSLError", "InvalidSchema"
+    "SSLError", "ProxyError", "InvalidSchema"
 )
 
 
