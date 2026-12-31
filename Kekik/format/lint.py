@@ -3,13 +3,15 @@
 """Biçimle düzelmeyen bulgular: kullanılmayan ve işlev içi import, pyflakes uyarısı, eski typing adı, çok büyük dosya, uzun işlev,
 iç içe `return`."""
 
-from .exits      import long_functions
-from .text       import line_context
-from collections import defaultdict
+from .exits             import long_functions
+from .text              import line_context
+from collections        import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 import ast, os, re, subprocess
 
 FILE_LIMIT     = 600
 PYFLAKES_LIMIT = 60  # sn
+CHUNK          = 100  # dosya
 # Yerleşik sözdizimi ya da collections.abc karşılığı olan typing adları
 TYPING_ALIASES = set(
     "Optional Union List Dict Tuple Set FrozenSet Type Text Deque DefaultDict OrderedDict Counter ChainMap Callable Iterable Iterator Generator "
@@ -68,21 +70,28 @@ def unused_imports(file_path, lines, offset):
     ]
 
 
+def _flake_output(file_paths):
+    return subprocess.run(["uvx", "pyflakes", *file_paths], capture_output=True, text=True, timeout=PYFLAKES_LIMIT).stdout
+
+
 def pyflakes(file_paths):
-    """`uvx pyflakes` uyarıları, {dosya : [uyarı]}. Bütün dosyalar tek çağrıda denetlenir: `uvx` her çağrıda ortam çözümler. Kullanılmayan
+    """`uvx pyflakes` uyarıları, {dosya : [uyarı]}. Dosyalar işlemci başına bir çağrıya bölünür, CHUNK'tan küçük parça açılmaz. Kullanılmayan
     import `unused_imports`ındır. Denetim koşamadıysa nedeni (metin) döner."""
     found = {path : [] for path in file_paths}
     if not file_paths:
         return found
 
+    size   = max(CHUNK, -(-len(file_paths) // (os.cpu_count() or 1)))
+    chunks = [file_paths[start:start + size] for start in range(0, len(file_paths), size)]
     try:
-        proc = subprocess.run(["uvx", "pyflakes", *file_paths], capture_output=True, text=True, timeout=PYFLAKES_LIMIT)
+        with ThreadPoolExecutor(len(chunks)) as pool:
+            output = "".join(pool.map(_flake_output, chunks))
     except OSError:
         return "uvx yok"
     except subprocess.TimeoutExpired:
         return f"{PYFLAKES_LIMIT} sn'de bitmedi"
 
-    for line in proc.stdout.splitlines():
+    for line in output.splitlines():
         path, _, message = line.partition(".py:")
         if f"{path}.py" in found and "imported but unused" not in line and "unable to detect undefined names" not in line:
             found[f"{path}.py"].append(message.strip())

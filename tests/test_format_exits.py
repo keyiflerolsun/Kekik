@@ -11,6 +11,7 @@ from pathlib             import Path
 from tempfile            import TemporaryDirectory
 from textwrap            import dedent
 from unittest            import TestCase, main, skipUnless
+from unittest.mock       import patch
 import io, shutil
 
 
@@ -204,6 +205,40 @@ class GoVeBash(TestCase):
         self.assertEqual(len(found), 3)
         for part in ("açıklaması yok", ".PHONY", "küçük harf"):
             self.assertTrue(any(part in line for line in found), part)
+
+
+@skipUnless(shutil.which("gofmt"), "gofmt kurulu değil")
+class GoDosyasi(TestCase):
+    def test_check_yazmaz_ve_bulguyu_doner(self):
+        crooked = "package a\n\nfunc A() int {\n  x := 1\n  x++\n  return x\n}\n"
+        late    = go.HEADER + "\npackage a\n\nfunc A() {\n}\n\nvar B = 1\n"
+        with TemporaryDirectory() as folder, redirect_stdout(io.StringIO()) as output:
+            file = Path(folder) / "a.go"
+            file.write_text(crooked, "utf-8")
+            self.assertFalse(go.format_file(str(file), check=True))
+            self.assertEqual(file.read_text("utf-8"), crooked)
+            self.assertFalse(go.format_file(str(file)))
+            self.assertEqual(file.read_text("utf-8"), go.HEADER + "\npackage a\n\nfunc A() int {\n\tx := 1\n\tx++\n\n\treturn x\n}\n")
+            self.assertTrue(go.format_file(str(file), check=True))
+            file.write_text(late, "utf-8")
+            self.assertFalse(go.format_file(str(file), check=True))
+            file.write_text("package a\n\nfunc {\n", "utf-8")
+            self.assertFalse(go.format_file(str(file), check=True))
+
+        self.assertIn(f"{file}: biçim farkı", output.getvalue())
+        self.assertIn(f"{file}: dosya ortasında const/var", output.getvalue())
+
+
+class Pyflakes(TestCase):
+    def test_parcalar_birlesir(self):
+        """Her parçanın uyarısı kendi dosyasına yazılır."""
+        files  = [f"/a/{number}.py" for number in range(lint.CHUNK + 5)]
+        output = lambda chunk: "".join(f"{file}:1:1: undefined name 'x'\n" for file in chunk)
+        with patch("os.cpu_count", return_value=4), patch.object(lint, "_flake_output", side_effect=output) as call:
+            found = lint.pyflakes(files)
+
+        self.assertEqual(found, {file : ["1:1: undefined name 'x'"] for file in files})
+        self.assertEqual(call.call_count, 2)
 
 
 if __name__ == "__main__":

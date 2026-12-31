@@ -1,12 +1,12 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-"""`go_format [dosya|dizin ...]`: Go dosyalarına başlığı ekler, goimports (yoksa gofmt) koşar; uzun dosya ve işlevi, dosya ortasındaki
-const/var tanımını gösterir."""
+"""`go_format [--check] [dosya|dizin ...]`: Go dosyalarına başlığı ekler, goimports (yoksa gofmt) koşar; uzun dosya ve işlevi, dosya
+ortasındaki const/var tanımını gösterir. `--check` yazmaz, fark ya da bulgu varsa çıkış 1."""
 
 from .exits  import MIN_BEFORE, long_functions, separate_exits
 from .files  import SIGNATURE, source_files
 from pathlib import Path
-import argparse, io, os, re, shutil, subprocess
+import argparse, io, os, re, shutil, subprocess, sys
 
 HEADER     = f"// {SIGNATURE}\n"
 GOIMPORTS  = os.path.expanduser("~/go/bin/goimports")
@@ -37,22 +37,23 @@ def with_header(content):
     return f"{HEADER}\n{body.lstrip('\n')}"
 
 
-def run_formatter(path):
-    """goimports yerel modülün import'larını ayrı gruba alır; ikisi de gofmt biçimini üretir."""
+def run_formatter(path, source):
+    """Kaynağın biçimlenmiş hâli, düşerse None. goimports yerel modülün import'larını ayrı gruba alır; ikisi de gofmt biçimini üretir."""
     if os.path.exists(GOIMPORTS):
         module  = module_name(path)
-        command = [GOIMPORTS, "-w", *(["-local", module] if module else []), path]
+        command = [GOIMPORTS, "-srcdir", path, *(["-local", module] if module else [])]
     elif shutil.which("gofmt"):
-        command = ["gofmt", "-w", path]
+        command = ["gofmt"]
     else:
         print("[-] goimports/gofmt bulunamadı: go install golang.org/x/tools/cmd/goimports@latest")
-        return False
+        return None
 
-    proc = subprocess.run(command, capture_output=True, text=True)
+    proc = subprocess.run(command, input=source, capture_output=True, text=True)
     if proc.returncode:
         print(f"  ❌ {path}\n      {proc.stderr.strip()}")
+        return None
 
-    return proc.returncode == 0
+    return proc.stdout
 
 
 def code_lines(text):
@@ -131,41 +132,50 @@ def warnings(lines):
     return out
 
 
-def format_file(path):
-    file = Path(path)
-    old  = file.read_text(encoding="utf-8")
-    new  = with_header(old)
-    if new != old:
-        file.write_text(new, encoding="utf-8")
+def format_file(path, check=False):
+    """Dosyayı biçimler; `check` yazmaz. Biçim farkı, bulgu ya da hata yoksa True döner."""
+    file   = Path(path)
+    old    = file.read_text(encoding="utf-8")
+    source = run_formatter(path, with_header(old))
+    if source is None:
+        return False
 
-    if not run_formatter(path):
-        return
-
-    lines = io.StringIO(file.read_text(encoding="utf-8")).readlines()
+    lines = io.StringIO(source).readlines()
     final = "".join(separate_exits(lines, exit_rows(lines), "//"))
-    if final != "".join(lines):
-        file.write_text(final, encoding="utf-8")
-
     if final != old:
-        print(f"Formatted: {path}")
+        print(f"{path}: biçim farkı" if check else f"Formatted: {path}")
+        if not check:
+            file.write_text(final, encoding="utf-8")
 
-    if found := warnings(final.splitlines()):
+    found = warnings(final.splitlines())
+    if found and check:
+        print(*(f"{path}: {row}" for row in found), sep="\n")
+    elif found:
         print(f"  ⚠️  {path}", *found, sep="\n      ")
+
+    return final == old and not found
+
+
+def process(path, check):
+    if os.path.isdir(path):
+        return all([format_file(file, check) for file in source_files(path, ".go")])
+
+    if os.path.isfile(path) and path.endswith(".go"):
+        return format_file(path, check)
+
+    exists = os.path.isfile(path)
+    print(f"Go dosyası değil, atlanıyor: {path}" if exists else f"Hatalı yol: {path}")
+
+    return exists
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", nargs="*", default=["."], help="Dosya ya da dizin (varsayılan: bulunulan dizin)")
-    for path in map(os.path.abspath, parser.parse_args().paths):
-        if os.path.isdir(path):
-            for file in source_files(path, ".go"):
-                format_file(file)
-        elif not os.path.isfile(path):
-            print(f"Hatalı yol: {path}")
-        elif path.endswith(".go"):
-            format_file(path)
-        else:
-            print(f"Go dosyası değil, atlanıyor: {path}")
+    parser.add_argument("--check", action="store_true", help="Yazmaz; bulgu varsa çıkış 1")
+    args  = parser.parse_args()
+    clean = all([process(os.path.abspath(path), args.check) for path in args.paths])
+    sys.exit(1 if args.check and not clean else 0)
 
 
 if __name__ == "__main__":

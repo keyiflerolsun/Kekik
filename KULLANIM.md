@@ -274,7 +274,7 @@ Python, Go ve Bash biçimleyicileri. `uv tool install Kekik` üç komutu kurar; 
 ```bash
 py_format .            # biçimler, düzeltemediğini gösterir
 py_format --check .    # yazmaz, bulgu varsa çıkış 1
-go_format main.go
+go_format --check .    # Go dosyaları
 sh_format --check .    # Bash betikleri ve kök Makefile
 ```
 
