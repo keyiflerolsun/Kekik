@@ -2,10 +2,12 @@
 
 """Kekik.api.konum: IP konumunun ön belleği, ağ numarası ve istek kaydında kapatılması (ağsız)."""
 
-from fastapi       import FastAPI
-from unittest.mock import patch
-from Kekik.api     import add_request_logging, wait_spawned_tasks
-from Kekik.api     import istek, konum
+from curl_cffi.requests.exceptions import Timeout
+from fastapi                       import FastAPI
+from types                         import SimpleNamespace
+from unittest.mock                 import patch
+from Kekik.api                     import add_request_logging, wait_spawned_tasks
+from Kekik.api                     import istek, konum
 import asyncio, httpx, unittest
 
 KONUM = {"ulke" : "Turkey", "il" : "Istanbul Province", "ilce" : "Kadikoy", "isp" : "X", "sirket" : "X", "host" : "AS1 Ornek Ag Hizmetleri AS"}
@@ -18,7 +20,7 @@ class Konum(unittest.IsolatedAsyncioTestCase):
     async def test_yerel_ip_sorulmaz_basari_tutulur(self):
         cagri, yanitlar = [], [{"status" : "fail"}, {"error" : True}, {"bogon" : True}]
 
-        async def fetch(adres, **ayar):
+        async def fetch(_, adres):
             cagri.append(adres)
             await asyncio.sleep(0.01)
             veri = yanitlar.pop(0) if yanitlar else {
@@ -30,9 +32,9 @@ class Konum(unittest.IsolatedAsyncioTestCase):
                 "as"         : "AS1"
             }
 
-            return httpx.Response(200, json=veri)
+            return SimpleNamespace(json=lambda: veri)
 
-        with patch.object(konum.global_request, "fetch", fetch):
+        with patch.object(konum.HttpClient, "get", fetch):
             self.assertEqual(await konum.ip_location("192.0.2.1"), {"hata" : "Yerel IP"})
             self.assertEqual(await konum.ip_location("yok"), {"hata" : "Geçersiz IP"})
             self.assertEqual(cagri, [])
@@ -52,12 +54,12 @@ class Konum(unittest.IsolatedAsyncioTestCase):
         # Kapalıyken istemcinin adresi hiçbir sağlayıcıya gitmez, satırın ve kaydın konumu boştur; varsayılan açıktır.
         cagri = []
 
-        async def fetch(adres, **ayar):
+        async def fetch(_, adres):
             cagri.append(adres)
-            return httpx.Response(200, json={"country" : "Turkey", "regionName" : "Istanbul", "city" : "Kadikoy", "as" : "AS1 Ornek Ag"})
+            return SimpleNamespace(json=lambda: {"country" : "Turkey", "regionName" : "Istanbul", "city" : "Kadikoy", "as" : "AS1 Ornek Ag"})
 
         for ayar, konumu, soru in (({}, "Turkey | Istanbul | Kadikoy | Ornek Ag", 1), ({"location" : False}, "", 0)):
-            with self.subTest(ayar=ayar), patch.object(konum.global_request, "fetch", fetch), patch.object(istek.konsol, "log") as satir:
+            with self.subTest(ayar=ayar), patch.object(konum.HttpClient, "get", fetch), patch.object(istek.konsol, "log") as satir:
                 cagri.clear()
                 konum._LOCATIONS.clear()
                 app, kayitlar = FastAPI(), []
@@ -89,13 +91,13 @@ class Konum(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(konum.asn_of({"hata" : "Yerel IP"}))
 
     async def test_saglayici_hatasi_nedenle_yazilir(self):
-        async def fetch(adres, **ayar):
-            raise httpx.ReadTimeout("zaman")
+        async def fetch(_, adres):
+            raise Timeout("zaman")
 
-        with patch.object(konum.global_request, "fetch", fetch):
+        with patch.object(konum.HttpClient, "get", fetch):
             self.assertEqual(
                 await konum.ip_location("8.8.4.4"),
-                {"hata" : "Konum bulunamadı (ip-api.com: ReadTimeout; ipapi.co: ReadTimeout; ipinfo.io: ReadTimeout)"},
+                {"hata" : "Konum bulunamadı (ip-api.com: Timeout; ipapi.co: Timeout; ipinfo.io: Timeout)"},
             )
 
 

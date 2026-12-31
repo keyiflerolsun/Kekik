@@ -5,8 +5,8 @@ konum metni (`location_parts`) ve ağ numarası (`asn_of`) da buradan."""
 
 from ipaddress import ip_address
 from time      import monotonic
-from .ag       import global_request
 from .gorev    import prune_bounded_cache, cache_miss_protection
+from ..http    import HttpClient
 
 LOCATION_TTL     = 60 * 60
 LOCATION_LIMIT   = 10_000
@@ -34,18 +34,19 @@ _LOCATIONS : dict[str, tuple[float, dict[str, str]]] = {}
 async def _locate(ip: str) -> dict[str, str]:
     # Sağlayıcı hatası yutulmaz: hepsi düşerse nedenleri istek satırının konum alanına yazılır.
     nedenler = []
-    for ad, adres, kayit_yok, alanlar in _PROVIDERS:
-        try:
-            veri = (await global_request.fetch(adres.format(ip=ip), timeout=LOCATION_TIMEOUT)).json()
-        except Exception as hata:
-            nedenler.append(f"{ad}: {type(hata).__name__}")
-            continue
+    async with HttpClient("Kekik", timeout=LOCATION_TIMEOUT) as istemci:
+        for ad, adres, kayit_yok, alanlar in _PROVIDERS:
+            try:
+                veri = (await istemci.get(adres.format(ip=ip))).json()
+            except Exception as hata:
+                nedenler.append(f"{ad}: {type(hata).__name__}")
+                continue
 
-        if kayit_yok(veri):
-            nedenler.append(f"{ad}: kayıt yok")
-            continue
+            if kayit_yok(veri):
+                nedenler.append(f"{ad}: kayıt yok")
+                continue
 
-        return {alan : veri.get(kaynak) or "" for alan, kaynak in zip(_FIELDS, alanlar, strict=True)}
+            return {alan : veri.get(kaynak) or "" for alan, kaynak in zip(_FIELDS, alanlar, strict=True)}
 
     return {"hata" : "Konum bulunamadı (" + "; ".join(nedenler) + ")"}
 
