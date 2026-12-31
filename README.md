@@ -29,8 +29,7 @@
 | `Kekik/http.py` | Uygulama boyunca açık kalan HTTP istemcisi |
 | `Kekik/search` | Ad listesinde Türkçe arama, sıralama ve yakın yazılış |
 | `Kekik/paket` | Statik dosya derlemesi (esbuild) ve sürüm eki (`?v=`) |
-| `Kekik/format` | `py_format`, `go_format`, `sh_format` biçimleyicileri |
-| `Kekik/standart` | Kod standardı denetimi; depo ayarı kökteki `standart.toml` |
+| `Kekik/format`, `Kekik/standart` | `py_format`, `go_format`, `sh_format` biçimleyicileri ve kod standardı denetimi (depo ayarı kökteki `standart.toml`) |
 
 ## Ne yapmak istiyorsan
 
