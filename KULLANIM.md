@@ -320,21 +320,21 @@ Uygulama boyunca açık kalan HTTP istemcisi. Seçenekler `curl_cffi`nindir; yan
 ```python
 from Kekik.http import USER_AGENT, HttpClient, RequestException
 
-http = HttpClient("OrnekProje", domain_limit=4)  # ad User-Agent olarak gider; taklitte tarayıcınınki gider
-site = HttpClient(USER_AGENT)                    # tarayıcı kimliğiyle
+http  = HttpClient("OrnekProje", domain_limit=4)
+site  = HttpClient(USER_AGENT, cookies=True)             # çerezi saklar
+buyuk = HttpClient("OrnekProje", timeout=600, stall=20)  # 20 sn veri gelmezse Timeout
+acik  = HttpClient("OrnekProje", public_only=True)       # yalnız herkese açık adres
 
 await http.start()  # uygulama açılırken
 sayfa = await http.get("https://ornek.com", impersonate="chrome")
-yanit = await http.post("http://servis:8000/is", json={"no" : 1}, timeout=15, retry_after=10)  # bağlantı kurulamaz ya da koparsa 10 sn sonra bir kez daha
+yanit = await http.post("http://servis:8000/is", json={"no" : 1}, timeout=15, retry_after=10)  # kopan bağlantıda 10 sn sonra bir kez daha
 
 try:
     fiyat = (await http.get("https://ornek.com/fiyat", timeout=5)).json()
-except RequestException:  # ConnectionError, Timeout ve raise_for_status()'un HTTPError'ı
+except RequestException:
     fiyat = None
 
 await http.stop()  # uygulama kapanırken
-
-acik = HttpClient("OrnekProje", public_only=True)  # yalnız herkese açık adrese bağlanır; ötekiler InvalidURL
 ```
 
 ### **[mcp](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/mcp)**
