@@ -4,15 +4,11 @@
 Yanıt ve hata sınıfları curl_cffi'nindir. Ek: `Kekik[http]`."""
 
 from .request_limiter              import RequestLimiter
-from curl_cffi                     import CurlECode
 from curl_cffi.requests            import AsyncSession, Headers, Response
-from curl_cffi.requests.exceptions import ConnectionError
+from curl_cffi.requests.exceptions import ConnectionError, SSLError
 from typing                        import Self
 from urllib.parse                  import urlsplit
 import asyncio
-
-# Sunucuya hiç ulaşmamış istek. curl_cffi'nin ConnectionError'ı istek gittikten sonra kopan bağlantıyı da kapsar, o yinelenmez
-NOT_CONNECTED = (CurlECode.COULDNT_RESOLVE_HOST, CurlECode.COULDNT_CONNECT)
 
 
 class HttpClient:
@@ -57,13 +53,13 @@ class HttpClient:
         return await self.request("POST", url, **options)
 
     async def request(self, method: str, url: str, *, retry_after: float | None = None, **options) -> Response:
-        """`options` curl_cffi'nin istek seçenekleridir. `retry_after` verilirse bağlantı kurulamayınca o kadar saniye beklenip istek
-        bir kez daha atılır; hata yanıtı, süre aşımı ve kopan bağlantı yinelenmez. libcurl'ün kendi davranışı ayrıdır: yeniden
-        kullandığı bağlantı yanıt vermeden kapanırsa isteği yeni bağlantıda bir kez daha yollar."""
+        """`options` curl_cffi'nin istek seçenekleridir. `retry_after` yalnız yinelenmesi zararsız isteğe verilir: bağlantı kurulamaz ya da
+        yanıt gelirken koparsa o kadar saniye beklenip istek bir kez daha atılır. Hata yanıtı, süre aşımı ve TLS hatası yinelenmez.
+        Yeniden başlayan Docker'ın portu, uygulama açılana dek bağlantıyı kabul edip kapatır: kopan bağlantı da bu yüzden sayılır."""
         try:
             return await self._send(method, url, options)
         except ConnectionError as error:
-            if retry_after is None or error.code not in NOT_CONNECTED:
+            if retry_after is None or isinstance(error, SSLError):
                 raise
 
         # Sınırdaki yer bırakılmıştır: bekleyen istek başkasını tutmaz

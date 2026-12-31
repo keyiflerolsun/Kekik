@@ -317,7 +317,7 @@ http = HttpClient("OrnekProje", domain_limit=4)  # ad User-Agent olarak gider; t
 
 await http.start()  # uygulama açılırken
 sayfa = await http.get("https://ornek.com", impersonate="chrome")
-yanit = await http.post("http://servis:8000/is", json={"no" : 1}, timeout=15, retry_after=10)  # bağlanamazsa 10 sn sonra bir kez daha
+yanit = await http.post("http://servis:8000/is", json={"no" : 1}, timeout=15, retry_after=10)  # bağlantı kurulamaz ya da koparsa 10 sn sonra bir kez daha
 await http.stop()  # uygulama kapanırken
 ```
 
