@@ -106,9 +106,17 @@ def kit_files(suffix):
     return tuple(sorted(kit.rglob(f"*{suffix}"))) if kit else ()
 
 
+def read_source(path, errors="strict"):
+    """Dosyanın metni; listelendikten sonra başka bir sürecin sildiği dosya boş sayılır, denetim yarıda kalmaz."""
+    try:
+        return path.read_text("utf-8", errors=errors)
+    except FileNotFoundError:
+        return ""
+
+
 @cached
 def text(path):
-    return (root() / path).read_text("utf-8")
+    return read_source(root() / path)
 
 
 def scan(source):

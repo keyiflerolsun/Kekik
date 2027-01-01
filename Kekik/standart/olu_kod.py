@@ -5,7 +5,7 @@ hiçbir yerde adla okunmayan Python modül işlevi. Tüketici depoların (`consu
 projenin tükettiği kitin (`kit_files`) betik ve şablonu da. Çekirdek
 işlevler metin alır (standart testindeki örnekler aynı kuralı sınar); wrapper'lar depoyu okur."""
 
-from .depo       import cached, files, text, of_type, tree, setting, front, consumer_files, kit_files, is_test, vendored
+from .depo       import cached, files, text, of_type, tree, setting, front, consumer_files, kit_files, read_source, is_test, vendored
 from .css        import sheets, plain
 from .kirilim    import scale
 from collections import Counter
@@ -56,7 +56,7 @@ def usage_files(*suffixes):
 @cached
 def consumer_text(*suffixes):
     return "\n".join(
-        path.read_text("utf-8", errors="replace") for suffix in suffixes for path in consumer_files(suffix) if not path.name.endswith(MINIFIED)
+        read_source(path, "replace") for suffix in suffixes for path in consumer_files(suffix) if not path.name.endswith(MINIFIED)
     )
 
 
@@ -66,7 +66,7 @@ def consumer_names():
     loaded = set()
     for path in consumer_files(".py"):
         try:
-            nodes = ast.walk(ast.parse(path.read_text("utf-8", errors="replace")))
+            nodes = ast.walk(ast.parse(read_source(path, "replace")))
         except SyntaxError:
             continue
 

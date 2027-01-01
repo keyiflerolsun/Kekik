@@ -3,11 +3,13 @@
 """Proje ayarının denetime etkisi: paket yolu, kitin sınıfı, kardeş proje, arşiv, sayfa ömürlü dinleyici, türeyen renk,
 ölçeksiz token ve metin sözlüğü."""
 
-from contextlib     import contextmanager
-from pathlib        import Path
-from tempfile       import TemporaryDirectory
-from unittest       import TestCase
-from Kekik.standart import denetle, projects
+from contextlib             import contextmanager
+from pathlib                import Path
+from tempfile               import TemporaryDirectory
+from unittest               import TestCase
+from Kekik.standart         import all_files, denetle, open_project, projects, text
+from Kekik.standart.depo    import consumer_files
+from Kekik.standart.olu_kod import consumer_names, consumer_text
 import subprocess
 
 TOKENS = 'tokens = "Kekik.panel:Static/CSS/tokens.css"'
@@ -117,6 +119,16 @@ class Ayar(TestCase):
             self.assertEqual(denetle(kok, consumers=[tuketici]), {kok : {}})
             yaz(tuketici, "standart.toml", '[[project]]\narchived = ["Eski"]\n')
             self.assertEqual(denetle(kok, consumers=[tuketici]), {kok : olu})
+
+    def test_listelendikten_sonra_silinen_dosya_bos_sayilir(self):
+        "Başka bir süreç dosyayı listeleme ile okuma arasında silebilir: denetim düşmez."
+        with depo({"kur.py" : "x = 1\n"}) as kok, depo({"ana.py" : "from kur import x\n", "ana.js" : "x()\n"}) as tuketici:
+            open_project(kok, {"archived" : []}, [tuketici])
+            self.assertEqual([len(all_files()), len(consumer_files(".py")), len(consumer_files(".js"))], [1, 1, 1])
+            for yol in (kok / "kur.py", tuketici / "ana.py", tuketici / "ana.js"):
+                yol.unlink()
+
+            self.assertEqual([text("kur.py"), consumer_names(), consumer_text(".js")], ["", set(), ""])
 
     def test_sayfa_omurlu_dinleyicide_sinyal_aranmaz(self):
         js = "Public/Static/JS/ana.js"
