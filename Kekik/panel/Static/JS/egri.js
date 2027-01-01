@@ -25,7 +25,7 @@ function parcaYolu(p) {
 let sayac = 0;
 // Uç değeri: binden büyük kısa ("597,2 bin"), küçüğü ölçü sayısı (ortalama istek 684,1 değil 684). Sayım serisinde (çağrı, hata)
 // kova ortalaması ondalık çıkar ("en düşük 5,18" çağrı): tam sayıya yuvarlanır
-const ucSayi = (d, sayim) => (Math.abs(d) >= 1e3 ? kisaSayi(d) : olcuSayi(sayim ? Math.round(d) : d));
+const ucSayi = (d, sayim, ondalik = 1) => (Math.abs(d) >= 1e3 ? kisaSayi(d, ondalik) : olcuSayi(sayim ? Math.round(d) : d));
 // Birimli değer: yüzde Türkçe yazımla önde (%48), öteki birimler bölünmez boşlukla sonda (7 °C, 12 ms)
 const birimli = (metin, birim) => (birim === "%" ? `%${metin}` : birim ? bitisik(metin, birim) : metin);
 // Uç etiketinde birim ayrı parça: dar kutuda etiketler alt alta inince de sığmazsa birim düşer (egriSigdir)
@@ -68,12 +68,19 @@ export function egri(seri, { seviye = "ok", esik = null, yukseklik = 22, imlec =
     // En düşük ve en yüksek eğride kendi noktasında halkayla işaretlenir; etiketleri her kartta aynı sırada: solda en düşük, sağda en
     // yüksek. Sabit seride uç etiketi yok: değer kartın kendisinde yazılı
     const [enAz, enCok] = [Math.min(...deg), Math.max(...deg)];
-    const sabit = ucSayi(enAz, sayim) === ucSayi(enCok, sayim);
+    // Kısaltılınca aynı yazılan uçlar (ikisi de "11,8 mn") ayrışana dek ondalık alır: "11,77 mn" ve "11,82 mn"
+    const ondalik = [1, 2, 3].find((o) => ucSayi(enAz, sayim, o) !== ucSayi(enCok, sayim, o));
+    const sabit   = !ondalik;
+    // Ayrışan uçların ölçeği ("mn") kartın değerindekiyle aynıdır: dar kutuda birim gibi düşebilir
+    const ucYaz   = (d) => {
+        const metin = ucSayi(d, sayim, ondalik), [sayisi, olcek] = metin.split(" ");
+        return ondalik > 1 && olcek ? ucDeger(sayisi, [olcek, birim].filter(Boolean).join(" ")) : ucDeger(metin, birim);
+    };
     const uclar = imlec && !sabit ? [[deg.indexOf(enAz), "en düşük"], [deg.indexOf(enCok), "en yüksek"]]
         .map(([i, ad]) => ({ ad, d : deg[i], x : +((p[i][0] / EN) * 100).toFixed(2), y : +((p[i][1] / BOY) * 100).toFixed(2) })) : [];
     const isaret = uclar.map((u) => `<i class="kp-egri-uc-isaret" style="left:${u.x}%;top:${u.y}%;border-color:${r}"></i>`).join("");
     const alti   = imlec ? `<span class="kp-egri-uclar" aria-hidden="true">${uclar.map((u) => `<span>${donem ? `<span class="kp-egri-uc-donem">${donem} </span>` : ""}${u.ad} ${
-        ucDeger(ucSayi(u.d, sayim), birim)}</span>`).join("")}</span>` : "";
+        ucYaz(u.d)}</span>`).join("")}</span>` : "";
     if (imlec) modelKaydet(IZLER, `${id}-iz`, { seri, p, birim, uzun : t1 - t0 > 2 * 86400 });
     return `${imlec ? `<div class="kp-egri-imlecli" id="${id}-iz">` : ""}<div class="kp-egri" style="height:${yukseklik}px" aria-hidden="true">
         <svg viewBox="0 0 ${EN} ${BOY}" preserveAspectRatio="none">

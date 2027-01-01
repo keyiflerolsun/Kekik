@@ -26,6 +26,20 @@ class Egri(unittest.TestCase):
         self.assertEqual(x, sorted(x))
         self.assertLessEqual(x[-1], 80)
 
+    def test_ayni_kisalan_uclar_ondalikla_ayrisir(self):
+        "Kısaltılınca aynı görünen uç değerler ayrışana dek ondalık alır; gerçekten sabit seride uç etiketi yoktur."
+        def uclar(*degerler) -> list:
+            seri   = json.dumps([[i, d] for i, d in enumerate(degerler)])
+            script = f'''import {{ egri }} from "{(STATIC / "JS/egri.js").as_uri()}";
+globalThis.document = {{ getElementById : () => null }};
+console.log(egri({seri}, {{ imlec : true }}));'''
+            html   = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True, timeout=30).stdout
+
+            return re.findall(r"en (?:düşük|yüksek) ([\d.,]+(?: \w+)?)", re.sub(r"<[^>]+>|\xa0", " ", html).replace("  ", " "))
+
+        self.assertEqual(uclar(11_767_366, *[11_790_000] * 6, 11_815_978), ["11,77 mn", "11,82 mn"])
+        self.assertEqual(uclar(*[5_000] * 8), [])
+
     def _sigdir(self, *uclar):
         """Her uç (kutu eni, kartın satırı); dönen değer egriSigdir'den sonraki sınıflar. İki satıra inen kart, gerçekte olduğu gibi,
         altındaki satırların üst hizasını 14 px kaydırır."""

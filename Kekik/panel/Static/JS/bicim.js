@@ -74,9 +74,9 @@ export const sinif = (seviye) => SINIF[seviye] || "kp-gri";
 export const olcuSayi = (d) => sayi(Math.abs(d) < 100 ? +d.toFixed(2) : Math.round(d));
 
 // Eksen dar: büyük sayılar "150 bin", "1,2 mn" (Intl'in kısa "B"si bayt ya da milyar okunurdu)
-export function kisaSayi(n) {
-    if (Math.abs(n) >= 1e6) return `${sayi(+(n / 1e6).toFixed(1))} mn`;
-    if (Math.abs(n) >= 1e3) return `${sayi(+(n / 1e3).toFixed(1))} bin`;
+export function kisaSayi(n, ondalik = 1) {
+    if (Math.abs(n) >= 1e6) return `${sayi(+(n / 1e6).toFixed(ondalik))} mn`;
+    if (Math.abs(n) >= 1e3) return `${sayi(+(n / 1e3).toFixed(ondalik))} bin`;
     return sayi(+n.toFixed(1));
 }
 
