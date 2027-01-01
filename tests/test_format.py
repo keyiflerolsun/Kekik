@@ -2,15 +2,16 @@
 
 """py_format: gerçek komut geçici dosyada koşar; dış araç (uvx) sahtelenmez."""
 
-from contextlib            import redirect_stderr, redirect_stdout
+from contextlib            import chdir, redirect_stderr, redirect_stdout
 from Kekik.format          import lint
 from Kekik.format.brackets import explode_visual_brackets
+from Kekik.format.files    import source_files
 from Kekik.format.python   import formatted, process_file, report
 from pathlib               import Path
 from tempfile              import TemporaryDirectory
 from textwrap              import dedent
 from unittest              import TestCase, main
-import io
+import io, subprocess
 
 LONG = "x" * 150  # satır sınırını her durumda aşar
 
@@ -238,6 +239,25 @@ class PythonBicimi(TestCase):
         ]
         self.assertEqual(lint.unused_imports("x.py", lines, 0), [(2, "b"), (5, "d")])
         self.assertIn("satır 5", " ".join(lint.warnings(lines, [], [], 0)))
+
+
+class DosyaSecimi(TestCase):
+    def test_yok_sayilan_klasore_baska_yerden_de_girilmez(self):
+        """Araç başka deponun içinden çağrılınca da git'in yok saydığı dosya ve klasör atlanır."""
+        with TemporaryDirectory() as gecici:
+            depo, baska = Path(gecici, "depo"), Path(gecici, "baska")
+            for klasor in (depo / "kopya", depo / "şık", baska):
+                klasor.mkdir(parents=True)
+
+            for klasor in (depo, baska):
+                subprocess.run(["git", "init", "-q", str(klasor)], check=True)
+
+            (depo / ".gitignore").write_text("kopya/\nçıktı.py\n", encoding="utf-8")
+            for ad in ("a.py", "çıktı.py", "kopya/b.py", "şık/c.py"):
+                (depo / ad).write_text("", encoding="utf-8")
+
+            with chdir(baska):
+                self.assertEqual(source_files(str(depo), ".py"), [str(depo / "a.py"), str(depo / "şık/c.py")])
 
 
 if __name__ == "__main__":
