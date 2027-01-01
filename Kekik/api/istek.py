@@ -105,6 +105,7 @@ def add_request_logging(
     api_keys   : bool                                                         = True,
     location   : bool                                                         = True,
     unrecorded : tuple[str, ...]                                              = (),
+    path       : Callable[[Request], str] | None                              = None,
 ):
     """Her isteği süresi, IP'si, cihazı, konumu ve verisiyle konsola yazan middleware; `record` verilirse kaydı ona da verir (yolu
     `unrecorded` öneklerinden biriyle başlayan istek, ör. yönetim sayfaları, kaydedilmez). İstek `timeout` sn'de (yolu `LONG_PATHS` ya
@@ -117,9 +118,12 @@ def add_request_logging(
     (`request.state.cred_name`), reddedilende anahtarın maskeli başı yazılır; anahtar doğrulamayan uygulama kapatır. `location=False` IP
     konumunu kapatır: istemcinin adresi dış sağlayıcılara sorulmaz, satırın ve kaydın konumu boş kalır. Konteyner sağlık denetimi (yerel
     adresten `HEALTH_PATH`) konsola yazılmaz. Hata yanıtının açıklaması `hata`da; `ups` eski istemciler için durur. Parola, token ve anahtar
-    alanlarının (`SECRET_FIELDS`) değeri `***` yazılır; `request.state.veri` maskesizdir, uygulama oradan okur."""
+    alanlarının (`SECRET_FIELDS`) değeri `***` yazılır; `request.state.veri` maskesizdir, uygulama oradan okur. `path(request)` günlüğe ve
+    kayda yazılan yolu döndürür; yanıttan sonra çağrılır, eşleşen rota `request.scope["route"]`tadır (eşleşme yoksa anahtar bulunmaz).
+    Yol önekine bakan ayarlar isteğin kendi yolunu okur."""
     uzun_yollar = LONG_PATHS + tuple(long_paths)
     atlanan     = SKIP_PATHS + tuple(skip_paths)
+    yazilan     = path or (lambda request: request.url.path)
 
     @app.middleware("http")
     async def istek_kaydi(request: Request, call_next):
@@ -161,20 +165,20 @@ def add_request_logging(
             response   = JSONResponse(status_code=504, content={"ups" : "Zaman Aşımı..", "hata" : "İstek zaman aşımına uğradı, tekrar deneyin."})
             # Sınır dolmadıysa süreyi uygulamanın kendi çağrısı (dış servis) aşmıştır: sınır değil, hatanın yeri yazılır.
             neden = {"sınır" : f"{sure} sn"} if sinir.expired() else failure(exc)
-            konsol.log("İstek zaman aşımı", {"yol" : yol, "süre" : f"{time() - baslangic:.2f} sn", **neden}, "hata")
+            konsol.log("İstek zaman aşımı", {"yol" : yazilan(request), "süre" : f"{time() - baslangic:.2f} sn", **neden}, "hata")
         except asyncio.CancelledError:
             log["kod"] = 499
-            konsol.log("İstemci bağlantıyı kapattı", {"yol" : yol}, "uyari")
+            konsol.log("İstemci bağlantıyı kapattı", {"yol" : yazilan(request)}, "uyari")
 
             raise
         except Exception as exc:
             if isinstance(exc, RuntimeError) and "No response returned" in str(exc):
-                konsol.log("Yanıt yok", {"yol" : yol}, "uyari")
+                konsol.log("Yanıt yok", {"yol" : yazilan(request)}, "uyari")
                 return Response(status_code=204)
 
             log["kod"] = 500
             response   = JSONResponse(status_code=500, content={"ups" : "Sunucu Hatası..", "hata" : "Sunucu hatası, tekrar deneyin."})
-            konsol.log("Beklenmeyen hata", {"yol" : yol, **failure(exc)}, "hata")
+            konsol.log("Beklenmeyen hata", {"yol" : yazilan(request), **failure(exc)}, "hata")
 
         # Başarılı MCP isteğinin satırı aracın kendi iç isteğidir; akışın kendisi yalnız hatada yazılır.
         if (mcp and log["kod"] < 400) or any(p in yol for p in atlanan) or (skip and skip(request, response)):
@@ -186,19 +190,27 @@ def add_request_logging(
             log["cred"] = getattr(request.state, "cred_name", None) or f"{api_key[:12]}… ✗"
 
         if log["host"] == "fastapi":
-            log["mcp"] = getattr(request.scope.get("route"), "operation_id", None) or yol
+            log["mcp"] = getattr(request.scope.get("route"), "operation_id", None) or yazilan(request)
 
         kayit = None if yol.startswith(unrecorded) else record
-        spawn_task(_write(log, request, response, parsed_ua, kayit, fields, location))
+        spawn_task(_write(log, request, response, parsed_ua, kayit, fields, location, path))
 
         return response
 
 
-async def _write(log: dict, request: Request, response: Response, parsed_ua, record, fields, location):
+def _forwarded_url(url: str, request: Request) -> str:
     proto = request.headers.get("X-Forwarded-Proto")
-    url   = log["url"].replace(request.url.scheme, proto) if proto else log["url"]
-    if url == f"http://127.0.0.1:{request.url.port}{HEALTH_PATH}":
+    return url.replace(request.url.scheme, proto) if proto else url
+
+
+async def _write(log: dict, request: Request, response: Response, parsed_ua, record, fields, location, path):
+    if _forwarded_url(log["url"], request) == f"http://127.0.0.1:{request.url.port}{HEALTH_PATH}":
         return
+
+    if path:
+        log["url"] = str(request.url.replace(path=path(request), query=""))
+
+    url = _forwarded_url(log["url"], request)
 
     if log.get("mcp"):
         url = f"MCP » {log['mcp']}"
