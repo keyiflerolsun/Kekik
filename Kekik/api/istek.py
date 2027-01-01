@@ -200,7 +200,7 @@ def add_request_logging(
 
 def _forwarded_url(url: str, request: Request) -> str:
     proto = request.headers.get("X-Forwarded-Proto")
-    return url.replace(request.url.scheme, proto) if proto else url
+    return proto + url.removeprefix(request.url.scheme) if proto else url
 
 
 async def _write(log: dict, request: Request, response: Response, parsed_ua, record, fields, location, path):

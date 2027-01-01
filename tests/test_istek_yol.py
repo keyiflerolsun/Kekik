@@ -85,6 +85,10 @@ class IstekYolu(unittest.IsolatedAsyncioTestCase):
 
         self.assertNotIn("42", self.adresler()[0])
 
+    async def test_iletilen_sema_yalniz_bastadir(self):
+        await self.iste(self.uygulama(), "/belge/http-rehberi?adres=http://ornek.com", headers={"X-Forwarded-Proto" : "https"})
+        self.assertIn("]/belge/http-rehberi[", self.adresler()[0])
+
     async def test_eslesmeyen_istek(self):
         self.assertEqual(await self.iste(self.uygulama(path=rota_yolu), "/olmayan/42"), 404)
         self.assertEqual(self.kayitlar[0]["url"], "http://ornek.com/eslesmeyen")
