@@ -1,0 +1,14 @@
+{#- Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. -#}
+{#- Satır içi eğilim: Static/JS/egri.js egilim() ile aynı SVG; kendi en düşük ve en yüksek değerine ölçekli, ikiden az değerde boş. -#}
+
+{#- toFixed(1) karşılığı: yarım basamak (.25) JS'te yukarı, Python biçiminde çifte yuvarlanır -#}
+{%- macro _ondalik(x) -%}{{ "%.1f" % (x + 0.01 if x % 1 == 0.25 else x) }}{%- endmacro -%}
+
+{%- macro egilim(degerler, sinif="") -%}
+{%- set degerler = degerler | list -%}
+{%- if degerler | length > 1 -%}
+{%- set en = degerler | min -%}{%- set boy = (degerler | max) - en or 1 -%}
+<svg class="kp-egilim{{ ' ' ~ sinif if sinif }}" viewBox="0 0 48 14" preserveAspectRatio="none" aria-hidden="true"><polyline points="
+{%- for d in degerler %}{{ _ondalik(loop.index0 / (degerler | length - 1) * 46 + 1) }},{{ _ondalik(13 - (d - en) / boy * 12) }}{{ " " if not loop.last }}{% endfor %}"/></svg>
+{%- endif -%}
+{%- endmacro -%}

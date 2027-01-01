@@ -11,6 +11,15 @@
     position: relative; height: var(--kp-cg-boy, 140px); margin: 8px 5px 0 var(--kp-zg-oluk); border-bottom: 1px solid var(--kp-kenar);
     background: linear-gradient(90deg, var(--kp-kenar) 2px, transparent 2px) 0 0 / 6px 1px repeat-x; touch-action: pan-y; cursor: crosshair;
 }
+/* Kaydı olmayan baştaki sütunlar: taralı alan, ortasında yazısı. Yazı tek satıra sığmazsa ikinci satıra iner, o satır alanın dışında
+   kalır: eşik ölçülmez, her yazı uzunluğunda çalışır */
+.kp-cg-kayitsiz { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.kp-cg-kayitsiz div {
+    display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; justify-content: center; height: 100%; overflow: hidden;
+    background: repeating-linear-gradient(135deg, var(--kp-kenar) 0 1px, transparent 1px 7px); color: var(--kp-metin-2); font-size: var(--kp-boy-1);
+}
+.kp-cg-kayitsiz div::before { content: ""; height: 100%; }
+.kp-cg-kayitsiz span { flex: none; padding: 1px 8px; border-radius: var(--kp-r-1); background: var(--kp-yuzey); white-space: nowrap; }
 /* Sütun hücresinin %62'si, en çok 28 px: hücreyi dolduran sütunlar geniş ekranda tek blok gibi okunurdu */
 .kp-cg-sutunlar { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .kp-cg-sutun { justify-self: center; width: 62%; height: 100%; min-width: 2px; max-width: 28px; border-radius: var(--kp-r-1) var(--kp-r-1) 0 0; }

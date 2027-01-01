@@ -24,8 +24,13 @@ const EN_AZ_PAY = 1.43, EN_AZ_YIGIN = 2.15;
 // en yoğun kategoriyi ürün kendi diliyle yazar: "en yoğun saat 19.00"); sinir: aşılmaması gereken değer (günlük kota): eksen yuvarlanmaz,
 // sınırda ya da onu aşan en yüksek sütunda biter, sınır her iki hâlde aynı kesikli çizgi ve sayısıyla durur; sinirAdi: çizginin
 // açıklamadaki adı ("günlük sınır"); sondan: etiketler son sütundan geriye
-// sayılır, son sütun ("Bugün") hep etiketlidir
-export function cubukGrafigi({ etiketler, adlar = etiketler, seriler, etiket = "", birim = "", ozet = null, sinir = null, sinirAdi = "", sondan = false }) {
+// sayılır, son sütun ("Bugün") hep etiketlidir; kayitsiz: baştan kaç sütunun kaydı yok: değerleri okunmaz, alanları taralı durur ve
+// okununca 0 yerine kayitsizYazi yazar (sıfır ile kaydı olmayan gün ayrılır)
+export function cubukGrafigi({
+    etiketler, adlar = etiketler, seriler: tumu, etiket = "", birim = "", ozet = null, sinir = null, sinirAdi = "", sondan = false,
+    kayitsiz = 0, kayitsizYazi = "kayıt yok",
+}) {
+    const seriler   = kayitsiz ? tumu.map((s) => ({ ...s, degerler : s.degerler.map((v, i) => (i < kayitsiz ? 0 : v)) })) : tumu;
     const toplamlar = etiketler.map((_, i) => seriler.reduce((t, s) => t + (s.degerler[i] || 0), 0));
     const toplam    = toplamlar.reduce((a, b) => a + b, 0);
     if (!etiketler.length || !toplam) return zamanBos("Bu aralıkta kayıt yok.");
@@ -47,7 +52,7 @@ export function cubukGrafigi({ etiketler, adlar = etiketler, seriler, etiket = "
             dip -= pay;
             return `<rect class="${s.sinif || "kp-seri"}" y="${dip.toFixed(2)}%" width="100%" height="${pay.toFixed(2)}%"/>`;
         }).join("");
-        const yazi = seriler.length === 1 ? yaz(seriler[0].degerler[i] || 0) : seriler.map((s) => `${s.ad} ${yaz(s.degerler[i] || 0)}`).join(" · ");
+        const yazi = i < kayitsiz ? kayitsizYazi : seriler.length === 1 ? yaz(seriler[0].degerler[i] || 0) : seriler.map((s) => `${s.ad} ${yaz(s.degerler[i] || 0)}`).join(" · ");
         return `<svg class="kp-cg-sutun" data-yazi="${kacir(adlar[i])} · ${kacir(yazi)}">${parca}</svg>`;
     }).join("");
     const x = etiketler.map((e, i) => {
@@ -67,12 +72,16 @@ export function cubukGrafigi({ etiketler, adlar = etiketler, seriler, etiket = "
     ].join("");
     const aciklama = adlari && `<div class="kp-dagilim-aciklama" aria-hidden="true">${adlari}</div>`;
     const siniri   = sinir && sinirAdi ? `, ${sinirAdi} ${sayi(sinir)}` : "";
+    const bosluk   = kayitsiz ? `, ${adlar[0]}${kayitsiz > 1 ? `–${adlar[kayitsiz - 1]}` : ""} ${kayitsizYazi}` : "";
+    // Genişlik öznitelikle verilir (satır içi stil kapalı sayfa); yazı sığmayınca CSS'te alt satıra iner ve kırpılır
+    const tarali   = kayitsiz ? `<svg class="kp-cg-kayitsiz" aria-hidden="true"><foreignObject width="${((kayitsiz / etiketler.length) * 100).toFixed(2)}%" height="100%">`
+        + `<div><span>${kacir(kayitsizYazi)}</span></div></foreignObject></svg>` : "";
     const ad = seriler.map((s) => `${s.ad} toplam ${sayi(s.degerler.reduce((a, b) => a + (b || 0), 0))}`).join(", ");
     return [
-        `<figure class="kp-cg" tabindex="0" role="group" aria-label="${kacir(etiket)}: ${kacir(ad + siniri)}. Sol ve sağ ok sütun seçer, Esc bırakır">`,
+        `<figure class="kp-cg" tabindex="0" role="group" aria-label="${kacir(etiket)}: ${kacir(ad + siniri + bosluk)}. Sol ve sağ ok sütun seçer, Esc bırakır">`,
         `<div class="kp-cg-bas"><span data-ozet="${bas}">${bas}</span>${aciklama}</div>`,
         `<div class="kp-cg-alan${sinir === ust ? " kp-sinirda" : ""}">${eksen("kp-zg-ust", kisaSayi(ust), pay > 85)}${eksen("kp-zg-alt", 0, pay != null && pay < 15)}`,
-        `<div class="kp-cg-sutunlar" aria-hidden="true">${sutun}</div>${cizgi}</div>`,
+        `${tarali}<div class="kp-cg-sutunlar" aria-hidden="true">${sutun}</div>${cizgi}</div>`,
         `<div class="kp-cg-x" aria-hidden="true">${x}</div><p class="kp-zg-canli" aria-live="polite"></p></figure>`,
     ].join("");
 }

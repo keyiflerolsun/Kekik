@@ -62,8 +62,20 @@ CUBUK    = {
         "sinir_adi" : "günlük sınır"
     },
     "bos"    : {"etiketler" : ["a"], "seriler" : [{"ad" : "x", "degerler" : [0]}]},
+    "kayitsiz"      : {
+        "etiketler" : ["26", "27", "28"], "adlar" : ["26 Ara", "27 Ara", "28 <Ara>"],
+        "seriler"   : [{"ad" : "İnsan", "degerler" : [90, 0, 3]}, {"ad" : "Bot", "degerler" : [None, 0, 0], "sinif" : "kp-gri"}],
+        "etiket"    : "Arama",
+        "kayitsiz"  : 2
+    },
+    "kayitsiz_yazi" : {
+        "etiketler" : ["a", "b", "c"], "seriler" : [{"ad" : "x", "degerler" : [0, 0, 7]}],
+        "sinir"     : 5, "sinir_adi" : "sınır", "kayitsiz" : 1, "kayitsiz_yazi" : "sayaç <yok>"
+    },
+    "kayitsiz_bos"  : {"etiketler" : ["a", "b"], "seriler" : [{"ad" : "x", "degerler" : [4, 0]}], "kayitsiz" : 1},
 } | {f"tavan{n}" : {"etiketler" : ["a"], "seriler" : [{"ad" : "x", "degerler" : [n]}]} for n in (1, 10, 12, 15, 16, 21, 26, 99, 1000, 1200)}
-VERI     = {"satirlar" : SATIRLAR, "tablo" : TABLO, "kpi" : KPI, "sorun" : SORUN, "cubuk" : CUBUK}
+EGILIM   = [[], [5], [3, 3, 3], [0, 1, 4, 16], [1.5, -2, 0.25], [*range(9)], [i * 37 % 81 for i in range(30)], [i * i % 64 for i in range(65)]]
+VERI     = {"egilim" : EGILIM, "satirlar" : SATIRLAR, "tablo" : TABLO, "kpi" : KPI, "sorun" : SORUN, "cubuk" : CUBUK}
 
 JS = """
 globalThis.document = { getElementById : () => null };
@@ -71,6 +83,7 @@ const { satirlar, tablo, sikIzgara, iskeletSatirlar } = await import("%(kok)s/bi
 const { kpiIzgara }    = await import("%(kok)s/kpi.js");
 const { sorunKarti }   = await import("%(kok)s/sorun.js");
 const { cubukGrafigi } = await import("%(kok)s/cubuk.js");
+const { egilim }       = await import("%(kok)s/egri.js");
 const v = %(veri)s;
 console.log(JSON.stringify({
     satirlar : satirlar(v.satirlar, { sinif : "kp-uc kp-sutunlu" }),
@@ -80,7 +93,8 @@ console.log(JSON.stringify({
     iskelet  : iskeletSatirlar(3),
     kpi      : kpiIzgara(v.kpi, { etiket : "Özet", sinif : "ek" }),
     sorun    : v.sorun.map((s) => sorunKarti([s]).match(/<li.*<\\/li>/s)[0]),
-    cubuk    : Object.fromEntries(Object.entries(v.cubuk).map(([k, o]) => [k, cubukGrafigi({ ...o, sinirAdi : o.sinir_adi })])),
+    cubuk    : Object.fromEntries(Object.entries(v.cubuk).map(([k, o]) => [k, cubukGrafigi({ ...o, sinirAdi : o.sinir_adi, kayitsizYazi : o.kayitsiz_yazi })])),
+    egilim   : v.egilim.map((d) => egilim(d, { sinif : d.length > 9 ? "kp-kritik" : "" })),
 }));
 """
 JINJA = """
@@ -88,12 +102,14 @@ JINJA = """
 {%- from "kekik_panel/gosterge.html.j2" import kpi_izgara -%}
 {%- from "kekik_panel/sorun.html.j2" import sorun_satiri -%}
 {%- from "kekik_panel/cubuk.html.j2" import cubuk_grafigi -%}
-{%- set c = namespace(cubuk={}, sorun=[]) -%}
+{%- from "kekik_panel/egri.html.j2" import egilim -%}
+{%- set c = namespace(cubuk={}, sorun=[], egilim=[]) -%}
+{%- for d in v.egilim %}{% set c.egilim = c.egilim + [egilim(d, "kp-kritik" if d | length > 9 else "")] %}{% endfor -%}
 {%- for k, o in v.cubuk.items() %}{% set c.cubuk = dict(c.cubuk, **{k : cubuk_grafigi(**o)}) %}{% endfor -%}
 {%- for s in v.sorun %}{% set c.sorun = c.sorun + [sorun_satiri(s)] %}{% endfor -%}
 {{ {"satirlar" : satirlar(v.satirlar, sinif="kp-uc kp-sutunlu"), "tablo" : tablo(v.tablo.sutunlar, v.tablo.satirlar, siki=true, ikili=true),
     "genis" : tablo(v.tablo.sutunlar, v.tablo.satirlar), "izgara" : sik_izgara(["<b></b>" | safe, "<i></i>" | safe], "kp-yalin"),
-    "iskelet" : iskelet_satirlar(3), "kpi" : kpi_izgara(v.kpi, "Özet", "ek"), "sorun" : c.sorun, "cubuk" : c.cubuk} | tojson }}"""
+    "iskelet" : iskelet_satirlar(3), "kpi" : kpi_izgara(v.kpi, "Özet", "ek"), "sorun" : c.sorun, "cubuk" : c.cubuk, "egilim" : c.egilim} | tojson }}"""
 
 HTML_ALAN = {"bas", "orta", "deger", "ek", "son"}
 
@@ -183,6 +199,25 @@ class Makro(unittest.TestCase):
         for n, gizli in ((2, 0), (4, 0), (5, 2)):
             with self.subTest(n):
                 self.assertEqual(cizer(cagir, e=["ab"] * n).count("kp-cg-ara"), gizli)
+
+    def test_kayitsiz_sutun(self):
+        "Kaydı olmayan sütun 0 değil yazısını okur, değeri toplama ve eksene girmez; kayıtlı sütunların toplamı 0 ise boş hâl kalır."
+        cizim = self.jinja["cubuk"]
+        html  = cizim["kayitsiz"]
+        self.assertIn('aria-label="Arama: İnsan toplam 3, Bot toplam 0, 26 Ara–27 Ara kayıt yok. Sol', html)
+        self.assertEqual(re.findall(r'data-yazi="([^"]*)"', html), ["26 Ara · kayıt yok", "27 Ara · kayıt yok", "28 &lt;Ara&gt; · İnsan 3 · Bot 0"])
+        self.assertIn('<foreignObject width="66.67%" height="100%"><div><span>kayıt yok</span>', html)
+        self.assertEqual(html.count("<rect"), 1)
+        self.assertIn(", sınır 5, a sayaç &lt;yok&gt;. Sol", cizim["kayitsiz_yazi"])
+        self.assertEqual(cizim["kayitsiz_bos"], cizim["bos"])
+        self.assertNotIn("kayitsiz", cizim["tek"])
+
+    def test_egilim(self):
+        self.assertEqual(self.jinja["egilim"][:2], ["", ""])
+        self.assertIn(
+            'class="kp-egilim" viewBox="0 0 48 14" preserveAspectRatio="none" aria-hidden="true"><polyline points="1.0,13.0 16.3,12.3 ',
+            self.jinja["egilim"][3]
+        )
 
     def test_sik_hucre(self):
         html = cizer(

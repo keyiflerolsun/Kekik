@@ -2,7 +2,8 @@
 {#- Çubuk grafiği: Static/JS/cubuk.js cubukGrafigi ile aynı HTML; betiksiz çizilir, seçimi cubukBaglan() verir. Değerler tam sayı.
     seriler [{ ad, degerler, sinif }]; etiketler eksendeki kısa ad, adlar seçilince okunan uzun ad.
     sinir (günlük kota) verilince eksen yuvarlanmaz, sınırda ya da onu aşan sütunda biter, sınır kesikli çizgi ve sayısıyla durur, adı
-    (sinir_adi) açıklamada; sondan etiketleri son sütundan geriye sayar ("Bugün" hep yazılı). -#}
+    (sinir_adi) açıklamada; sondan etiketleri son sütundan geriye sayar ("Bugün" hep yazılı).
+    kayitsiz baştan kaç sütunun kaydı olmadığı: değerleri okunmaz, alanları taralı durur ve 0 yerine kayitsiz_yazi okunur. -#}
 {%- from "kekik_panel/bilesen.html.j2" import sayi -%}
 
 {#- Eksen yazısı (bicim.js kisaSayi): "1,5 bin", "2 mn" -#}
@@ -11,8 +12,13 @@
 {{ ("%.1f" % (n / b)) | replace(".0", "") | replace(".", ",") }}{{ ad }}
 {%- endmacro -%}
 
-{%- macro cubuk_grafigi(etiketler, seriler, etiket="", birim="", ozet=none, adlar=none, sinir=none, sondan=false, sinir_adi="") -%}
+{%- macro cubuk_grafigi(etiketler, seriler, etiket="", birim="", ozet=none, adlar=none, sinir=none, sondan=false, sinir_adi="", kayitsiz=0, kayitsiz_yazi="kayıt yok") -%}
 {%- set adlar = adlar or etiketler -%}
+{%- if kayitsiz -%}
+    {%- set k = namespace(seriler=[]) -%}
+    {%- for s in seriler %}{% set k.seriler = k.seriler + [dict(s, degerler=[0] * kayitsiz + (s.degerler | list)[kayitsiz:])] %}{% endfor -%}
+    {%- set seriler = k.seriler -%}
+{%- endif -%}
 {%- set d = namespace(toplam=0, en_buyuk=0, ust=0, dip=0, taban=1, ad=[]) -%}
 {%- for i in range(etiketler | length) -%}
     {%- set t = namespace(n=0) -%}{%- for s in seriler %}{% set t.n = t.n + (s.degerler[i] or 0) %}{% endfor -%}
@@ -28,13 +34,14 @@
 {%- set bas = ozet if ozet is not none else "toplam " ~ sayi(d.toplam) ~ ek -%}
 {%- set adim = (etiketler | length + 7) // 8 -%}
 {%- for s in seriler %}{% set d.ad = d.ad + [s.ad ~ " toplam " ~ sayi(s.degerler | select | sum)] %}{% endfor -%}
-<figure class="kp-cg" tabindex="0" role="group" aria-label="{{ etiket }}: {{ d.ad | join(', ') }}{% if sinir and sinir_adi %}, {{ sinir_adi }} {{ sayi(sinir) }}{% endif %}. Sol ve sağ ok sütun seçer, Esc bırakır"><div class="kp-cg-bas"><span data-ozet="{{ bas }}">{{ bas }}</span>
+<figure class="kp-cg" tabindex="0" role="group" aria-label="{{ etiket }}: {{ d.ad | join(', ') }}{% if sinir and sinir_adi %}, {{ sinir_adi }} {{ sayi(sinir) }}{% endif %}{% if kayitsiz %}, {{ adlar[0] }}{% if kayitsiz > 1 %}–{{ adlar[kayitsiz - 1] }}{% endif %} {{ kayitsiz_yazi }}{% endif %}. Sol ve sağ ok sütun seçer, Esc bırakır"><div class="kp-cg-bas"><span data-ozet="{{ bas }}">{{ bas }}</span>
 {%- if seriler | length > 1 or (sinir and sinir_adi) %}<div class="kp-dagilim-aciklama" aria-hidden="true">{% for s in seriler if seriler | length > 1 %}<span><span class="kp-nokta {{ s.sinif or 'kp-seri' }}"></span>{{ s.ad }}</span>{% endfor %}
 {%- if sinir and sinir_adi %}<span><span class="kp-cg-sinir-im"></span>{{ sinir_adi }}</span>{% endif %}</div>{% endif %}</div><div class="kp-cg-alan{{ ' kp-sinirda' if sinir and sinir == d.ust }}">{% if not (pay and pay > 85) %}<i class="kp-zg-eksen kp-zg-ust">{{ kisa_sayi(d.ust) }}</i>{% endif %}
-{%- if not (pay and pay < 15) %}<i class="kp-zg-eksen kp-zg-alt">0</i>{% endif %}<div class="kp-cg-sutunlar" aria-hidden="true">
+{%- if not (pay and pay < 15) %}<i class="kp-zg-eksen kp-zg-alt">0</i>{% endif %}
+{%- if kayitsiz %}<svg class="kp-cg-kayitsiz" aria-hidden="true"><foreignObject width="{{ '%.2f' % (kayitsiz / (etiketler | length) * 100) }}%" height="100%"><div><span>{{ kayitsiz_yazi }}</span></div></foreignObject></svg>{% endif %}<div class="kp-cg-sutunlar" aria-hidden="true">
 {%- for ad in adlar -%}
 {%- set i = loop.index0 -%}{%- set d.dip = 100 -%}
-<svg class="kp-cg-sutun" data-yazi="{{ ad }} · {% for s in seriler %}{% if seriler | length > 1 %}{{ s.ad }} {% endif %}{{ sayi(s.degerler[i] or 0) }}{{ ek }}{% if not loop.last %} · {% endif %}{% endfor %}">
+<svg class="kp-cg-sutun" data-yazi="{{ ad }} · {% if i < kayitsiz %}{{ kayitsiz_yazi }}{% else %}{% for s in seriler %}{% if seriler | length > 1 %}{{ s.ad }} {% endif %}{{ sayi(s.degerler[i] or 0) }}{{ ek }}{% if not loop.last %} · {% endif %}{% endfor %}{% endif %}">
 {%- for s in seriler if s.degerler[i] %}{% set pay = [en_az, s.degerler[i] / d.ust * 100] | max %}{% set d.dip = d.dip - pay %}<rect class="{{ s.sinif or 'kp-seri' }}" y="{{ '%.2f' % d.dip }}%" width="100%" height="{{ '%.2f' % pay }}%"/>{% endfor %}</svg>
 {%- endfor %}</div>
 {%- if pay %}{% set y = "%.2f" % (100 - pay) %}<svg class="kp-cg-sinir" aria-hidden="true"><line x2="100%" y1="{{ y }}%" y2="{{ y }}%"/><text x="-6" y="{{ y }}%" dy="0.35em">

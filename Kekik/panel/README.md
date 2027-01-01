@@ -42,6 +42,7 @@ import { kart } from "kekik-panel/JS/bilesen.js";
 | `sorun` | `sorun_satiri`, `sorun_sutunlari` |
 | `suzgec` | `bag_suzgec` |
 | `cubuk` | `cubuk_grafigi` |
+| `egri` | `egilim` |
 | `form` | `alan`, `secenek`, `form_iletisi` |
 | `cekmece`, `palet` | `cekmece`, `palet`, `palet_dugmesi` |
 | `tema`, `giris` | `tema_betigi`, `tema_dugmesi`, `giris_kabugu` |
