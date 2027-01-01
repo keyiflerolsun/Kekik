@@ -4,12 +4,15 @@
 
 Adres istek hazırlanırken değil bağlantı kurulurken denetlenir: yönlendirme de buradan geçer. Ad bir kez çözülür ve denetlenen adrese bağlanılır."""
 
-from asyncio    import FIRST_COMPLETED, IncompleteReadError, Server, StreamReader, StreamWriter, create_task, current_task, get_running_loop, open_connection, start_server, timeout, wait
+from asyncio    import FIRST_COMPLETED, IncompleteReadError, Server, StreamReader, StreamWriter, Task, create_task, current_task, get_running_loop, open_connection, start_server, timeout, wait
 from contextlib import suppress
 from ipaddress  import ip_address
 from socket     import AF_INET, AF_INET6, SOCK_STREAM, inet_ntop
 
 _CONNECT_SECONDS = 10
+
+# Yanıt vermeyen adres bu kadar beklenir, sonra sıradaki de denenir; olağan bağlantı 40-100 ms sürer
+_NEXT_SECONDS = 0.3
 
 # asyncio akışı okuyucusunu zayıf tutar: süren bağlantının görevi burada tutulmazsa çöp toplayıcı onu yarıda kesebilir
 _connections = set()
@@ -51,15 +54,36 @@ async def _target(reader: StreamReader) -> tuple[str, int]:
     return host, port
 
 
-async def _connect(host: str, port: int) -> tuple[StreamReader, StreamWriter]:
-    addresses = await public_addresses(host, port)
-    for address in addresses[:-1]:
-        with suppress(OSError):
-            async with timeout(_CONNECT_SECONDS):
-                return await open_connection(address, port)
+def _close_late(attempt: Task):
+    """Yarışı kaybeden deneme, iptalden önce bağlandıysa açık kalmasın."""
+    if not attempt.cancelled() and not attempt.exception():
+        attempt.result()[1].close()
 
-    async with timeout(_CONNECT_SECONDS):
-        return await open_connection(addresses[-1], port)
+
+async def _connect(host: str, port: int) -> tuple[StreamReader, StreamWriter]:
+    """Adresler kısa arayla birlikte denenir, ilk bağlanan kullanılır. Sırayla denenirken yanıt vermeyen ilk adres, arkasındaki sağlam adresi
+    her yeni bağlantıda on saniye bekletiyordu."""
+    addresses = await public_addresses(host, port)
+    attempts  = []
+    running   = set()
+    winner    = None
+    try:
+        async with timeout(_CONNECT_SECONDS):
+            while addresses or running:
+                if addresses:
+                    attempts.append(attempt := create_task(open_connection(addresses.pop(0), port)))
+                    running.add(attempt)
+
+                done, running = await wait(running, timeout=_NEXT_SECONDS if addresses else None, return_when=FIRST_COMPLETED)
+                if winner := next((attempt for attempt in done if not attempt.exception()), None):
+                    return winner.result()
+
+        raise OSError("Adreslerin hiçbirine bağlanılamadı")
+    finally:
+        for attempt in attempts:
+            if attempt is not winner:
+                attempt.cancel()
+                attempt.add_done_callback(_close_late)
 
 
 async def _pump(reader: StreamReader, writer: StreamWriter):
@@ -78,12 +102,18 @@ async def _serve(reader: StreamReader, writer: StreamWriter):
         writer.write(b"\5\0")
         try:
             remote_reader, remote = await _connect(*await _target(reader))
+            reply                 = _OK
         except PrivateAddressError:
-            writer.write(_REFUSED)
+            reply = _REFUSED
         except (OSError, ValueError):
-            writer.write(_UNREACHABLE)
-        else:
-            writer.write(_OK)
+            reply = _UNREACHABLE
+
+        # Tarayıcı beklerken vazgeçmiş olabilir: kapanmış bağlantıya yazmak uvloop'ta yakalanmayan hatadır
+        if writer.is_closing():
+            return
+
+        writer.write(reply)
+        if remote:
             # Bir uç kapanınca öteki de kapanır: istemci yarım kapatmaz, beklenseydi kapatmayan sitenin bağlantısı açık kalırdı
             pumps = [create_task(_pump(reader, remote)), create_task(_pump(remote_reader, writer))]
             try:

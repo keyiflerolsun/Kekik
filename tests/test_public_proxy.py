@@ -5,9 +5,11 @@
 from contextlib    import asynccontextmanager
 from Kekik         import public_proxy
 from Kekik.http    import ConnectionError, HttpClient, InvalidURL
+from time          import monotonic
+from types         import SimpleNamespace
 from unittest.mock import patch
 from urllib.parse  import unquote
-import asyncio, os, socket, unittest
+import asyncio, gc, os, socket, struct, unittest, uvloop
 
 PUBLIC  = "1.1.1.1"
 PRIVATE = "10.20.30.40"
@@ -139,6 +141,62 @@ class PublicOnly(unittest.IsolatedAsyncioTestCase):
             await CONNECT("127.0.0.1", port)
 
 
+class Race(unittest.IsolatedAsyncioTestCase):
+    """Adı birden çok adrese çözülen site: yanıtsız ya da reddeden adres sağlam olanı bekletmez."""
+
+    async def connect(self, **behaviours):
+        """Adres → bağlanma süresi (sn) ya da hata. Kazanan adresi, geçen süreyi ve kapanan bağlantıları döndürür."""
+        closed = []
+
+        async def dial(address, _):
+            if isinstance(behaviour := behaviours[address], Exception):
+                raise behaviour
+
+            try:
+                await asyncio.sleep(behaviour)
+            except asyncio.CancelledError:
+                if address != "gec":
+                    raise
+
+            return address, SimpleNamespace(close=lambda: closed.append(address))
+
+        began = monotonic()
+        with (
+            patch.object(public_proxy, "public_addresses", return_value=[*behaviours]),
+            patch.object(public_proxy, "open_connection", dial),
+            patch.object(public_proxy, "_NEXT_SECONDS", 0.05),
+            patch.object(public_proxy, "_CONNECT_SECONDS", 0.5)
+        ):
+            address, _ = await public_proxy._connect("site.test", 443)
+
+        elapsed = monotonic() - began
+        await asyncio.sleep(0.01)
+
+        return address, elapsed, closed
+
+    async def test_yanitsiz_adres_otekini_bekletmez(self):
+        address, elapsed, _ = await self.connect(olu=60, saglam=0)
+        self.assertEqual(address, "saglam")
+        self.assertLess(elapsed, 0.3)
+
+    async def test_reddeden_adresten_sonra_hemen_oteki_denenir(self):
+        address, elapsed, _ = await self.connect(kapali=OSError(), saglam=0)
+        self.assertEqual(address, "saglam")
+        self.assertLess(elapsed, 0.04)
+
+    async def test_hizli_adres_varken_otekine_gidilmez(self):
+        self.assertEqual((await self.connect(ilk=0, ikinci=AssertionError("denenmemeliydi")))[0], "ilk")
+
+    async def test_gec_baglanan_kaybeden_kapanir(self):
+        address, _, closed = await self.connect(gec=60, saglam=0)
+        self.assertEqual((address, closed), ("saglam", ["gec"]))
+
+    async def test_hicbiri_baglanmazsa_sure_dolunca_duser(self):
+        for behaviours in ({"a" : 60, "b" : 60}, {"a" : OSError(), "b" : OSError()}):
+            with self.subTest(behaviours), self.assertRaises(OSError):
+                await self.connect(**behaviours)
+
+
 class Gate(unittest.IsolatedAsyncioTestCase):
     """Kapının kendisi, SOCKS5 isteğiyle."""
 
@@ -155,6 +213,32 @@ class Gate(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(status, 2)
         writer.close()
         server.close()
+
+    def test_vazgecen_istemci_hata_yazdirmaz(self):
+        """Canlıdaki döngüyle (uvloop): istemci adresi göndermeden ya da site beklenirken bağlantıyı sıfırlar."""
+        errors = []
+
+        async def leave(request: bytes):
+            asyncio.get_running_loop().set_exception_handler(lambda _, context: errors.append(context))
+            server, address = await public_proxy.start_public_proxy()
+            client          = socket.create_connection(("127.0.0.1", int(address.rpartition(":")[2])))
+            client.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+            client.sendall(b"\5\1\0" + request)
+            await asyncio.sleep(0.05)
+            client.close()
+            await asyncio.sleep(0.2)
+            server.close()
+
+        async def slow(*_):
+            await asyncio.sleep(0.1)
+            raise OSError
+
+        with patch.object(public_proxy, "_connect", slow):
+            for request in (b"", b"\5\1\0\1" + socket.inet_aton(PUBLIC) + bytes(2)):
+                with self.subTest(request):
+                    asyncio.run(leave(request), loop_factory=uvloop.new_event_loop)
+                    gc.collect()
+                    self.assertEqual(errors, [])
 
     async def test_istemci_kapatinca_sitenin_baglantisi_da_kapanir(self):
         """Site bağlantıyı kendisi hiç kapatmaz."""
