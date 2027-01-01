@@ -7,12 +7,16 @@ Adres istek hazırlanırken değil bağlantı kurulurken denetlenir: yönlendirm
 from asyncio    import FIRST_COMPLETED, IncompleteReadError, Server, StreamReader, StreamWriter, Task, create_task, current_task, get_running_loop, open_connection, start_server, timeout, wait
 from contextlib import suppress
 from ipaddress  import ip_address
-from socket     import AF_INET, AF_INET6, SOCK_STREAM, inet_ntop
+from socket     import AF_INET, AF_INET6, IPPROTO_TCP, SO_KEEPALIVE, SOCK_STREAM, SOL_SOCKET, TCP_KEEPIDLE, TCP_KEEPINTVL, inet_ntop
 
 _CONNECT_SECONDS = 10
 
 # Yanıt vermeyen adres bu kadar beklenir, sonra sıradaki de denenir; olağan bağlantı 40-100 ms sürer
 _NEXT_SECONDS = 0.3
+
+# Boş duran bağlantıya bu arayla yoklama gider. Yoklamasız bağlantıda sitenin kapanışı (Cloudflare'da 400 sn) buraya ulaşmıyor, istemci ölü
+# bağlantıya yazıp 10 sn bekliyordu
+_KEEPALIVE_SECONDS = 45
 
 # asyncio akışı okuyucusunu zayıf tutar: süren bağlantının görevi burada tutulmazsa çöp toplayıcı onu yarıda kesebilir
 _connections = set()
@@ -86,6 +90,14 @@ async def _connect(host: str, port: int) -> tuple[StreamReader, StreamWriter]:
                 attempt.add_done_callback(_close_late)
 
 
+def _keep_alive(writer: StreamWriter):
+    sock = writer.get_extra_info("socket")
+    for level, option, value in (
+        (SOL_SOCKET, SO_KEEPALIVE, 1), (IPPROTO_TCP, TCP_KEEPIDLE, _KEEPALIVE_SECONDS), (IPPROTO_TCP, TCP_KEEPINTVL, _KEEPALIVE_SECONDS)
+    ):
+        sock.setsockopt(level, option, value)
+
+
 async def _pump(reader: StreamReader, writer: StreamWriter):
     with suppress(OSError):
         while data := await reader.read(65536):
@@ -114,6 +126,7 @@ async def _serve(reader: StreamReader, writer: StreamWriter):
 
         writer.write(reply)
         if remote:
+            _keep_alive(remote)
             # Bir uç kapanınca öteki de kapanır: istemci yarım kapatmaz, beklenseydi kapatmayan sitenin bağlantısı açık kalırdı
             pumps = [create_task(_pump(reader, remote)), create_task(_pump(remote_reader, writer))]
             try:

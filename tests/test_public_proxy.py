@@ -207,6 +207,42 @@ class Gate(unittest.IsolatedAsyncioTestCase):
 
         return (await reader.readexactly(10))[1], writer
 
+    def test_site_kapatinca_istemcinin_baglantisi_da_kapanir(self):
+        """Canlıdaki döngüyle (uvloop): boş bağlantı yoklanır, sitenin kapanışı istemciye hemen ulaşır."""
+        remotes = []
+
+        async def connect(host, port):
+            remotes.append(await CONNECT("127.0.0.1", port))
+            return remotes[0]
+
+        async def closing():
+            leave = asyncio.Event()
+
+            async def serve(reader, writer):
+                await leave.wait()
+                writer.close()
+
+            site            = await asyncio.start_server(serve, "127.0.0.1", 0)
+            server, address = await public_proxy.start_public_proxy()
+            reader, writer  = await CONNECT("127.0.0.1", int(address.rpartition(":")[2]))
+            writer.write(b"\5\1\0\5\1\0\1" + socket.inet_aton(PUBLIC) + site.sockets[0].getsockname()[1].to_bytes(2))
+            await reader.readexactly(12)
+            await asyncio.sleep(0.05)
+            sock    = remotes[0][1].get_extra_info("socket")
+            options = [sock.getsockopt(*option) for option in (
+                (socket.SOL_SOCKET, socket.SO_KEEPALIVE), (socket.IPPROTO_TCP, socket.TCP_KEEPIDLE), (socket.IPPROTO_TCP, socket.TCP_KEEPINTVL)
+            )]
+            leave.set()
+            rest = await asyncio.wait_for(reader.read(), 2)
+            writer.close()
+            server.close()
+            site.close()
+
+            return options, rest
+
+        with patch.object(public_proxy, "_connect", connect):
+            self.assertEqual(asyncio.run(closing(), loop_factory=uvloop.new_event_loop), ([1, 45, 45], b""))
+
     async def test_yalniz_tcp_baglantisi_kurulur(self):
         server, address = await public_proxy.start_public_proxy()
         status, writer  = await self.ask(address, b"\5\3\0\1" + socket.inet_aton(PUBLIC) + bytes(2))
