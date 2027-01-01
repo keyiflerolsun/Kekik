@@ -128,12 +128,12 @@ function sutunKipi(kok) {
 
 // Pay listesinde (liste.css [data-pay]) çubuk sütunu en dar boyuna indiği hâlde bir ad iki satıra iniyorsa çubuk satırın altına iner.
 // Karar kart başına: listelerinden biri alta inerse hepsi iner (yan yana iki kardeş liste ayrı kipte kalmaz). Adın sığması en uzun
-// adın boyundan gelir, CSS ölçemez: ad hücresi değer hücresinden uzunsa ad kırılmıştır
+// adın boyundan gelir, CSS ölçemez: ad hücresi son değer hücresinden uzunsa ad kırılmıştır
 function payKipi(kok) {
     const listeler = [...kok.querySelectorAll(".kp-satirlar:has(> [data-pay])")];
     listeler.forEach((l) => delete l.dataset.payAlt);
     const kirik = (l) => [...l.children].some((s) => s.matches("[data-pay]")
-        && s.firstElementChild.offsetHeight > s.lastElementChild.offsetHeight * 1.5);
+        && s.firstElementChild.offsetHeight > [...s.children].findLast((h) => !h.matches(".kp-pay")).offsetHeight * 1.5);
     const kaplar = new Set(listeler.filter(kirik).map((l) => l.closest(".kp-kart") || l));
     for (const l of listeler) if (kaplar.has(l.closest(".kp-kart") || l)) l.dataset.payAlt = "";
 }

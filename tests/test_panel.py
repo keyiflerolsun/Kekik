@@ -169,9 +169,9 @@ console.log(JSON.stringify({{
         self.assertEqual(z["bos"], "")
         self.assertNotIn("güncel", z["serit"])
         self.assertIn('aria-label="26 geride, 2 sabit"', z["serit"])
-        self.assertIn('<i class="kp-dagilim-notr" style="flex-grow:2"></i>', z["serit"])
+        self.assertIn('<svg class="kp-uyari" width="92.9%"></svg><svg class="kp-dagilim-notr" width="7.1%"></svg>', z["serit"])
         self.assertEqual(z["pay"], ['data-pay style="--pay:25.0%"', 'data-pay style="--pay:100.0%"', ""])
-        self.assertEqual(z["cubuk"], ['<i class="kp-pay" style="--pay:25.0%" aria-hidden="true"></i>', '<i class="kp-pay" aria-hidden="true"></i>'])
+        self.assertEqual(z["cubuk"], ['<i class="kp-pay" aria-hidden="true"><svg width="25.0%"></svg></i>', '<i class="kp-pay" aria-hidden="true"></i>'])
 
 class Kabuk(unittest.TestCase):
     def test_kabuk(self):

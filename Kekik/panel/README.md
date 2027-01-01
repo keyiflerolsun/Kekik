@@ -37,7 +37,7 @@ import { kart } from "kekik-panel/JS/bilesen.js";
 |---|---|
 | `kabuk` | `kabuk`, `sekmeler` |
 | `alt` | `alt_bolmeler` |
-| `bilesen` | `kart`, `satirlar`, `bag_satir`, `grup_satir`, `tablo`, `sik_izgara`, `iskelet_kart` |
+| `bilesen` | `kart`, `satirlar`, `dagilim`, `bag_satir`, `grup_satir`, `tablo`, `sik_izgara`, `iskelet_kart` |
 | `gosterge` | `kpi_kart`, `kpi_izgara` |
 | `sorun` | `sorun_satiri`, `sorun_sutunlari` |
 | `suzgec` | `bag_suzgec` |

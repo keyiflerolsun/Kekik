@@ -59,11 +59,12 @@ const birim        = (toplam) => (toplam >= 1000 * 2 ** 30 ? [2 ** 40, "TB", 2] 
 export const bayt  = (n) => { const [b, ad, o] = birim(n); return bitisik(sayi(n / b, o), ad); };
 export const boyut = ([kullanilan, toplam]) => { const [b, ad, o] = birim(toplam); return bitisik(sayi(kullanilan / b, o), "/", sayi(toplam / b, o), ad); };
 
-// Değerin listedeki en büyüğe oranı: payIsareti satır listesinde satırın nitelikleri (çubuğu liste.css [data-pay] çizer), payCubugu
-// kendi sütunları olan satırda çubuk hücresi. En büyük 0 ise çubuk yok
-const pay               = (deger, enBuyuk) => `style="--pay:${Math.min(100, (deger / enBuyuk) * 100).toFixed(1)}%"`;
-export const payIsareti = (deger, enBuyuk) => (enBuyuk > 0 ? `data-pay ${pay(deger, enBuyuk)}` : "");
-export const payCubugu  = (deger, enBuyuk) => `<i class="kp-pay"${enBuyuk > 0 ? ` ${pay(deger, enBuyuk)}` : ""} aria-hidden="true"></i>`;
+// Değerin listedeki en büyüğe oranı: payIsareti ürünün kendi yazdığı satırın nitelikleri (çubuğu liste.css [data-pay] çizer), payCubugu
+// çubuğun kendisi: satirlar bunu çizer, kendi sütunları olan satırda hücredir. En büyük 0 ise çubuk yok. Çubuğun eni SVG özniteliğidir:
+// sunucunun çizdiği sayfada satır içi stil uygulanmaz
+const pay               = (deger, enBuyuk) => `${Math.min(100, (deger / enBuyuk) * 100).toFixed(1)}%`;
+export const payIsareti = (deger, enBuyuk) => (enBuyuk > 0 ? `data-pay style="--pay:${pay(deger, enBuyuk)}"` : "");
+export const payCubugu  = (deger, enBuyuk) => `<i class="kp-pay" aria-hidden="true">${enBuyuk > 0 ? `<svg width="${pay(deger, enBuyuk)}"></svg>` : ""}</i>`;
 
 // Seviye → durum sınıfı; bilinmeyen ya da verisiz seviye gri
 const SINIF        = { ok : "kp-iyi", iyi : "kp-iyi", uyari : "kp-uyari", kritik : "kp-kritik", gri : "kp-gri" };

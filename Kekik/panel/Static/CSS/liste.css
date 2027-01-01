@@ -84,21 +84,25 @@
    - sık ızgara ve tablo: çubuk ilk değer hücresinde sayının altında. Adın altındaki çubuk altı çizili ad gibi okunurdu, adın
      yanındaki adı iki satıra kırar */
 .kp-satirlar:has(> [data-pay]) { grid-template-columns: minmax(0, max-content) minmax(24px, 1fr) max-content; }
-.kp-satirlar:has(> [data-pay] > :nth-child(3)) { grid-template-columns: minmax(0, max-content) minmax(24px, 1fr) max-content max-content; }
+.kp-satirlar:has(> [data-pay] > :nth-child(3):not(.kp-pay)) { grid-template-columns: minmax(0, max-content) minmax(24px, 1fr) max-content max-content; }
 .kp-satirlar:has(> [data-pay]) > .kp-satir { display: grid; grid-template-columns: subgrid; column-gap: 0; }
 .kp-satirlar:has(> [data-pay]) > .kp-satir > :nth-child(2) { grid-column: 3 / -1; }
-.kp-satirlar:has(> [data-pay]) > .kp-satir > :nth-child(2):not(:last-child) { grid-column: 3; }
+.kp-satirlar:has(> [data-pay]) > .kp-satir > :nth-child(2):has(+ :not(.kp-pay)) { grid-column: 3; }
 .kp-satirlar:has(> [data-pay]) > .kp-satir > :nth-child(n + 2) { margin-left: 10px; text-align: right; }
 .kp-satirlar:has(> [data-pay]) > .kp-satir:not([data-pay]) > .kp-satir-ad { grid-column: 1 / 3; }
-/* .kp-pay: çubuğu kendi hücresinde çizen ürün satırı (bicim.js payCubugu) */
-.kp-satirlar > [data-pay]::after, .kp-pay {
-    height: 4px; border-radius: var(--kp-r-1); background: linear-gradient(90deg, var(--kp-seri) var(--pay), var(--kp-iz) var(--pay));
+/* .kp-pay: satirlar'ın çubuğu ve çubuğu kendi hücresinde çizen ürün satırı (bicim.js payCubugu); eni SVG özniteliğinden. Ürünün kendi
+   yazdığı liste satırında (payIsareti) aynı çubuk ::after'da */
+.kp-pay { display: block; height: 4px; overflow: hidden; border-radius: var(--kp-r-1); }
+.kp-pay:not(:empty) { background: var(--kp-iz); }
+.kp-pay > svg { display: block; height: 100%; background: var(--kp-seri); }
+.kp-satirlar > [data-pay]:not(:has(> .kp-pay))::after {
+    content: ""; height: 4px; border-radius: var(--kp-r-1); background: linear-gradient(90deg, var(--kp-seri) var(--pay), var(--kp-iz) var(--pay));
 }
-.kp-satirlar > [data-pay]::after { content: ""; grid-area: 1 / 2; margin-left: 10px; }
+.kp-satirlar > [data-pay]::after, .kp-satirlar:has(> [data-pay]) > .kp-satir > .kp-pay { grid-area: 1 / 2; margin-left: 10px; }
 .kp-satirlar[data-pay-alt]:has(> [data-pay]) { grid-template-columns: minmax(0, 1fr) 0 max-content; }
-.kp-satirlar[data-pay-alt]:has(> [data-pay] > :nth-child(3)) { grid-template-columns: minmax(0, 1fr) 0 max-content max-content; }
+.kp-satirlar[data-pay-alt]:has(> [data-pay] > :nth-child(3):not(.kp-pay)) { grid-template-columns: minmax(0, 1fr) 0 max-content max-content; }
 .kp-satirlar[data-pay-alt] > [data-pay] { row-gap: 5px; }
-.kp-satirlar[data-pay-alt] > [data-pay]::after { grid-area: 2 / 1 / auto / -1; height: 3px; margin-left: 0; }
+.kp-satirlar[data-pay-alt] > [data-pay]::after, .kp-satirlar[data-pay-alt]:has(> [data-pay]) > .kp-satir > .kp-pay { grid-area: 2 / 1 / auto / -1; height: 3px; margin-left: 0; }
 /* Çubuk sayının altında, hücrenin akışı dışında (satır dolgusunda): hücre uzayınca sayı adın ve yüzdenin taban çizgisinden
    kalkardı. Bu kipte iz yok, yalnız dolu kısım: küçük değerli hücrelerin hepsinde gri iz sayıların altını çizer.
    8 px'ten kısa çubuk hiç çizilmez: 3 px kalınlıkta 4 px'lik parça çizgi değil nokta
@@ -112,7 +116,7 @@
 /* Dağılım şeridi: yığılmış parçalar 2 px aralıkla, durumlu parça kendi renginde, nötr parça soluk metin tonunda */
 .kp-dagilim { margin-bottom: 12px; }
 .kp-dagilim-serit { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; }
-.kp-dagilim-serit > i { min-width: 6px; background: var(--kp-dd); }
+.kp-dagilim-serit > svg { flex: 1 1 auto; min-width: 6px; height: 100%; background: var(--kp-dd); }
 .kp-dagilim-notr { --kp-d: color-mix(in srgb, var(--kp-metin-3) 45%, transparent); --kp-dd: var(--kp-d); }
 .kp-dagilim-aciklama { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: var(--kp-boy-2); color: var(--kp-metin-2); font-variant-numeric: tabular-nums; }
 .kp-dagilim-aciklama > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }

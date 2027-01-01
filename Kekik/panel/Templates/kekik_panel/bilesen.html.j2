@@ -1,12 +1,15 @@
 {#- Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır. -#}
 {#- Bileşen makroları: Static/JS/bilesen.js ile aynı HTML. Metin alanları otomatik kaçışlanır; HTML alanları (sag, orta, bas, hücre)
-    Markup olarak verilir, düz metin verilirse kaçışlanır. Pay çubuğu dışında satır içi stil yazılmaz: `style-src 'self'`
-    veren ve betiksiz sayfada da aynı çizilir. -#}
+    Markup olarak verilir, düz metin verilirse kaçışlanır. Satır içi stil yazılmaz, ölçü SVG'nin `width` özniteliğinden
+    gelir: `style-src 'self'` veren ve betiksiz sayfada da aynı çizilir. -#}
 
 {#- Seviye → durum sınıfı (bicim.js sinif); bilinmeyen seviye gri -#}
 {%- set SINIF = {"ok" : "kp-iyi", "iyi" : "kp-iyi", "uyari" : "kp-uyari", "kritik" : "kp-kritik"} -%}
 
 {%- macro sayi(n) -%}{{ "{:,}".format(n) | replace(",", ".") }}{%- endmacro -%}
+
+{#- toFixed(1) karşılığı: yarım basamak (.25) JS'te yukarı, Python biçiminde çifte yuvarlanır -#}
+{%- macro ondalik(x) -%}{{ "%.1f" % (x + 0.01 if x % 1 == 0.25 else x) }}{%- endmacro -%}
 
 {#- " · " ayracı sonraki birime bağlanır: darda satır sonunda yetim "·" kalmaz -#}
 {%- macro ayracli(html) -%}{{ html | replace(" · ", " ·\u00a0") }}{%- endmacro -%}
@@ -34,7 +37,18 @@
 {%- endmacro -%}
 
 {%- macro satirlar(ogeler, esner=false, sinif="") -%}
-<ul class="kp-satirlar{{ ' ' ~ sinif if sinif }}"{% if esner %} data-satir-esner{% endif %}>{% for o in ogeler %}<li class="kp-satir"{% if o.pay is defined and o.pay is not none %} data-pay style="--pay:{{ '%.1f' % ([o.pay, 100]|min) }}%"{% endif %}>{{ satir_adi(o) }}{% if o.orta is defined and o.orta is not none %}<span class="kp-satir-orta">{{ o.orta }}</span>{% endif %}{{ satir_sag(o) }}</li>{% endfor %}</ul>
+<ul class="kp-satirlar{{ ' ' ~ sinif if sinif }}"{% if esner %} data-satir-esner{% endif %}>{% for o in ogeler %}<li class="kp-satir"{% if o.pay is defined and o.pay is not none %} data-pay{% endif %}>{{ satir_adi(o) }}{% if o.orta is defined and o.orta is not none %}<span class="kp-satir-orta">{{ o.orta }}</span>{% endif %}{{ satir_sag(o) }}{% if o.pay is defined and o.pay is not none %}<i class="kp-pay" aria-hidden="true"><svg width="{{ ondalik([o.pay, 100] | min) }}%"></svg></i>{% endif %}</li>{% endfor %}</ul>
+{%- endmacro -%}
+
+{#- Dağılım şeridi: parcalar [{ ad, sayi, sinif }]; sayısı 0 olan parça çizilmez, sınıfsız parça nötr, hepsi 0 ise boş -#}
+{%- macro dagilim(parcalar) -%}
+{%- set dolu = parcalar | selectattr("sayi", "gt", 0) | list -%}
+{%- if dolu -%}
+{%- set toplam = dolu | sum(attribute="sayi") -%}
+<div class="kp-dagilim"><div class="kp-dagilim-serit" role="img" aria-label="{% for p in dolu %}{{ sayi(p.sayi) }} {{ p.ad }}{{ ", " if not loop.last }}{% endfor %}">
+{%- for p in dolu %}<svg class="{{ p.sinif or 'kp-dagilim-notr' }}" width="{{ ondalik(p.sayi / toplam * 100) }}%"></svg>{% endfor %}</div><div class="kp-dagilim-aciklama" aria-hidden="true">
+{%- for p in dolu %}<span><span class="kp-nokta {{ p.sinif or 'kp-dagilim-notr' }}"></span>{{ sayi(p.sayi) }} {{ p.ad }}</span>{% endfor %}</div></div>
+{%- endif -%}
 {%- endmacro -%}
 
 {#- Listenin dışında tek bağlantı satırı: ok, açılır satırın işaretinin yerinde -#}

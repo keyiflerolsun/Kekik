@@ -2,7 +2,7 @@
 // === Bileşen: kart, satır listesi, tablo, iskelet. Çıktı Templates/kekik_panel/bilesen.html.j2 makrolarıyla aynı HTML ===
 // Metin alanları (baslik, ad, bos) kaçışlanır; HTML alanları (sag, govde, hücre) çağıranındır ve olduğu gibi girer.
 
-import { kacir, sayi, ayracli, yolKir } from "./bicim.js";
+import { kacir, sayi, ayracli, yolKir, payCubugu } from "./bicim.js";
 
 const sinifli = (taban, ek) => (ek ? `${taban} ${ek}` : taban);
 
@@ -12,8 +12,7 @@ export const kart = ({ baslik, sag = "", govde = "", sinif = "" }) => ayracli(
     `<section class="${sinifli("kp-kart", sinif)}"><div class="kp-kart-bas"><h2>${kacir(baslik)}</h2>${sag ? `<span class="kp-sag">${sag}</span>` : ""}</div>${govde}</section>`);
 
 // ogeler: [{ ad, sag, sinif, pay }]; sinif değer hücresinin durumu (kp-uyari ...); pay satırın listedeki en büyüğe oranı (0–100,
-// liste.css [data-pay]: ad ile değer arasında ince çubuk), verilmezse çubuk yok. esner: liste yan sütunla dip farkından satır payı alır (yerlesim.js)
-const payNitelik = (pay) => (pay == null ? "" : ` data-pay style="--pay:${Math.min(100, pay).toFixed(1)}%"`);
+// liste.css .kp-pay: ad ile değer arasında ince çubuk), verilmezse çubuk yok. esner: liste yan sütunla dip farkından satır payı alır (yerlesim.js)
 // Öğe { ad, sag, pay, sinif, nokta, kod, alt, bas, orta }: nokta adın önünde durum noktası (yalnız sapan satırda, sınıfı), kod adı eşit
 // genişlikli kimlik yazısıyla (uç yolu, IP); yol bölü işaretinden sonra kırılır, parça ortasından değil. alt adın altında ikinci satır,
 // bas satır başı yuvasının HTML'i (logo, avatar), orta ad ile değer arasındaki ölçü hücresinin HTML'i (liste kp-uc)
@@ -26,8 +25,9 @@ function satirAdi(o) {
 }
 // sinif listenin düzeni: kp-sutunlu (kabı kp-kap; kp-uzun orta ende iki, kp-cift hep iki sütun), kp-uc (orta hücreli), kp-ayracli
 export const satirlar = (ogeler, { esner = false, sinif : ek = "" } = {}) =>
-    `<ul class="${sinifli("kp-satirlar", ek)}"${esner ? " data-satir-esner" : ""}>${ogeler.map((o) => `<li class="kp-satir"${payNitelik(o.pay)}>${satirAdi(o)}${
-        o.orta == null ? "" : `<span class="kp-satir-orta">${o.orta}</span>`}<span class="${sinifli("kp-satir-sag", o.sinif)}">${o.sag ?? ""}</span></li>`).join("")}</ul>`;
+    `<ul class="${sinifli("kp-satirlar", ek)}"${esner ? " data-satir-esner" : ""}>${ogeler.map((o) => `<li class="kp-satir"${o.pay == null ? "" : " data-pay"}>${satirAdi(o)}${
+        o.orta == null ? "" : `<span class="kp-satir-orta">${o.orta}</span>`}<span class="${sinifli("kp-satir-sag", o.sinif)}">${o.sag ?? ""}</span>${
+        o.pay == null ? "" : payCubugu(o.pay, 100)}</li>`).join("")}</ul>`;
 
 // sutunlar: [{ ad, sayi, eylem, genis }]; satirlarVeri: hücre HTML dizileri; sayi sütunu sağa hizalı, eylem sütunu (satırın simge
 // düğmeleri) sağda ve içeriği kadar dar. Geniş ekranda tablo kartı doldurur, artan en sütun aralarına eşit dağılır; ad (ilk sütun) en
@@ -83,7 +83,8 @@ export const iskeletKart = (baslik, sinif = "", n = 4, { esner = false } = {}) =
 export function dagilim(parcalar) {
     const dolu = parcalar.filter((p) => p.sayi > 0);
     if (!dolu.length) return "";
+    const toplam = dolu.reduce((t, p) => t + p.sayi, 0);
     const etiket = dolu.map((p) => `${sayi(p.sayi)} ${p.ad}`).join(", ");
-    return `<div class="kp-dagilim"><div class="kp-dagilim-serit" role="img" aria-label="${kacir(etiket)}">${dolu.map((p) => `<i class="${p.sinif || "kp-dagilim-notr"}" style="flex-grow:${p.sayi}"></i>`).join("")}</div>
-        <div class="kp-dagilim-aciklama" aria-hidden="true">${dolu.map((p) => `<span><span class="kp-nokta ${p.sinif || "kp-dagilim-notr"}"></span>${sayi(p.sayi)} ${kacir(p.ad)}</span>`).join("")}</div></div>`;
+    return `<div class="kp-dagilim"><div class="kp-dagilim-serit" role="img" aria-label="${kacir(etiket)}">${dolu.map((p) => `<svg class="${p.sinif || "kp-dagilim-notr"}" width="${((p.sayi / toplam) * 100).toFixed(1)}%"></svg>`).join("")}</div><div class="kp-dagilim-aciklama" aria-hidden="true">${
+        dolu.map((p) => `<span><span class="kp-nokta ${p.sinif || "kp-dagilim-notr"}"></span>${sayi(p.sayi)} ${kacir(p.ad)}</span>`).join("")}</div></div>`;
 }
