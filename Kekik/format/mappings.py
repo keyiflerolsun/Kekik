@@ -72,23 +72,19 @@ def _spaced(code):
 
 
 def space_inline_dict_colons(lines):
-    out, quote = [], None
-    for line in lines:
-        text  = line.rstrip("\n")
-        start = next((i for i, ch in scan(text) if ch == "#"), len(text))
-        code  = text[:start]
-        if quote:
-            quote = None if quote in code else quote
-        else:
-            quote  = next((mark for mark in ('"""', "'''") if code.count(mark) % 2), None)
-            spaced = code if quote else _spaced(code)
-            if spaced != code:
-                note = text[start:].strip()
-                line = f"{spaced.rstrip()}{f'  {note}' if note else ''}\n"
+    """Satırdan satıra süren metnin başladığı, geçtiği ve bittiği satır aynı kalır."""
+    spaced = {}
+    for k, line in enumerate(lines):
+        code, comment = split_comment(line.rstrip("\n"))
+        if (text := _spaced(code)) != code:
+            spaced[k] = f"{text}{f'  {comment.strip()}' if comment else ''}\n"
 
-        out.append(line)
+    if not spaced:
+        return lines
 
-    return out
+    _, in_string = line_context(lines)
+
+    return [spaced[k] if k in spaced and not any(in_string[k:k + 2]) else line for k, line in enumerate(lines)]
 
 
 def _aligned_wrappers(block):

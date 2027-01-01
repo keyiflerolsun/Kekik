@@ -213,6 +213,21 @@ class PythonBicimi(TestCase):
 
             return failures, out.getvalue(), file.read_bytes()
 
+    def test_metnin_ici_ayni_kalir(self):
+        """Üçlü tırnakta tek tırnak, iç içe f-string ve aynı satırda kapanıp açılan metin: içindeki `:` ve `#` kod değildir."""
+        text  = '{{"a":{{"b":1}}}}'
+        lines = (
+            f'run("""a\n""", f"""\n{text}\n""")\n',
+            f'x = {{"k" : {{"m" : f"""5" {text} # z"""}}}}\n',
+            'x = {"k" : {"m" : f"{d["a"]:{"b"}>{5}}:{d["c"]}"}}\n',
+            f'x = rf"""{{d["a"]}} " {text}"""\n',
+        )
+        for source in lines:
+            with self.subTest(source):
+                self.assertTrue(text_of(source).endswith(f"\n\n{source}"), text_of(source))
+
+        self.assertTrue(text_of('x = {"k":{"m":f"""5" {1}"""}}  # not\n').endswith('\nx = {"k" : {"m" : f"""5" {1}"""}}  # not\n'))
+
     def test_check_yazmaz(self):
         source                = b"import os, sys\nprint(sys.path)\n"
         failures, out, after  = self.run_file(source, True)

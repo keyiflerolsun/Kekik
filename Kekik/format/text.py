@@ -3,33 +3,80 @@
 """Python kaynağını satır satır okuyan ortak yardımcılar: metin ve yorum sınırı, parantez derinliği, devam satırlarının kayması."""
 
 from itertools import groupby
-import io, tokenize
+import io, re, tokenize
 
 # f-string ve t-string tek STRING token'ı değil, START…END arası parçalı gelir
 STRING_STARTS = {tokenize.FSTRING_START, tokenize.TSTRING_START}
 STRING_ENDS   = {tokenize.FSTRING_END, tokenize.TSTRING_END}
 OPENERS       = ("(", "[", "{")
 CLOSERS       = (")", "]", "}")
+TRIPLES       = ('"""', "'''")
+# Metnin önündeki harfler (`rb`, `f`); adın son harfi önek değildir
+PREFIX = re.compile(r"(?:^|\W)([a-zA-Z]{1,2})$")
 # Satır sınırı: hiza bu sütunu aşan satır üretmez
-LIMIT         = 160
+LIMIT  = 160
+
+
+def _formatted(line, start):
+    """`start`taki tırnağın önünde f-string ya da t-string öneki var mı?"""
+    prefix = PREFIX.search(line[max(0, start - 3):start])
+    return bool(prefix and set(prefix[1].lower()) & {"f", "t"})
+
+
+def _string_end(line, start):
+    """`start`taki tırnakla açılan metnin bittiği yer; satırda kapanmıyorsa satır sonu. Kaçışlı tırnak metni bitirmez."""
+    formatted = _formatted(line, start)
+    mark      = line[start:start + 3] if line.startswith(TRIPLES, start) else line[start]
+    i         = start + len(mark)
+    while i < len(line):
+        if line.startswith(mark, i):
+            return i + len(mark)
+
+        if line[i] == "\\":
+            # f-string'de ters bölüden sonraki süslü parantez yine yer tutucudur
+            i += 1 if formatted and line.startswith(("{", "}"), i + 1) else 2
+        elif formatted and line.startswith("{{", i):
+            i += 2
+        elif formatted and line[i] == "{":
+            i = _field_end(line, i + 1)
+        else:
+            i += 1
+
+    return len(line)
+
+
+def _field_end(line, i):
+    """f-string yer tutucusunun (`{değer:biçim}`) kapandığı yerin ardı. Değerdeki metin dıştakiyle aynı tırnağı taşıyabilir."""
+    depth, spec = 0, False
+    while i < len(line):
+        ch = line[i]
+        if ch in "\"'" and not spec:
+            i = _string_end(line, i)
+            continue
+
+        if ch == "}" and not depth:
+            return i + 1
+
+        if spec and ch == "{":
+            i = _field_end(line, i + 1)
+            continue
+
+        spec   = spec or (ch == ":" and not depth)
+        depth += 0 if spec else (ch in OPENERS) - (ch in CLOSERS)
+        i     += 1
+
+    return len(line)
 
 
 def scan(line):
-    """Satırın metin dışında kalan karakterleri: (sıra, karakter). Kaçışlı tırnak metni bitirmez."""
-    quote, i = "", 0
+    """Satırın metin dışında kalan karakterleri: (sıra, karakter). f-string'in yer tutucuları da metindir."""
+    i = 0
     while i < len(line):
-        ch = line[i]
-        if quote:
-            if ch == "\\":
-                i += 1
-            elif ch == quote:
-                quote = ""
-        elif ch in "\"'":
-            quote = ch
+        if line[i] in "\"'":
+            i = _string_end(line, i)
         else:
-            yield i, ch
-
-        i += 1
+            yield i, line[i]
+            i += 1
 
 
 def split_comment(line):
