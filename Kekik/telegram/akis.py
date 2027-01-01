@@ -5,6 +5,8 @@
 from telethon        import events
 from telethon.errors import MessageNotModifiedError
 from Kekik.konsol    import konsol
+from .stats          import Stats
+from asyncio         import CancelledError
 from contextlib      import suppress
 from contextvars     import ContextVar
 from functools       import wraps
@@ -19,12 +21,15 @@ _bekleme = ContextVar("bekleme", default=None)  # işleyicinin `bekle` ile yazd�
 
 @dataclass(frozen=True)
 class Kural:
-    """Dekoratörün akışa bıraktığı koşullar. `yanitli` işleyici düşünce üyeye hata kartı yazılır."""
+    """Dekoratörün akışa bıraktığı koşullar. `yanitli` işleyici düşünce üyeye hata kartı yazılır. `sayilan` işleyici
+    kullanım sayılarına girer, `ad` orada görünen addır (yoksa işlevin adı)."""
 
     yetkili : bool | str = False
     kanal   : bool       = False
     gunluk  : bool       = True
     yanitli : bool       = True
+    sayilan : bool       = True
+    ad      : str | None = None
 
 
 class Akis:
@@ -33,6 +38,7 @@ class Akis:
     def __init__(self, hata_karti: bool = True):
         self._hata_karti = hata_karti
         self._kayitlar   = []
+        self.stats       = Stats()
 
     def _kaydet(self, olay, kural: Kural):
         def isaretle(islev):
@@ -72,7 +78,7 @@ class Akis:
             **{"outgoing" if self.ayar.string_session else "incoming" : True},
         )
 
-        return self._kaydet(olay, Kural(yetkili, kanal, gunluk))
+        return self._kaydet(olay, Kural(yetkili, kanal, gunluk, ad=f"/{adlar[0]}"))
 
     def dugme(self, veri: str | None = None, desen: str | None = None, yetkili: bool = False, suzgec=None, gunluk: bool = True):
         """Düğmeye basılınca koşar: verisi `veri`ye eşit olan (`@bot.dugme("yardim")`) ya da `desen`e uyan (`@bot.dugme(desen="^sil:(.+)$")`).
@@ -85,7 +91,7 @@ class Akis:
     def olay(self, olay, yetkili: bool = False, kanal: bool = False, gunluk: bool = False, yanitli: bool = False):
         """Komut ve düğme dışındaki telethon olayı: `@bot.olay(events.InlineQuery(), gunluk=True, yanitli=True)`. Kanal izleyen gibi
         kimseye yanıt vermeyen işleyici düşünce sohbete bir şey yazılmaz; üyeye yanıt veren `yanitli` yazar."""
-        return self._kaydet(olay, Kural(yetkili, kanal, gunluk, yanitli))
+        return self._kaydet(olay, Kural(yetkili, kanal, gunluk, yanitli, sayilan=yanitli))
 
     async def bekle(self, event, metin: str = "⌛️"):
         """Uzun süren işin bekleme yanıtını yazıp döndürür. İşleyici düşerse hata kartı bu mesajın yerini alır."""
@@ -102,6 +108,7 @@ class Akis:
 
     async def _isle(self, event, islev, kural: Kural) -> None:
         _bekleme.set(None)
+        sayilan = None
         try:
             if kural.yetkili and not await self.yetkili_mi(event):
                 if isinstance(kural.yetkili, str):
@@ -109,14 +116,21 @@ class Akis:
 
                 return
 
+            if kural.sayilan:
+                sayilan = self.stats.begin(event, kural.ad or islev.__name__)
+
             if kural.gunluk:
                 await self.log_yolla(event)
 
             if kural.kanal and not await self.grup_kontrol(event):
+                sayilan = None
                 return
 
             await self.yurut(event, islev)
         except events.StopPropagation:
+            raise
+        except CancelledError:
+            sayilan = None
             raise
         except MessageNotModifiedError:
             # Aynı düğmeye ikinci basış: mesaj zaten istenen hâlinde. Yanıtlanmayan düğmede bekleme simgesi döner
@@ -124,7 +138,13 @@ class Akis:
                 with suppress(Exception):
                     await event.answer()
         except Exception as hata:
+            if sayilan:
+                sayilan.failed = True
+
             await self._dustu(event, hata, islev.__name__, kural.yanitli)
+        finally:
+            if sayilan:
+                self.stats.end(sayilan)
 
     async def _dustu(self, event, hata: Exception, isleyici: str, yanitli: bool) -> None:
         """Hata her zaman günlüğe yazılır. Bekleme mesajı varsa kart ona yazılır; yoksa komut yanıtlanır, düğmede uyarı penceresi açılır."""
@@ -145,6 +165,7 @@ class Akis:
 
     async def hata_log(self, hata: Exception, hedef) -> None:
         """İşleyicinin kendisinin yakaladığı hata: günlüğe yazılır, hedef mesaj hata kartına döner."""
+        self.stats.fail()
         kart = self._hata_yaz(hata, hedef)
         with suppress(Exception):
             await hedef.edit(kart)

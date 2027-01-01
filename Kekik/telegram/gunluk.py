@@ -164,6 +164,7 @@ class Gunluk:
     def sonuc(self, event, sayi: int) -> None:
         """Aramada ya da gönderilen konumda bulunan sonuç sayısı; `sonuc_gunlugu` açıksa konsol satırına geçen süreyle birlikte yazılır.
         Bildirilmezse satır işleyiciler bitince sonuçsuz yazılır."""
+        self.stats.results(sayi)
         if bekleyen := self._sonuclar.pop((event.chat_id, event.id), None):
             bekleyen.set_result((sayi, monotonic()))
 

@@ -124,6 +124,7 @@ class Bot(Akis, Komutlar, Gunluk, Iletim):
         # Kapanışı da bekler; görevi asyncio.run bitirir. Başvurusu tutulmayan görev yarıda silinebilir.
         self._bekci   = asyncio.create_task(takilma_bekcisi())
         self._kapanis = None
+        self.stats.load()
         for sinyal in (signal.SIGTERM, signal.SIGINT):
             asyncio.get_running_loop().add_signal_handler(sinyal, self._kapan)
 
@@ -143,6 +144,7 @@ class Bot(Akis, Komutlar, Gunluk, Iletim):
 
             ozet = self._ozet(ben)
             konsol.log(f"@{self.ad} çalışıyor", ozet, prepared=acilis(self.ad, ozet), mark="🐦", color=GOLD)
+            self._sayim = asyncio.create_task(self.stats.run(self.client))
             for kanca in self._baslayinca:
                 await kanca()
 
@@ -165,6 +167,7 @@ class Bot(Akis, Komutlar, Gunluk, Iletim):
             except Exception as hata:
                 konsol.log("Kapanış kancası düştü", {"kanca" : kanca.__name__}, error=hata)
 
+        await self.stats.save()
         await self._kopar()
 
     async def _kopar(self) -> None:
