@@ -3,8 +3,9 @@
 """Kekik.cache testleri: Redis biçimi JSON'dur, anahtar nesneleri karıştırmaz, eşzamanlı bekleyenin iptali ortak hesabı düşürmez,
 Redis yanıt vermese de kapalı olsa da çağrı bellekle sürer. Redis yerine yerel sahte sunucu (RESP) kullanılır."""
 
-from Kekik.cache import MemoryCache, kekik_cache, serialize, deserialize, make_cache_key, RedisConfig, close_pools
-import asyncio, socket, time, unittest
+from Kekik.cache   import MemoryCache, kekik_cache, serialize, deserialize, make_cache_key, RedisConfig, close_pools
+from unittest.mock import patch
+import asyncio, gc, socket, time, unittest
 
 
 class FakeRedis:
@@ -118,6 +119,18 @@ class Cache(unittest.TestCase):
             with self.assertRaises(KeyError):
                 cache.get(gone)
 
+    def test_kayit_tam_suresinde_duser(self):
+        # Redis'in süresiyle aynı an
+        cache = MemoryCache(ttl=3600)
+        with patch("Kekik.cache.backends.time") as clock:
+            clock.time.return_value = 0
+            cache.set("a", 1)
+            clock.time.return_value = 3599.9
+            self.assertEqual(cache.get("a"), 1)
+            clock.time.return_value = 3600
+            with self.assertRaises(KeyError):
+                cache.get("a")
+
     def test_bekleyen_iptali(self):
         calls = []
 
@@ -137,6 +150,101 @@ class Cache(unittest.TestCase):
 
         leader, other, follower = asyncio.run(run())
         self.assertEqual((leader, other, type(follower), calls), ("k", "k", asyncio.CancelledError, ["k"]))
+
+    def test_bekleyen_kalmasa_da_is_surer(self):
+        calls = []
+
+        @kekik_cache(use_redis=False)
+        async def fetch(key):
+            calls.append(key)
+            await asyncio.sleep(0.03)
+
+            return key
+
+        async def run():
+            left = await asyncio.gather(*(asyncio.wait_for(fetch("k"), 0.01) for _ in range(2)), return_exceptions=True)
+            await asyncio.sleep(0.05)
+
+            return [type(error) for error in left], await fetch("k")
+
+        self.assertEqual((asyncio.run(run()), calls), (([TimeoutError] * 2, "k"), ["k"]))
+
+    def test_bekleyeni_kalmayan_isin_hatasi_sahipsiz_kalmaz(self):
+        calls, orphans = [], []
+
+        @kekik_cache(use_redis=False)
+        async def fetch(key):
+            calls.append(key)
+            await asyncio.sleep(0.02)
+
+            raise ValueError(key)
+
+        async def run():
+            asyncio.get_running_loop().set_exception_handler(lambda _, context: orphans.append(context["message"]))
+            with self.assertRaises(TimeoutError):
+                await asyncio.wait_for(fetch("k"), 0.005)
+
+            await asyncio.sleep(0.03)
+            gc.collect()
+            with self.assertRaises(ValueError):
+                await fetch("k")
+
+        asyncio.run(run())
+        self.assertEqual((orphans, calls), ([], ["k", "k"]))
+
+    def test_baslamadan_kesilen_is_anahtari_tutmaz(self):
+        @kekik_cache(use_redis=False)
+        async def fetch(key):
+            return key
+
+        async def run():
+            caller = asyncio.create_task(fetch("k"))
+            while not fetch.__cache__.futures:
+                await asyncio.sleep(0)
+
+            next(iter(fetch.__cache__.futures.values())).cancel()
+            await asyncio.wait((caller,))
+
+            return caller.cancelled(), await fetch("k")
+
+        self.assertEqual(asyncio.run(run()), (True, "k"))
+
+    def test_temizlenen_onbellek_eski_sonucu_geri_yazmaz(self):
+        calls = []
+
+        @kekik_cache(use_redis=False)
+        async def fetch(key):
+            calls.append(key)
+            number = len(calls)
+            await asyncio.sleep(0.03 if number == 2 else 0.01)
+
+            return number
+
+        async def run():
+            first = await fetch("k")
+            fetch.cache_clear()
+            # Temizlikten önce başlayan iş bekleyenine yanıt verir, ama ne saklanır ne de sonradan başlayanın yerini alır
+            old = asyncio.create_task(fetch("k"))
+            await asyncio.sleep(0)
+            await asyncio.sleep(0)
+            fetch.cache_clear()
+            new = await fetch("k")
+
+            return first, new, await old, await fetch("k")
+
+        self.assertEqual((asyncio.run(run()), calls), ((1, 3, 2, 3), ["k"] * 3))
+
+    def test_senkron_onbellek_temizlenir(self):
+        calls = []
+
+        @kekik_cache(ttl=60, use_redis=False)
+        def read(key):
+            calls.append(key)
+            return len(calls)
+
+        self.assertEqual((read("k"), read("k"), read.cache_clear(), read("k")), (1, 1, None, 2))
+        # Redis'teki kayıt öteki süreçlerle ortaktır: orada temizleme verilmez
+        self.assertFalse(hasattr(kekik_cache(ttl=60)(lambda : 1), "cache_clear"))
 
     def setUp(self):
         close_pools()

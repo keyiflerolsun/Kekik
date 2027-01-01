@@ -1,6 +1,6 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-"""Eşzamanlı aynı işin tek koşusu: `Kekik.cache` ve `Kekik.api.gorev` paylaşır. Paket kökü bu modülü içe aktarmaz."""
+"""Eşzamanlı aynı işin tek koşusu (`Kekik.api.gorev` da kullanır). Paket kökü bu modülü içe aktarmaz."""
 
 from collections.abc import Awaitable, Callable, Hashable
 import asyncio

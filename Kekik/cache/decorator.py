@@ -6,12 +6,11 @@ from collections.abc import Callable
 from functools       import wraps
 from typing          import Any
 
-from .backends     import MemoryCache, AsyncMemoryCache
-from .hybrid       import HybridCache, AsyncHybridCache
-from .serializers  import make_cache_key
-from ..shared_work import shared_work
+from .backends    import MemoryCache, AsyncMemoryCache
+from .hybrid      import HybridCache, AsyncHybridCache
+from .serializers import make_cache_key
 
-import inspect
+import asyncio, inspect
 
 def kekik_cache[F: Callable[..., Any]](
     ttl: int | None = None,
@@ -24,6 +23,9 @@ def kekik_cache[F: Callable[..., Any]](
 
     Yöntemde `self` ve `cls` anahtara girmez: sınıfın bütün nesneleri aynı değeri paylaşır. Sonucu nesnenin durumuna bağlı yöntemde
     o durum parametre olarak verilir.
+
+    Asenkron fonksiyonda aynı anda gelen aynı çağrılar tek hesabı bekler; bekleyen kalmasa da hesap sürer, sonucu saklanır.
+    `use_redis=False` iken `fonksiyon.cache_clear()` önbelleği boşaltır.
 
     Args:
         ttl       : Cache geçerlilik süresi (saniye). None = süresiz.
@@ -94,6 +96,9 @@ def _wrap_sync(
 
         return result
 
+    if not use_redis:
+        wrapper.cache_clear = cache.clear
+
     return wrapper
 
 
@@ -125,12 +130,29 @@ def _wrap_async(
         async def compute():
             result = await func(*args, **kwargs)
 
-            # Unless kontrolü
-            if unless is None or not unless(result):
+            # Önbellek bu sırada boşaltıldıysa eski sonuç geri yazılmaz
+            if cache.futures.get(key) is asyncio.current_task() and (unless is None or not unless(result)):
                 await cache.set(key, result)
 
             return result
 
-        return await shared_work(cache.futures, key, compute)
+        def forget(task):
+            if cache.futures.get(key) is task:
+                del cache.futures[key]
+
+            # İstisna okunmuş sayılır: bekleyeni kalmayan işin hatasını döngü günlüğe yazmasın
+            _ = task.cancelled() or task.exception()
+
+        if (task := cache.futures.get(key)) is None:
+            task = cache.futures[key] = asyncio.create_task(compute())
+            task.add_done_callback(forget)
+
+        # Bekleyenin iptali hesaba geçmez
+        await asyncio.wait((task,))
+
+        return task.result()
+
+    if not use_redis:
+        wrapper.cache_clear = cache.clear
 
     return wrapper

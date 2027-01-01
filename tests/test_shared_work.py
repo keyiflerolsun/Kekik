@@ -1,6 +1,6 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-"""Eşzamanlı aynı işin tek koşusu (`Kekik.shared_work`), onu kullanan iki dekoratörle: `kekik_cache` ve `cache_miss_protection`."""
+"""Eşzamanlı aynı işin tek koşusu iki dekoratörde de aynıdır; bekleyen kalmayınca `cache_miss_protection` işi keser, `kekik_cache` sürdürür."""
 
 from Kekik.api   import cache_miss_protection
 from Kekik.cache import kekik_cache
@@ -8,9 +8,9 @@ import asyncio, unittest
 
 
 class OrtakIs(unittest.TestCase):
-    def dene(self, senaryo, is_):
-        """Senaryoyu iki dekoratörle de koşar; döngünün günlüğe yazacağı sahipsiz hata kalmamalı."""
-        for dekorator in (kekik_cache(use_redis=False), cache_miss_protection):
+    def dene(self, senaryo, is_, dekoratorler=(kekik_cache(use_redis=False), cache_miss_protection)):
+        """Senaryoyu dekoratörlerin hepsiyle koşar; döngünün günlüğe yazacağı sahipsiz hata kalmamalı."""
+        for dekorator in dekoratorler:
             with self.subTest(dekorator=dekorator):
                 sahipsiz = []
 
@@ -65,7 +65,7 @@ class OrtakIs(unittest.TestCase):
             self.assertEqual(durum, ["iptal"])
             self.assertEqual(await islev("k"), "k")
 
-        self.dene(senaryo, getir)
+        self.dene(senaryo, getir, (cache_miss_protection,))
 
     def test_hata_herkese_ulasir_ve_saklanmaz(self):
         cagri = []

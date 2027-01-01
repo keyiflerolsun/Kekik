@@ -232,6 +232,12 @@ def sync_func(x, y):
 async def async_func(x, y):
     await asyncio.sleep(1)
     return x * y
+
+@kekik_cache(ttl=5, use_redis=False)
+async def bellekte(x):
+    return x * 2
+
+bellekte.cache_clear()
 ```
 
 ### **[konsol](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/konsol)**
