@@ -4,7 +4,7 @@
 .kp-suzgec { display: flex; gap: 6px; flex-wrap: wrap; }
 /* Dört çiplik grup darda 2×2: sarılınca son çip ikinci satırda tek kalır */
 @media (width < 24.5em) {
-    .kp-suzgec:has(> :nth-child(4):last-child) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kp-suzgec:not(.kp-suzgec-tek):has(> :nth-child(4):last-child) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .kp-cip { font-size: var(--kp-boy-2); font-weight: 600; padding: 3px 9px; border-radius: var(--kp-r-2); border: 1px solid var(--kp-kenar); background: none; color: var(--kp-metin-2); white-space: nowrap; cursor: pointer; }
 /* Bağlantılı çip (süzgeci adreste taşıyan sayfa, sayfa içi bölüm) */
@@ -21,6 +21,13 @@
 /* Çip sayısı: çipin adından sonra, eşit genişlikli rakamla; durum sınıfı yalnız sayıyı boyar (5xx 33 kırmızı), sıfırda sınıfsız */
 .kp-cip { display: inline-flex; align-items: baseline; gap: 6px; }
 .kp-cip-say { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--kp-d, var(--kp-metin-3)); }
+/* Tek satır seçeneği: darda sarmaz, kendi içinde yatay kayar. Kayan kutu taşanı keser: odak halkasının ve dokunma katmanının payı
+   kutunun içindedir, çiplerin yeri değişmez */
+@media (width < 43.8125em) {
+    .kp-suzgec-tek { --kp-tek-pay: 4px; flex-wrap: nowrap; margin: calc(var(--kp-tek-pay) * -1) -4px; padding: var(--kp-tek-pay) 4px; overflow: auto hidden; scrollbar-width: none; }
+    .kp-suzgec-tek > .kp-cip { flex: none; }
+}
+@media (width < 43.8125em) and (pointer: coarse) { .kp-suzgec-tek { --kp-tek-pay: max(4px, (44px - 1lh - 8px) / 2); } }
 
 /* Süzgeç çubuğu: üst satırda çipler ve arama (genişte yan yana, darda alt alta), ayrıntılı alanlar kapalı panelde, etkin süzgeçler
    kaldırılır etiketlerle. Beş alanlı açık form telefonda ilk ekranı kaplayıp kayıtları katın altına iterdi */

@@ -52,7 +52,7 @@ const ogeler = Object.fromEntries(["palet", "palet-ac", "palet-girdi", "palet-li
 globalThis.document = { getElementById : (ad) => ogeler[ad] ?? null, querySelectorAll : () => [] };
 globalThis.addEventListener = () => {};
 const { paletKur, paletAc } = await import("%s");
-const { suzgecCubugu }      = await import("%s");
+const { suzgec, suzgecCubugu } = await import("%s");
 const satirlar = [{ kimlik : "a", ad : "Genel", alt : "", sag : "" }, { kimlik : "b", ad : "Disk", alt : "node1", sag : "" }];
 const bloklar = [{ baslik : "Sayfalar", grup : "s", ogeler : satirlar }];
 paletKur({ hazir : () => true, ipucu : "", onizle : () => "", sec() {}, bloklar : () => ({ terimler : [], bloklar }) });
@@ -60,6 +60,7 @@ paletAc();
 console.log(JSON.stringify({
     palet : ogeler["palet-liste"].html,
     cubuk : suzgecCubugu({ cipler : "", arama : '<input id="ara">', panel : "", id : "p" }),
+    cipler : [false, true].map((tek) => suzgec({ ad : "x", etiket : "X", secenekler : [["a", "A"]], secili : "a", tek })),
 }));
 """
 
@@ -231,6 +232,14 @@ class Tema(unittest.TestCase):
         self.assertEqual(len(alttan), 2)
         self.assertTrue(all("kp-pencere-orta" in ad and "kp-pencere-kucuk" not in ad for ad in alttan), alttan)
         self.assertIn(".kp-pencere-kucuk .kp-c-tutamak { display: none; }", telefon)
+
+    def test_tek_satir_suzgec(self):
+        "`tek` sınıf ekler; dört çiplik ızgara kuralı tek satırlık şeride uygulanmaz."
+        genel, tek = node(PALET % tuple((STATIC / f"JS/{ad}.js").as_uri() for ad in ("palet", "suzgec")))["cipler"]
+        self.assertIn('<div class="kp-suzgec" role="group"', genel)
+        self.assertEqual(tek, genel.replace('"kp-suzgec"', '"kp-suzgec kp-suzgec-tek"'))
+        css = (STATIC / "CSS/suzgec.css").read_text()
+        self.assertIn(".kp-suzgec:not(.kp-suzgec-tek):has(> :nth-child(4):last-child) { display: grid;", css)
 
     def test_saran_cip_sirasi_katman_boyunca_acilir(self):
         "Dokunmatikte alt alta sıraların aralığı 44 px'ten çipin boyu düşülerek bulunur: katmanlar üst üste binmez."

@@ -286,6 +286,9 @@ pencereKapat();
 
 // Adresi olan kısa kayıt: konum ve gezinti başta, kısayol dipte; kapat ürünün yolunu çağırır, o da pencereKapat()'ı
 pencereAc({ iz : "Kayıtlar", gez : gezDugmeleri, baslik : "Örnek", govde, kisayol : "<kbd>Esc</kbd> kapatır", kapat : () => history.back() });
+
+// Süzgeç çipleri; tek: darda sarmaz, tek satırda kayar (şablonda bag_suzgec(etiket, secenekler, tek=true))
+suzgec({ ad : "durum", etiket : "Durum", secenekler : [["", "Hepsi", 12], ["acik", "Açık", 3]], secili : "", tek : true });
 ```
 
 ### **[format](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/format)**

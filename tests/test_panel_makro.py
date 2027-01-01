@@ -202,6 +202,12 @@ class Makro(unittest.TestCase):
         ])
         self.assertIn('<a class="kp-cip" href="?a" aria-current="true">Hepsi<span class="kp-cip-say">1.234</span></a>', html)
         self.assertIn('href="?b=1&amp;c">Bitiyor<span class="kp-cip-say">0</span></a><a class="kp-cip" href="#x">Bölüm</a>', html)
+        self.assertIn('<nav class="kp-suzgec" aria-label="Süzgeç">', html)
+
+    def test_bag_suzgec_tek_satir(self):
+        "`tek` kitin sınıfını ekler, ürünün sınıfı yanında kalır."
+        html = cizer('{% from "kekik_panel/suzgec.html.j2" import bag_suzgec %}{{ bag_suzgec("Süzgeç", [], "urun", tek=true) }}')
+        self.assertIn('<nav class="kp-suzgec kp-suzgec-tek urun" aria-label="Süzgeç">', html)
 
     def test_az_etiketli_eksen(self):
         "Darda her ikinci etiket gizlenir; dört ve daha az etiketin hepsi kalır."
