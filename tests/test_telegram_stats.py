@@ -80,6 +80,12 @@ class StatsTesti(IsolatedAsyncioTestCase):
         self.assertEqual(self.gun["names"], {"/ara" : 2, "sil" : 1})
         self.assertEqual(sum(self.gun["durations"]), 3)
 
+    async def test_dugme_ve_ileti_verilen_adla_sayilir(self):
+        self.bot.dugme("rastgele", ad="rastgele düğmesi")(AsyncMock(__name__="rastgele_data"))
+        self.bot.olay(events.NewMessage(incoming=True, pattern="sözcük"), yanitli=True, ad="özelden arama")(AsyncMock(__name__="ozelden_ara"))
+        await self.kos(dugme("rastgele"), mesaj("sözcük"))
+        self.assertEqual(self.gun["names"], {"rastgele düğmesi" : 1, "özelden arama" : 1})
+
     async def test_dusen_komut(self):
         """İşleyicinin kendi yakalayıp bildirdiği hata da düşen komuttur; son yanıtın saati ilerlemez."""
         await self.kos(mesaj("/ara patla"), mesaj("/ara yakala"))

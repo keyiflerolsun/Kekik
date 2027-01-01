@@ -1,6 +1,6 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-"""Botun kullanım sayıları ve Telegram bağlantısının son yanıtı: `KEKIK_LOG_DIR`deki stats.json. Dosyada yalnız sayı, saat ve koddaki komut
+"""Botun kullanım sayıları ve Telegram bağlantısının son yanıtı: `KEKIK_LOG_DIR`deki stats.json. Dosyada yalnız sayı, saat ve koddaki işleyici
 adı durur; üyenin kimliği, adı ve yazdığı geçmez."""
 
 from telethon                      import events

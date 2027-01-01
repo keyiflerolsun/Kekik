@@ -80,18 +80,20 @@ class Akis:
 
         return self._kaydet(olay, Kural(yetkili, kanal, gunluk, ad=f"/{adlar[0]}"))
 
-    def dugme(self, veri: str | None = None, desen: str | None = None, yetkili: bool = False, suzgec=None, gunluk: bool = True):
+    def dugme(self, veri: str | None = None, desen: str | None = None, yetkili: bool = False, suzgec=None, gunluk: bool = True, ad: str | None = None):
         """Düğmeye basılınca koşar: verisi `veri`ye eşit olan (`@bot.dugme("yardim")`) ya da `desen`e uyan (`@bot.dugme(desen="^sil:(.+)$")`).
-        Desenin grupları `event.pattern_match`'tedir ve bayttır. Yetkili olmayana uyarı penceresi açılır."""
+        Desenin grupları `event.pattern_match`'tedir ve bayttır. Yetkili olmayana uyarı penceresi açılır.
+        `ad` kullanım sayılarında görünen addır: `ad="rastgele düğmesi"`."""
         if (veri is None) == (desen is None):
             raise ValueError("veri ya da desen, yalnız biri verilir")
 
-        return self._kaydet(events.CallbackQuery(data=veri, pattern=desen, func=suzgec), Kural(yetkili, gunluk=gunluk))
+        return self._kaydet(events.CallbackQuery(data=veri, pattern=desen, func=suzgec), Kural(yetkili, gunluk=gunluk, ad=ad))
 
-    def olay(self, olay, yetkili: bool = False, kanal: bool = False, gunluk: bool = False, yanitli: bool = False):
+    def olay(self, olay, yetkili: bool = False, kanal: bool = False, gunluk: bool = False, yanitli: bool = False, ad: str | None = None):
         """Komut ve düğme dışındaki telethon olayı: `@bot.olay(events.InlineQuery(), gunluk=True, yanitli=True)`. Kanal izleyen gibi
-        kimseye yanıt vermeyen işleyici düşünce sohbete bir şey yazılmaz; üyeye yanıt veren `yanitli` yazar."""
-        return self._kaydet(olay, Kural(yetkili, kanal, gunluk, yanitli, sayilan=yanitli))
+        kimseye yanıt vermeyen işleyici düşünce sohbete bir şey yazılmaz; üyeye yanıt veren `yanitli` yazar. Kullanım sayılarına
+        yalnız `yanitli` girer, `ad` orada görünür: `ad="özelden arama"`."""
+        return self._kaydet(olay, Kural(yetkili, kanal, gunluk, yanitli, sayilan=yanitli, ad=ad))
 
     async def bekle(self, event, metin: str = "⌛️"):
         """Uzun süren işin bekleme yanıtını yazıp döndürür. İşleyici düşerse hata kartı bu mesajın yerini alır."""

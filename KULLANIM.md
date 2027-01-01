@@ -397,7 +397,7 @@ async def ara(event):
     ilk_mesaj = await bot.bekle(event)  # ⌛️; işleyici düşerse hata kartı bu mesajın yerini alır
     await ilk_mesaj.edit(f"Aranan: {event.pattern_match[1]}")
 
-@bot.dugme("yardim")  # ya da bot.dugme(desen="^sil:(.+)$")
+@bot.dugme("yardim", ad="yardım düğmesi")  # ya da bot.dugme(desen="^sil:(.+)$"); ad= kullanım sayılarında görünür
 async def yardim(event):
     await event.answer("Kitabın adını yazın", alert=True)
 
