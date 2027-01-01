@@ -18,6 +18,7 @@ from .belge       import dead_references, long_documents
 from .olu_kod     import dead_classes, dead_exports, dead_functions
 from .tekrar      import css_sets, copied_code
 from .dongu       import heavy_calls
+from .hata_metni  import raw_error_texts
 
 CHECKS    = {
        "file-over-250"             : lambda: oversized(SOFT_LIMIT),
@@ -67,4 +68,5 @@ CHECKS    = {
        "css-declaration-set"       : css_sets,
        "copied-block"              : copied_code,
        "loop-heavy-call"           : heavy_calls,
+       "raw-error-text"            : raw_error_texts,
    }

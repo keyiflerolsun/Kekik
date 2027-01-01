@@ -19,6 +19,7 @@ Paket yapısı:
 - `olu_kod`: hiçbir yerde kullanılmayan CSS sınıfı, JS dışa aktarımı ve Python modül işlevi;
 - `tekrar`: üç ya da daha çok kuralda aynı CSS bildirim kümesi, sekiz satırlık kopya blok;
 - `dongu`: `async` gövdede ağır senkron işlev (`heavy`) çağrısı;
+- `hata_metni`: okura giden ham hata metni (`reader_errors` serbest);
 - `sahte`: testte iç katmanın sahtesi;
 - `denetimler`: denetim adları."""
 
@@ -39,6 +40,7 @@ from .belge       import dead
 from .olu_kod     import vocabulary, unused_classes, unused_exports, unread_functions
 from .tekrar      import repeated_sets, copied_blocks
 from .dongu       import blocking_calls
+from .hata_metni  import raw_errors
 
 
 def denetle(repo, extra=None, consumers=(), patterns=()):
