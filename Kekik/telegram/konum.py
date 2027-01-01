@@ -2,12 +2,12 @@
 
 """Koordinatın adresi: ülke, il, ilçe ve mahalle; `str(adres)` "İstanbul, Beyoğlu, Gümüşsuyu" verir."""
 
-from Kekik.konsol   import konsol
-from collections    import OrderedDict
-from typing         import NamedTuple
-from urllib.parse   import urlencode
-from urllib.request import Request, urlopen
-import asyncio, json, time
+from Kekik.http   import HttpClient
+from Kekik.konsol import konsol
+from collections  import OrderedDict
+from typing       import NamedTuple
+from urllib.parse import urlencode
+import asyncio, time
 
 ZAMAN_ASIMI = 5
 ARALIK      = 1  # Servisler saniyede tek istek ister.
@@ -47,11 +47,13 @@ SERVISLER = (
 )
 
 
-def _sor(servis: tuple, enlem: float, boylam: float) -> Adres | None:
+async def _sor(servis: tuple, enlem: float, boylam: float) -> Adres | None:
     adres, sorgu, yer, ulke_kodu, *alanlar = servis
-    istek                                  = Request(f"{adres}?{urlencode(sorgu | {'lat' : enlem, 'lon' : boylam})}", headers={"User-Agent" : "Kekik"})
-    with urlopen(istek, timeout=ZAMAN_ASIMI) as yanit:
-        veri = yer(json.load(yanit))
+    async with HttpClient("Kekik", timeout=ZAMAN_ASIMI) as http:
+        yanit = await http.get(f"{adres}?{urlencode(sorgu | {'lat' : enlem, 'lon' : boylam})}")
+
+    yanit.raise_for_status()
+    veri = yer(yanit.json())
 
     if not veri:  # Adresi olmayan nokta (açık deniz)
         return None
@@ -72,7 +74,7 @@ async def _adres_bul(enlem: float, boylam: float) -> Adres | None:
             async with _sira:
                 await asyncio.sleep(max(0, _son_istek + ARALIK - time.monotonic()))
                 _son_istek = time.monotonic()
-                adres      = await asyncio.to_thread(_sor, servis, enlem, boylam)
+                adres      = await _sor(servis, enlem, boylam)
         except Exception as hata:
             konsol.log("Konum servisi yanıt vermedi", {"servis" : servis[0].split("/")[2]}, "uyari", error=hata)
             continue

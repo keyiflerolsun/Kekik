@@ -4,7 +4,9 @@
 kendisi `test_telegram_bot.py`'de."""
 
 from unittest          import IsolatedAsyncioTestCase, TestCase, main
-from unittest.mock     import AsyncMock, MagicMock, patch
+from http.server       import BaseHTTPRequestHandler, HTTPServer
+from threading         import Thread
+from unittest.mock     import AsyncMock, patch
 from Kekik.telegram    import ayar, Ayar, TinyUyeDB, MongoUyeDB, duz_metin, nick_ver, mansiyon, arama_mi, sayfa, AtomikJSON
 from types             import SimpleNamespace
 from tempfile          import TemporaryDirectory
@@ -12,7 +14,7 @@ from pathlib           import Path
 from random            import Random
 from tinydb            import TinyDB
 from tinydb.operations import increment
-import asyncio, io, json
+import asyncio, json
 
 AYAR = """
 Telegram:
@@ -207,17 +209,32 @@ class Mongo(IsolatedAsyncioTestCase):
 
 class GetMe(TestCase):
     def test_ad_tokendan_ve_hata_tokensiz(self):
-        yanit                        = MagicMock()
-        yanit.__enter__.return_value = io.BytesIO(b'{"ok": true, "result": {"username": "keyifRobot"}}')
-        with patch.object(ayar.urllib.request, "urlopen", return_value=yanit) as acik:
-            self.assertEqual(ayar.kullanici_adi("123:gizli"), "keyifRobot")
-            self.assertIn("bot123:gizli/getMe", acik.call_args.args[0])
+        istenen = []
 
-        with patch.object(ayar.urllib.request, "urlopen", side_effect=OSError("https://api.telegram.org/bot123:gizli/getMe")):
-            with self.assertRaises(RuntimeError) as hata:
-                ayar.kullanici_adi("123:gizli")
+        class Ucu(BaseHTTPRequestHandler):
+            def do_GET(self):
+                istenen.append(self.path)
+                self.send_response(200 if "dogru" in self.path else 401)
+                self.end_headers()
+                self.wfile.write(b'{"ok": true, "result": {"username": "keyifRobot"}}')
 
-            self.assertNotIn("gizli", str(hata.exception))
+            def log_message(self, *_):
+                pass
+
+        with HTTPServer(("127.0.0.1", 0), Ucu) as sunucu:
+            Thread(target=sunucu.serve_forever, daemon=True).start()
+            with patch.object(ayar, "GET_ME", f"http://127.0.0.1:{sunucu.server_port}/bot{{token}}/getMe"):
+                self.assertEqual(ayar.kullanici_adi("123:dogru"), "keyifRobot")
+                with self.assertRaises(RuntimeError) as red:
+                    ayar.kullanici_adi("123:gizli")
+
+                sunucu.shutdown()
+                sunucu.socket.close()
+                with self.assertRaises(RuntimeError) as kapali:
+                    ayar.kullanici_adi("123:gizli")
+
+        self.assertEqual(istenen, ["/bot123:dogru/getMe", "/bot123:gizli/getMe"])
+        self.assertNotIn("gizli", f"{red.exception}{kapali.exception}")
 
 
 class Uye(TestCase):

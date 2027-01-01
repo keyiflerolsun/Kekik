@@ -1,24 +1,27 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-"""Uygulama boyunca açık kalan HTTP istemcisi (curl_cffi): tek oturum, eşzamanlılık sınırı, çağıranın adı.
-Yanıt, başlık, çerez ve hata sınıfları curl_cffi'nindir; proje onları da buradan alır (`__all__`), istemci değişirse değişiklik burada kalır.
+"""Uygulama boyunca açık kalan HTTP istemcisi (curl_cffi): tek oturum, eşzamanlılık sınırı, çağıranın adı; async olmayan kodda
+`SyncHttpClient`.
+Yanıt, başlık, çerez, hata ve curl ayarı sınıfları curl_cffi'nindir; proje onları da buradan alır (`__all__`), istemci değişirse değişiklik burada kalır.
 Kendi oturumunu açan kod (`AsyncSession`) curl_cffi'yi doğrudan kullanır. Ek: `Kekik[http]`."""
 
 from .public_proxy                 import start_public_proxy
 from .request_limiter              import RequestLimiter
-from curl_cffi                     import CurlError, CurlOpt
+from curl_cffi                     import CurlError, CurlInfo, CurlMime, CurlOpt
 from curl_cffi.requests            import AsyncSession, Cookies, Headers, Response
 from curl_cffi.requests.exceptions import ConnectionError, ConnectTimeout, DNSError, HTTPError, InvalidSchema, InvalidURL, ProxyError, RequestException, SSLError, Timeout
+from concurrent.futures            import CancelledError
 from typing                        import Self
 from urllib.parse                  import SplitResult, urlsplit
-import asyncio, re
+import asyncio, re, threading
 
 # Tarayıcı kimliği isteyen sitede istemcinin adı yerine: HttpClient(USER_AGENT)
 USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
 
 __all__ = (
-    "HttpClient", "USER_AGENT", "Response", "Headers", "Cookies", "RequestException", "HTTPError", "ConnectionError", "ConnectTimeout", "Timeout",
-    "DNSError", "SSLError", "ProxyError", "InvalidSchema", "InvalidURL"
+    "HttpClient", "SyncHttpClient", "USER_AGENT", "Response", "Headers", "Cookies", "RequestException", "HTTPError", "ConnectionError",
+    "ConnectTimeout", "Timeout", "DNSError", "SSLError", "ProxyError", "InvalidSchema", "InvalidURL",
+    "CurlInfo", "CurlMime", "CurlOpt"
 )
 
 
@@ -180,3 +183,98 @@ class HttpClient:
                     raise
 
                 raise InvalidURL("Adres geçersiz", error.code) from error
+
+
+class SyncHttpClient:
+    """Async olmayan kodun istemcisi: aynı `HttpClient` kendi thread'inde koşar, seçenekleri de onundur. Birden çok thread aynı anda kullanabilir.
+    Yanıt bütünüyle okunmuş gelir, `stream` verilmez. Async kodda `HttpClient` kullanılır: buradaki çağrı döngüyü bekletir."""
+
+    def __init__(self, agent: str, **options):
+        self._client                                    = HttpClient(agent, **options)
+        self._lock                                      = threading.Lock()
+        self._loop   : asyncio.AbstractEventLoop | None = None
+        self._thread : threading.Thread          | None = None
+
+    def start(self):
+        """Oturumu açar."""
+        with self._lock:
+            if self._loop is not None:
+                return
+
+            loop   = asyncio.new_event_loop()
+            thread = threading.Thread(target=self._run, args=(loop,), name="Kekik.http", daemon=True)
+            thread.start()
+            try:
+                asyncio.run_coroutine_threadsafe(self._client.start(), loop).result()
+            except BaseException:
+                loop.call_soon_threadsafe(loop.stop)
+                raise
+
+            self._loop, self._thread = loop, thread
+
+    def stop(self):
+        """Oturumu kapatır; süren istekler `ConnectionError` olur."""
+        self._refuse_own_thread()
+        with self._lock:
+            loop, thread, self._loop, self._thread = self._loop, self._thread, None, None
+
+        if loop is not None:
+            try:
+                asyncio.run_coroutine_threadsafe(self._close(), loop).result()
+            finally:
+                loop.call_soon_threadsafe(loop.stop)
+                thread.join()
+
+    def __enter__(self) -> Self:
+        self.start()
+
+        return self
+
+    def __exit__(self, *_):
+        self.stop()
+
+    def get(self, url: str, **options) -> Response:
+        return self.request("GET", url, **options)
+
+    def post(self, url: str, **options) -> Response:
+        return self.request("POST", url, **options)
+
+    def request(self, method: str, url: str, **options) -> Response:
+        """`HttpClient.request` ile aynı istek; yanıt gelene dek çağıran thread bekler."""
+        if options.get("stream"):
+            raise ValueError("SyncHttpClient akış okumaz: HttpClient kullanılır")
+
+        self._refuse_own_thread()
+        # Kilit: kapanışla yarışan istek duran döngüye verilip sonsuza dek beklemez
+        with self._lock:
+            if self._loop is None:
+                raise RuntimeError("SyncHttpClient açık değil: önce start() çağrılır")
+
+            future = asyncio.run_coroutine_threadsafe(self._client.request(method, url, **options), self._loop)
+
+        try:
+            return future.result()
+        except CancelledError as error:
+            raise ConnectionError("İstemci istek sürerken kapandı") from error
+        finally:
+            # Ctrl+C beklemeyi keserse istek arkada sürmez; biten istekte etkisizdir
+            future.cancel()
+
+    @staticmethod
+    def _run(loop: asyncio.AbstractEventLoop):
+        try:
+            loop.run_forever()
+        finally:
+            loop.close()
+
+    async def _close(self):
+        running = asyncio.all_tasks() - {asyncio.current_task()}
+        for task in running:
+            task.cancel()
+
+        await asyncio.gather(*running, return_exceptions=True)
+        await self._client.stop()
+
+    def _refuse_own_thread(self):
+        if self._thread is threading.current_thread():
+            raise RuntimeError("SyncHttpClient kendi döngüsünün içinden çağrılmaz: HttpClient kullanılır")

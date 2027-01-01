@@ -3,20 +3,25 @@
 """Font Awesome alt kümesinin üretimi: kaynaklarda geçen simgelerin glifleri yerel yazı tipine (woff2), ad → glif eşlemesi CSS'e
 yazılır. fontTools yalnız üretimde gerekir; denetim (`simge.eksik`) bu modülü yüklemez. Yeni simge eklenince:
 
-    uv run --with Kekik --with fonttools --with brotli python3 -c "from Kekik.panel.simge_uret import uret; uret(kaynaklar, css, font)"
+    uv run --with "Kekik[http]" --with fonttools --with brotli python3 -c "from Kekik.panel.simge_uret import uret; uret(kaynaklar, css, font)"
 """
 
 from fontTools.subset import Options, Subsetter
 from fontTools.ttLib  import TTFont
 from pathlib          import Path
 from collections.abc  import Iterable
+from ..http           import SyncHttpClient
 from .simge           import SURUM, KAYNAK, kullanilan
-import io, os, re, urllib.request
+import io, os, re
 
 
 def _indir(yol: str) -> bytes:
-    with urllib.request.urlopen(f"{KAYNAK}/{yol}", timeout=30) as y:
-        return y.read()
+    with SyncHttpClient("Kekik") as http:
+        yanit = http.get(f"{KAYNAK}/{yol}")
+
+    yanit.raise_for_status()
+
+    return yanit.content
 
 
 def uret(kaynaklar: Iterable[Path], css: Path, font: Path) -> list[str]:

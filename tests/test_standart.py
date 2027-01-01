@@ -88,20 +88,24 @@ class Standart(TestCase):
         self.assertEqual([aliased(satirlar(kod)) for kod in serbest + ihlal], [[], [], [], ["np"], ["sayi"], ["np"]])
 
     def test_ortak_istemcinin_adi_curl_cffiden_alinmaz(self):
-        ihlal   = ["from curl_cffi.requests import Response", "from curl_cffi import Headers\nfrom curl_cffi.requests.exceptions import Timeout, HTTPError"]
+        ihlal   = [
+            "from curl_cffi.requests import Response",
+            "from curl_cffi import Headers\nfrom curl_cffi.requests.exceptions import Timeout, HTTPError",
+            "from curl_cffi import CurlMime, CurlOpt",
+        ]
         serbest = [
             "from Kekik.http import Response, Timeout",
             "from curl_cffi.requests import AsyncSession, Response\nfrom curl_cffi.requests.exceptions import Timeout",
-            "from curl_cffi.requests.exceptions import Timeout\nfrom curl_cffi import CurlInfo",
+            "from curl_cffi.requests.exceptions import Timeout\nfrom curl_cffi import Curl",
             "import curl_cffi",
             "from requests import Response",
             "from . import Response",
         ]
         self.assertEqual(
             [client_names(ast.parse(kod).body) for kod in ihlal + serbest],
-            [["Response"], ["Headers", "Timeout", "HTTPError"], [], [], [], [], [], []]
+            [["Response"], ["Headers", "Timeout", "HTTPError"], ["CurlMime", "CurlOpt"], [], [], [], [], [], []]
         )
-        self.assertEqual({*http.__all__}, HTTP_NAMES | {"HttpClient", "USER_AGENT"})
+        self.assertEqual({*http.__all__}, HTTP_NAMES | {"HttpClient", "SyncHttpClient", "USER_AGENT"})
 
     def test_uretilmis_protobuf_denetlenmez(self):
         adlar = ["Veri/akis_pb2.py", "Veri/akis_pb2_grpc.py", "Veri/pb2.py"]

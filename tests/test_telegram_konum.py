@@ -3,8 +3,8 @@
 """Koordinatın adresi: ilçe hangi alanda gelirse gelsin bulunur, yanıt vermeyen ya da ilçeyi bulamayan servisin yerine yedeği sorulur,
 aynı konum iki kez sorulmaz."""
 
+from Kekik.http     import HttpClient, Response
 from Kekik.telegram import konum, konum_adresi
-from io             import BytesIO
 from unittest       import IsolatedAsyncioTestCase, main
 from unittest.mock  import patch
 import asyncio, json, time
@@ -23,17 +23,21 @@ class KonumTesti(IsolatedAsyncioTestCase):
         self.yanit, self.sorulan, self.gecikme = {"nominatim" : _nominatim(province="Balıkesir", town="Gönen"), "photon" : _photon()}, [], 0
         self.yaz = self.enterContext(patch.object(konum, "konsol")).log
         self.enterContext(patch.object(konum, "ARALIK", 0))
-        self.enterContext(patch.object(konum, "urlopen", self._ac))
+        self.enterContext(patch.object(HttpClient, "_send", self._ac))
         konum._sorgular.clear()
 
-    def _ac(self, istek, timeout):
-        ad = "photon" if "photon" in istek.full_url else "nominatim"
-        self.sorulan.append(istek.full_url)
-        time.sleep(self.gecikme)
+    async def _ac(self, yontem, url, secenekler):
+        ad = "photon" if "photon" in url else "nominatim"
+        self.sorulan.append(url)
+        await asyncio.sleep(self.gecikme)
         if isinstance(yanit := self.yanit[ad], Exception):
             raise yanit
 
-        return BytesIO(json.dumps(yanit).encode())
+        cevap             = Response()
+        cevap.content     = json.dumps(yanit).encode()
+        cevap.status_code = 503 if yanit == {} else 200
+
+        return cevap
 
     async def test_adres(self):
         for adres, ilce, yazi in (
@@ -55,7 +59,7 @@ class KonumTesti(IsolatedAsyncioTestCase):
 
     async def test_yedek(self):
         self.yanit["photon"] = _photon(state="Tokat", city="Tokat")
-        for ad, yanit in (("yanıtsız", TimeoutError("geç")), ("ilçesiz", _nominatim(province="Tokat")), ("adressiz", {"error" : "yok"})):
+        for ad, yanit in (("yanıtsız", TimeoutError("geç")), ("503", {}), ("ilçesiz", _nominatim(province="Tokat")), ("adressiz", {"error" : "yok"})):
             with self.subTest(ad):
                 konum._sorgular.clear()
                 self.yanit["nominatim"] = yanit

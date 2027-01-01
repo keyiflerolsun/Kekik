@@ -1,8 +1,9 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
+from Kekik.http  import SyncHttpClient
 from dataclasses import dataclass, field
 from pathlib     import Path
-import json, urllib.request, yaml
+import yaml
 
 ZORUNLU = ("API_ID", "API_HASH")
 GET_ME  = "https://api.telegram.org/bot{token}/getMe"
@@ -49,8 +50,11 @@ class Ayar:
 def kullanici_adi(bot_token: str) -> str:
     """Botun kullanıcı adı (Bot API `getMe`). Hata iletisi token'ı içermez."""
     try:
-        with urllib.request.urlopen(GET_ME.format(token=bot_token), timeout=15) as yanit:
-            veri = json.load(yanit)
+        with SyncHttpClient("Kekik", timeout=15) as http:
+            yanit = http.get(GET_ME.format(token=bot_token))
+
+        yanit.raise_for_status()
+        veri = yanit.json()
     except Exception as hata:
         raise RuntimeError(f"Bot kullanıcı adı alınamadı (getMe): {type(hata).__name__}") from None
 
