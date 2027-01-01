@@ -76,7 +76,7 @@ CUBUK    = {
         "sinir"     : 5, "sinir_adi" : "sınır", "kayitsiz" : 1, "kayitsiz_yazi" : "sayaç <yok>"
     },
     "kayitsiz_bos"  : {"etiketler" : ["a", "b"], "seriler" : [{"ad" : "x", "degerler" : [4, 0]}], "kayitsiz" : 1},
-} | {f"tavan{n}" : {"etiketler" : ["a"], "seriler" : [{"ad" : "x", "degerler" : [n]}]} for n in (1, 10, 12, 15, 16, 21, 26, 99, 1000, 1200)}
+} | {f"tavan{n}" : {"etiketler" : ["a"], "seriler" : [{"ad" : "x", "degerler" : [n]}]} for n in (1, 10, 12, 15, 16, 21, 26, 32, 51, 61, 99, 1000, 1200)}
 EGILIM   = [[], [5], [3, 3, 3], [0, 1, 4, 16], [1.5, -2, 0.25], [*range(9)], [i * 37 % 81 for i in range(30)], [i * i % 64 for i in range(65)]]
 DAGILIM  = [
     [{"ad" : "döndü <b>", "sayi" : 1500, "sinif" : "kp-iyi"}, {"ad" : "yok", "sayi" : 0}, {"ad" : "dönmedi", "sayi" : 100}],

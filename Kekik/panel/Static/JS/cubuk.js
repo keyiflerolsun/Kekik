@@ -7,12 +7,13 @@
 import { kacir, kisaSayi, sayi } from "./bicim.js";
 import { zamanBos } from "./zaman.js";
 
-// Eksenin üstü yuvarlak değer: 1, 1,5, 2, 2,5, 5 × 10^k (en büyük çubuk alanın tepesine yapışmaz, etiket okunur). 1,5 olmadan 12'lik
-// dizi 20'lik eksenin yarısında kalırdı
+// Eksenin üstü yuvarlak değer: BASAMAK × 10^k. Basamaklar sık: en yüksek sütun alanın en az üçte ikisini doldurur
+const BASAMAK = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+
 function tavan(n) {
     if (n <= 0) return 1;
     const k = 10 ** Math.floor(Math.log10(n));
-    return [1, 1.5, 2, 2.5, 5, 10].find((c) => c * k >= n) * k;
+    return BASAMAK.find((c) => c * k >= n) * k;
 }
 
 // Değeri olan parça en az 2 px görünür: alanın (140 px) yüzdesi. Yığında parçanın üstünden 1 px komşusuyla arasına gider

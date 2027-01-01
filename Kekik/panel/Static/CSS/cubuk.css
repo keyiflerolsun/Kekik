@@ -20,9 +20,10 @@
 }
 .kp-cg-kayitsiz div::before { content: ""; height: 100%; }
 .kp-cg-kayitsiz span { flex: none; padding: 1px 8px; border-radius: var(--kp-r-1); background: var(--kp-yuzey); white-space: nowrap; }
-/* Sütun hücresinin %62'si, en çok 28 px: hücreyi dolduran sütunlar geniş ekranda tek blok gibi okunurdu */
+/* Sütun hücresinin %62'si; 28 px'i geçen sütun hücrenin %36'sıyla büyür, 72 px'te durur: sık sütunlar geniş ekranda tek blok gibi okunmaz,
+   az sütun geniş alanda çizgi gibi kalmaz */
 .kp-cg-sutunlar { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-.kp-cg-sutun { justify-self: center; width: 62%; height: 100%; min-width: 2px; max-width: 28px; border-radius: var(--kp-r-1) var(--kp-r-1) 0 0; }
+.kp-cg-sutun { justify-self: center; width: 62%; height: 100%; min-width: 2px; max-width: clamp(28px, 36%, 72px); border-radius: var(--kp-r-1) var(--kp-r-1) 0 0; }
 .kp-cg-sutun > rect { fill: var(--kp-dd); shape-rendering: crispEdges; }
 /* Kırpma yanlarda yarım piksel taşar: kesirli enli ince sütunun düşey kenarı yumuşardı */
 .kp-cg-sutun > rect:last-child { clip-path: inset(0 -0.5px round var(--kp-r-1) var(--kp-r-1) 0 0); }

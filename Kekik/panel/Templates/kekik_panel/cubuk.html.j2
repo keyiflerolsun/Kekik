@@ -29,7 +29,7 @@
 {%- set pay = sinir / d.ust * 100 if sinir else none -%}
 {%- set en_az = 2.15 if seriler | length > 1 else 1.43 -%}
 {%- for k in range(1, d.en_buyuk | string | length) %}{% set d.taban = d.taban * 10 %}{% endfor -%}
-{%- for c in [1, 1.5, 2, 2.5, 5, 10] if not d.ust and c * d.taban >= d.en_buyuk %}{% set d.ust = c * d.taban %}{% endfor -%}
+{%- for c in [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10] if not d.ust and c * d.taban >= d.en_buyuk %}{% set d.ust = c * d.taban %}{% endfor -%}
 {%- set ek = "\u00a0" ~ birim if birim else "" -%}
 {%- set bas = ozet if ozet is not none else "toplam " ~ sayi(d.toplam) ~ ek -%}
 {%- set adim = (etiketler | length + 7) // 8 -%}
