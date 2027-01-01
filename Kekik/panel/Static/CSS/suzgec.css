@@ -11,8 +11,10 @@
 @media (hover: hover) and (pointer: fine) { a.kp-cip:not([aria-current="true"]):hover { color: var(--kp-metin); border-color: var(--kp-metin-3); } }
 /* Seçili çip zeminle birlikte vurgu çerçevesi taşır: beyaz kartta yalnız zemini komşusundan ayrılmazdı (1,1:1) */
 .kp-cip:is([aria-pressed="true"], [aria-current="true"]) { border-color: var(--kp-secim-kenar); background: var(--kp-yuzey-2); color: var(--kp-metin); }
-/* Dokunmatikte çip görünür boyunu korur, dokunma alanı görünmez katmanla en az 44 × 44 px açılır */
+/* Dokunmatikte çip görünür boyunu korur, dokunma alanı görünmez katmanla en az 44 × 44 px açılır. Saran sıraların arası katman boyuna
+   tamamlanır (satır + dolgu ve çerçeve): dar aralıkta katmanlar üst üste biner, üst sıranın alanı 31 px'e inerdi */
 @media (pointer: coarse) {
+    .kp-suzgec { font-size: var(--kp-boy-2); row-gap: calc(44px - 1lh - 8px); }
     .kp-cip { position: relative; }
     .kp-cip::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; }
 }
@@ -37,6 +39,7 @@
 .kp-etkin > i { font-style: normal; font-size: var(--kp-boy-4); line-height: 1; color: var(--kp-metin-3); }
 @media (hover: hover) and (pointer: fine) { .kp-etkin:hover > i { color: var(--kp-metin); } }
 @media (pointer: coarse) {
+    .kp-suzgec-ozet { row-gap: calc(44px - 1lh - 6px); }
     .kp-etkin::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; }
 }
 @media (width < 43.8125em) { .kp-suzgec-ara { flex-basis: 100%; } }

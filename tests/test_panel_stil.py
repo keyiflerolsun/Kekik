@@ -232,6 +232,13 @@ class Tema(unittest.TestCase):
         self.assertTrue(all("kp-pencere-orta" in ad and "kp-pencere-kucuk" not in ad for ad in alttan), alttan)
         self.assertIn(".kp-pencere-kucuk .kp-c-tutamak { display: none; }", telefon)
 
+    def test_saran_cip_sirasi_katman_boyunca_acilir(self):
+        "Dokunmatikte alt alta sıraların aralığı 44 px'ten çipin boyu düşülerek bulunur: katmanlar üst üste binmez."
+        css = (STATIC / "CSS/suzgec.css").read_text()
+        for secici, ek in ((".kp-suzgec", 8), (".kp-suzgec-ozet", 6)):
+            with self.subTest(secici):
+                self.assertRegex(css, rf"pointer: coarse\) \{{\n    {re.escape(secici)} \{{[^}}]*row-gap: calc\(44px - 1lh - {ek}px\)")
+
     def test_dokunma_katmani(self):
         "Görünür boyu 44 px'ten kısa denetim dokunmatikte katman taşır; katman listede komşu satırın arkasındadır."
         for dosya, secici in (
