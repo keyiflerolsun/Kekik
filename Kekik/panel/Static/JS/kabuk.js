@@ -73,7 +73,7 @@ export function sekmeSeridi(serit) {
 }
 
 // Kabuğun kısayolları (bütün ürünlerde aynı tuş aynı işi yapar): Ctrl/Cmd+K her yerde, / yazı alanı dışında komut paletini açar
-// (sayfada palet varsa; açıkken tuşları palet işler); 1-9 sırasıyla sekmeye gider (sekmenin <kbd> işareti bu sıradır). Sekme tuşu
+// (sayfada palet varsa; açıkken tuşları palet işler); 1-9 ve 0 sırasıyla sekmeye gider (sekmenin <kbd> işareti bu sıradır). Sekme tuşu
 // yazı alanında, değiştirici tuşla (tarayıcının kısayolu kalır), çekmece ya da pencere açıkken çalışmaz. git(adres): ürünün
 // gezinme yolu (tek sayfalı üründe geçmişe yazar), verilmezse sayfa yüklenir
 export function kisayolBagla({ git = (adres) => location.assign(adres) } = {}) {
@@ -83,9 +83,9 @@ export function kisayolBagla({ git = (adres) => location.assign(adres) } = {}) {
         if (palet && (e.ctrlKey || e.metaKey) && e.key.toLocaleLowerCase("tr") === "k") { e.preventDefault(); return paletAc(); }
         if (palet?.open) return;
         if (palet && e.key === "/" && !yazi) { e.preventDefault(); return paletAc(); }
-        if (!/^[1-9]$/.test(e.key) || yazi || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (!/^[0-9]$/.test(e.key) || yazi || e.ctrlKey || e.metaKey || e.altKey) return;
         if (document.body.classList.contains("kp-cekmece-acik") || document.querySelector(":modal")) return;
-        const sekme = document.querySelectorAll(".kp-sekme")[Number(e.key) - 1];
+        const sekme = document.querySelectorAll(".kp-sekme")[(Number(e.key) + 9) % 10];
         if (sekme && sekme.getAttribute("aria-current") !== "page") git(sekme.getAttribute("href"));
     });
 }
