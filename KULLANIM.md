@@ -18,6 +18,7 @@ Kurulum ve genel bakış [README](README.md)'de.
 | `zamanlama` | `Kekik.zamanla`, `Kekik.telegram.zamanlama` | apscheduler |
 | `search`    | `Kekik.search.suggest` | rapidfuzz |
 | `http`      | `Kekik.http` | curl_cffi |
+| `asgi`      | `Kekik.asgi` | httpx2 |
 
 ## <img src="https://i.imgur.com/ETZ1ABF.png" height="24" align="center"> Kullanım
 
@@ -335,6 +336,22 @@ except RequestException:
     fiyat = None
 
 await http.stop()  # uygulama kapanırken
+```
+Async olmayan kodda:
+```python
+from Kekik.http import SyncHttpClient
+
+with SyncHttpClient("OrnekBetik") as http:
+    durum = http.get("https://ornek.com/durum").json()
+```
+
+### **[asgi](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/asgi.py)**
+ASGI uygulamasını ağa çıkmadan çağıran istemci.
+```python
+from Kekik.asgi import app_client
+
+async with app_client(app, "203.0.113.5", headers={"x-dil" : "tr"}) as client:
+    yanit = await client.get("/durum")
 ```
 
 ### **[mcp](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/mcp)**

@@ -28,10 +28,11 @@ api       = ["fastapi", "uvicorn", "uvloop", "httptools", "curl_cffi", "user-age
 mcp       = ["fastmcp"]
 mail      = ["aiosmtplib"]
 tablo     = ["jinja2"]
-telegram  = ["telethon", "cryptg", "tinydb", "pymongo", "pyyaml", "uvloop"]
+telegram  = ["telethon", "cryptg", "tinydb", "pymongo", "pyyaml", "uvloop", "curl_cffi"]
 zamanlama = ["apscheduler"]
 search    = ["rapidfuzz"]
 http      = ["curl_cffi"]
+asgi      = ["httpx2"]
 
 [project.scripts]
 py_format = "Kekik.format.python:main"
