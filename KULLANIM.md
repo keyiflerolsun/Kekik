@@ -336,9 +336,8 @@ except RequestException:
     fiyat = None
 
 await http.stop()  # uygulama kapanırken
-```
-Async olmayan kodda:
-```python
+
+# Async olmayan kodda
 from Kekik.http import SyncHttpClient
 
 with SyncHttpClient("OrnekBetik") as http:
