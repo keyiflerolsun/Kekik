@@ -7,7 +7,7 @@ değer, URL, yer tutuculu yol (`<dal>`, `…`), CSS değişkeni, kod bloğu ve d
 ölçümü: kök dizinsiz eğik çizgili yazımın çoğu madde ve hata kodudur ("50/A", "RATE_LIMIT/429"); tek dosya adı dış aracın
 dosyası olabilir; noktalı ad çoğu kez veri alanıdır."""
 
-from .depo    import cached, files, file_set, text, tree, module_name
+from .depo    import cached, files, file_set, text, of_type, module_name
 import ast, re
 
 LONG_DOC = 300
@@ -32,14 +32,10 @@ def known():
     folders = {"/".join(path.split("/")[:depth]) for path in paths for depth in range(1, path.count("/") + 1)}
     names, classes = set(), set()
     for path in files(".py"):
-        for node in ast.walk(tree(path)):
-            if isinstance(node, DEFINED):
-                names.add(node.name)
-                classes |= {node.name} if isinstance(node, ast.ClassDef) else set()
-            elif isinstance(node, ast.Assign):
-                names |= {target.id for target in node.targets if isinstance(target, ast.Name)}
-            elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
-                names.add(node.target.id)
+        names.update(node.name for node in of_type(path, *DEFINED))
+        classes.update(node.name for node in of_type(path, ast.ClassDef))
+        names.update(target.id for node in of_type(path, ast.Assign) for target in node.targets if isinstance(target, ast.Name))
+        names.update(node.target.id for node in of_type(path, ast.AnnAssign) if isinstance(node.target, ast.Name))
 
     roots = {path.split("/")[0] for path in paths if "/" in path}
 

@@ -170,11 +170,10 @@ def tree(path):
     return ast.parse(text(path), path)
 
 
-@cached
-def nodes(path):
+def indexed(root_node):
     """Ağacın düğümleri türüne göre, tek yürüyüşte; `inside` fonksiyon gövdesindeki import'lardır. İfade bağlamı (`ctx`)
     yürünmez: hiçbir denetim okumaz, ağacın büyük bir payıdır."""
-    index, inside, stack = defaultdict(list), [], [(tree(path), False)]
+    index, inside, stack = defaultdict(list), [], [(root_node, False)]
     while stack:
         node, nested = stack.pop()
         kind         = type(node)
@@ -191,6 +190,11 @@ def nodes(path):
                 stack.append((value, nested))
 
     return index, inside
+
+
+@cached
+def nodes(path):
+    return indexed(tree(path))
 
 
 def of_type(path, *kinds):
