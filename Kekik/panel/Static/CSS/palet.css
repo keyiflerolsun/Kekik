@@ -28,7 +28,6 @@
 .kp-palet-ara { cursor: text; display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--kp-kenar); color: var(--kp-metin-3); }
 .kp-palet-ara input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--kp-metin); font: 500 16px var(--kp-yazi); font-variant-numeric: tabular-nums; }
 .kp-palet-ara input::placeholder { color: var(--kp-metin-3); }
-.kp-palet-ara input::-webkit-search-cancel-button { display: none; }
 .kp-palet-govde { display: grid; grid-template-columns: minmax(0, 1fr) 300px; min-height: 0; }
 .kp-palet-govde:has(.kp-palet-onizleme[hidden]) { grid-template-columns: 1fr; }
 .kp-palet-liste { overflow-y: auto; padding: 6px 8px 10px; scrollbar-width: thin; }

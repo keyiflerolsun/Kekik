@@ -262,6 +262,11 @@ class Tema(unittest.TestCase):
 
         self.assertIn("z-index: -1", self.css["liste.css"].split("@media (pointer: coarse)", 1)[1])
 
+    def test_palet_esc_metni_silmez(self):
+        "Arama türündeki girdide ilk Esc metni siler, palet ikincide kapanır; girdi düz metindir."
+        makro = Environment(loader=FileSystemLoader(TEMPLATES)).get_template("kekik_panel/palet.html.j2").module.palet("Sayfa ara", "Sayfa")
+        self.assertRegex(str(makro), r'<input id="palet-girdi" type="text"')
+
     def test_palet_aramasi_etiketinde(self):
         "Arama satırının tamamı girdinin etiketidir; adı satırdaki kısayoldan değil paletin adından gelir."
         makro = Environment(loader=FileSystemLoader(TEMPLATES)).get_template("kekik_panel/palet.html.j2").module.palet("Sayfa ara", "Sayfa")
