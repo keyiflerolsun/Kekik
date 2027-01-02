@@ -28,7 +28,7 @@ def kekik_cache[F: Callable[..., Any]](
     `use_redis=False` iken `fonksiyon.cache_clear()` önbelleği boşaltır.
 
     Args:
-        ttl       : Cache geçerlilik süresi (saniye). None = süresiz.
+        ttl       : Cache geçerlilik süresi (saniye). None = süresiz, 0 ve altı = saklanmaz.
         unless    : True dönerse sonuç cache'lenmez.
         use_redis : True                                   = Redis + memory fallback, False = sadece memory.
         max_size  : Maksimum cache boyutu (LRU eviction).

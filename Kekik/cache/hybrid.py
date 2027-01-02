@@ -42,6 +42,9 @@ class HybridCache(ItemAccess, BaseCache):
         self._memory = MemoryCache(ttl, max_size)
 
     def get(self, key: str) -> Any:
+        if self._memory.off:
+            raise KeyError(key)
+
         if client := get_sync_redis():
             try:
                 data = client.get(key)
@@ -55,6 +58,9 @@ class HybridCache(ItemAccess, BaseCache):
         return self._memory.get(key)
 
     def set(self, key: str, value: Any) -> None:
+        if self._memory.off:
+            return
+
         client = get_sync_redis()
         if (data := _encoded(client, value)) is not None:
             try:
@@ -82,6 +88,9 @@ class AsyncHybridCache(BaseCache):
         self.futures = self._memory.futures  # Decorator için
 
     async def get(self, key: str) -> Any:
+        if self._memory.off:
+            raise KeyError(key)
+
         if client := await get_async_redis():
             try:
                 data = await client.get(key)
@@ -95,6 +104,9 @@ class AsyncHybridCache(BaseCache):
         return await self._memory.get(key)
 
     async def set(self, key: str, value: Any) -> None:
+        if self._memory.off:
+            return
+
         client = await get_async_redis()
         if (data := _encoded(client, value)) is not None:
             try:

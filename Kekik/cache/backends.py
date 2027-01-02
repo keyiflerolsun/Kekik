@@ -35,6 +35,7 @@ class _MemoryStore:
 
     def __init__(self, ttl: int | None = None, max_size: int = 10000):
         self._ttl                         = ttl
+        self.off                          = ttl is not None and ttl <= 0  # hiçbir değer saklanmaz
         self._max_size                    = max_size
         self._data     : dict[str, Any]   = {}
         self._times    : dict[str, float] = {}
@@ -76,6 +77,9 @@ class _MemoryStore:
         return value
 
     def _write(self, key: str, value: Any) -> None:
+        if self.off:
+            return
+
         self._data.pop(key, None)
         if self._data and len(self._data) >= self._max_size:
             self._remove(next(iter(self._data)))
@@ -109,7 +113,7 @@ class MemoryCache(_MemoryStore, ItemAccess, BaseCache):
         self._lock = threading.RLock()
 
         # Cleanup thread
-        if ttl:
+        if ttl and not self.off:
             self._start_cleanup_thread(min(ttl, 3600))
 
     def _start_cleanup_thread(self, interval: int) -> None:
@@ -155,7 +159,7 @@ class AsyncMemoryCache(_MemoryStore, BaseCache):
 
     def _ensure_cleanup(self) -> None:
         """Cleanup task'in çalıştığından emin ol."""
-        if self._cleanup_task is None and self._ttl:
+        if self._cleanup_task is None and self._ttl and not self.off:
             try:
                 loop               = asyncio.get_running_loop()
                 self._cleanup_task = loop.create_task(self._cleanup_loop())
