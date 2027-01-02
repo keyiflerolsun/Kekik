@@ -1,6 +1,7 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
 from .fold           import fold, lower
+from .split          import joiner
 from collections.abc import Callable
 import re
 
@@ -28,14 +29,23 @@ def ranker(query: str, key: Callable[[str], str] = fold) -> Callable[[str, str],
     sözcükleri dağınık (5). Eşitlikte aynı ölçü aramanın yazıldığı hâliyle: "as" arayana "As", "Aş"tan önce gelir.
 
     Dönen işlev adı ve `key` edilmiş hâlini alır; `key` hangi harflerin ayrı sayılacağını belirler. Aranan sözcükleri o harflerle taşımayan ad
-    ötekilerin ardından, `fold` edilmiş hâlinin basamağıyla gelir (6 ve sonrası)."""
+    ötekilerin ardından, `fold` edilmiş hâlinin basamağıyla gelir (6 ve sonrası). Yalnız kesmesi ayrı yazıldığı için tutmayan ad ("kuran",
+    "Kur an") kesmesiz hâlinin basamağıyla, en erken 1."""
     query               = " ".join(query.split())
     keyed               = key(query)
     plain, loose, typed = _stepper(keyed), _stepper(fold(keyed)), _stepper(lower(query))
-    wanted              = () if key is fold else keyed.split()
+    wanted              = keyed.split()
+    joined, join        = joiner(query)
+    bare                = _stepper(joined)
 
     def rank(name: str, folded: str) -> tuple[int, int]:
-        step = plain(folded) if all(word in folded for word in wanted) else 6 + loose(fold(folded))
+        if all(word in folded for word in wanted):
+            step = plain(folded)
+        elif key is fold:
+            step = max(1, bare(join(folded)))
+        else:
+            step = 6 + loose(fold(folded))
+
         return step, typed(lower(name))
 
     return rank

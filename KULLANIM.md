@@ -457,6 +457,9 @@ sira  = ranker("kurk")
 print(sorted((ad for ad in adlar if bulur(fold(ad))), key=lambda ad: sira(ad, fold(ad))))
 # » ['Kürk Mantolu Madonna', 'Maskurk']
 
+print(matcher("kuran")(fold("Kur'an Yolu")), matcher("kur'an")(fold("Kur an Yolu")))
+# » True True
+
 koleksiyon.find({"ad": {"$regex": pattern("kurk"), "$options": "i"}})  # "Kürk" de gelir
 
 print(Suggester(adlar).suggest("zanbak"))

@@ -47,6 +47,33 @@ class Arama(unittest.TestCase):
             self.assertEqual(ara(sorgu, [ad]), [ad], sorgu)
             self.assertEqual(ranker(sorgu)(ad, fold(ad)), (1, 1), sorgu)
 
+    def test_kesme_bosluk_bitisik(self):
+        "Kesmenin üç yazılışı birbirini bulur; bugün tutan adın yeri değişmez, yeni gelen aynı basamaktakilerin arasına girer."
+        for adlar, sorgular in (
+            (["Kur an Meali", "Kur’an Yolu", "Kuran Dersleri"], ("kuran", "kur'an", "Kur’an", "kur an", "KURAN")),
+            (["Laura nın Aslı", "Laura'nın Evi", "Lauranın Günü"], ("lauranın", "laura'nın", "laura nın")),
+            (["İbn Arabi - Fusûsu l-Hikem", "Fususu'l-Hikem"], ("fususul", "fususu'l", "hikem fususul")),
+            (["Don t Look", "Don't Look"], ("dont look", "don't", "look dont")),
+        ):
+            for sorgu in sorgular:
+                self.assertCountEqual(ara(sorgu, adlar), adlar, sorgu)
+
+        self.assertEqual(
+            ara("kuran", ["Kuran", "Kur an", "Akkuran", "Kur'an Yolu", "Meal Kur an"]),
+            ["Kuran", "Kur an", "Kur'an Yolu", "Meal Kur an", "Akkuran"]
+        )
+
+    def test_kesme_ilgisiz_adi_getirmez(self):
+        for sorgu, ad in (
+            ("osmanlıda", "Osmanlı da Yanıldı"),  # "da" sözcük de olur
+            ("kuran", "Kur Anlatımı"),
+            ("anın", "Laura nın Aslı"),
+            ("kini", "Güntekin'in Romanları"),
+            ("judithr", "Judith R Goodstein"),
+            ("'", "Ali Evi"),
+        ):
+            self.assertEqual(ara(sorgu, [ad]), [], sorgu)
+
     def test_basamaklar(self):
         adlar = ["Kâr ile Zarar", "Beyaz Kar", "Karanlık", "Ankara", "Kar", "Kar Tanesi", "Kâr"]
         self.assertEqual(ara("kar", adlar), ["Kar", "Kâr", "Kar Tanesi", "Kâr ile Zarar", "Karanlık", "Beyaz Kar", "Ankara"])
