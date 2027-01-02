@@ -151,7 +151,11 @@ class Standart(TestCase):
 
     def test_sablon_sozluk_yontemi_ve_gorunur_metin(self):
         self.assertTrue(all(method_keys(kod) for kod in ("{{ text.copy }}", "{{ text.clear|e }}", "{% if labels.items %}")))
-        self.assertFalse(any(method_keys(kod) for kod in ("{% for k, v in d.items() %}", '{{ d.get("a") }}', "{{ text.copy_label }}")))
+        self.assertFalse(any(
+            method_keys(kod)
+            for kod in ("{% for k, v in d.items() %}", '{{ d.get("a") }}', "{{ text.copy_label }}", "{{ tr('common.copy') }}")
+        ))
+        self.assertTrue(method_keys("{{ tr('common.copy') ~ text.copy }}"))
         var = ("{% set x = 'Hesap bilgileri' %}", "{{ 'Hata' if a else b }}", "{{ 'kp-uc satır kaldı' }}", '{%- macro m(label="Bu sayfada") %}')
         yok = ("{{ ' is-closed' if a }}", "{{ url_for('hesap') }}", "{{ 'CSS/' ~ name }}", "<p>{{ text.title }}</p>", "{{ liste(sinif='kp-sutunlu kp-cift') }}")
         self.assertTrue(all(visible_text(kod) for kod in var))

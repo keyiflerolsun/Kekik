@@ -71,20 +71,29 @@ def expressions(rule):
     return matching(lambda html: any(rule(expression) for expression in JINJA.findall(html)))
 
 
+def code(html):
+    """İfadeler, tırnak içleri boş: `tr('common.copy')` içindeki ad yöntem erişimi değildir."""
+    return [LITERAL.sub("''", expression) for expression in JINJA.findall(html)]
+
+
+def outside_strings(rule):
+    return matching(lambda html: any(map(rule, code(html))))
+
+
 def state_comparisons():
     return expressions(lambda expression: STATE.search(LOOP.sub("", expression)))
 
 
 def string_methods():
-    return expressions(STRINGS.search)
+    return outside_strings(STRINGS.search)
 
 
 def slice_bounds():
-    return expressions(lambda expression: any(bound and abs(int(bound)) >= 2 for found in SLICE.finditer(expression) for bound in found.groups()))
+    return outside_strings(lambda expression: any(bound and abs(int(bound)) >= 2 for found in SLICE.finditer(expression) for bound in found.groups()))
 
 
 def number_thresholds():
-    return expressions(lambda expression: THRESHOLD.search(expression))
+    return outside_strings(THRESHOLD.search)
 
 
 def visible_text(html):
@@ -100,7 +109,7 @@ def visible_texts():
 
 
 def method_keys(html):
-    return any(METHODS.search(expression) for expression in JINJA.findall(html))
+    return any(map(METHODS.search, code(html)))
 
 
 def dict_method_keys():
