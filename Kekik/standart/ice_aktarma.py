@@ -6,9 +6,13 @@ adla, kütüphane ya da yerleşik adla çakışma modül nitelikli erişimle ç�
 `except … as` kapsam dışıdır.
 
 `Kekik.http`nin verdiği ad curl_cffi'den alınmaz: istemci değişirse değişiklik tek yerde kalır. Aynı dosyada kendi oturumunu açan ya da
-curl_cffi'nin başka adını kullanan kod serbesttir."""
+curl_cffi'nin başka adını kullanan kod serbesttir.
 
-from .depo import files, of_type
+Dışarıya istek `Kekik.http` ile atılır, sayfa selectolax ile okunur: başka istemci ve ayrıştırıcı içe alınmaz. httpx2 yalnız uygulamayı ağa
+çıkmadan çağırır (`ASGITransport`). Test kapsam dışıdır: sahtesi istemcinin kendi sınıfını kurar. Kekik'in kurulu olmadığı yerde koşan
+dosya ayarda nedeniyle yazılır (`own_client`); nedeni boş satır ve başka istemci kullanmayan, silinen ya da dizin olan yol da bulgudur."""
+
+from .depo import files, is_test, of_type, setting, text
 import ast
 
 # Modül ve ad birlikte: başka modüle verilen `np` takma addır
@@ -33,6 +37,10 @@ HTTP_NAMES   = {
     "InvalidSchema",
     "InvalidURL"
 }
+
+CLIENTS = {"httpx", "httpx2", "requests", "aiohttp", "cloudscraper", "urllib3", "parsel", "bs4"}
+# urllib.request'in istek atan adları; `getproxies` gibi ortam okuyan ad serbesttir
+OPENERS = {"urlopen", "urlretrieve", "Request", "build_opener", "install_opener"}
 
 
 def aliased(node):
@@ -64,3 +72,33 @@ def client_names(nodes):
 def direct_client_names():
     """Dosya başına curl_cffi'den alınan ortak ad sayısı."""
     return {path : len(names) for path in files(".py") if (names := client_names(of_type(path, ast.Import, ast.ImportFrom)))}
+
+
+def foreign_clients(node):
+    """İçe aktarmanın `Kekik.http` dışındaki istemci ve ayrıştırıcıları."""
+    if isinstance(node, ast.Import):
+        return [name.name for name in node.names if name.name.split(".")[0] in CLIENTS or name.name == "urllib.request"]
+
+    module, names = node.module or "", {name.name for name in node.names}
+    if node.level:
+        return []
+
+    if module == "urllib.request":
+        return sorted(names & OPENERS)
+
+    return [module] if module.split(".")[0] in CLIENTS or (module == "urllib" and "request" in names) else []
+
+
+def other_http_clients():
+    """Dosya başına `Kekik.http` dışındaki istemci ve ayrıştırıcı sayısı; karşılıksız ya da nedensiz `own_client` satırı da sayılır."""
+    found = {}
+    for path in files(".py"):
+        names = [] if is_test(path) else [name for node in of_type(path, ast.Import, ast.ImportFrom) for name in foreign_clients(node)]
+        if "ASGITransport" in text(path):
+            names = [name for name in names if name != "httpx2"]
+
+        found |= {path : len(names)} if names else {}
+
+    allowed = {path for path, reason in setting("own_client").items() if reason.strip() or path not in found}
+
+    return {path : found.get(path, 1) for path in sorted(found.keys() ^ allowed)}

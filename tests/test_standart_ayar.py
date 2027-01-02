@@ -200,3 +200,35 @@ class Ayar(TestCase):
             self.assertEqual(set(bulgu(kok, *satirlar)), {"css-raw-spacing", "css-raw-line-height", "template-visible-text"})
             yaz(kok, "Public/tokens.css", ":root { --boy: 1rem; }\n")
             self.assertEqual(bulgu(kok, *satirlar, "template_texts = true"), {})
+
+    def test_disari_istek_tek_istemciyle(self):
+        ihlal   = {
+            "import httpx, re"                                        : 1,
+            "from requests.exceptions import Timeout"                 : 1,
+            "from parsel import Selector\nfrom bs4 import Comment"    : 2,
+            "import json, urllib.request"                             : 1,
+            "from urllib.request import Request, getproxies, urlopen" : 2,
+            "from urllib import request"                              : 1,
+            "from httpx2 import AsyncClient"                          : 1,
+        }
+        serbest = (
+            "from Kekik.http import HttpClient",
+            "from urllib.request import getproxies",
+            "import urllib.parse",
+            "from .requests import oku",
+            "from httpx2 import ASGITransport, AsyncClient",
+            "import httpx2\n\nKAPI = httpx2.ASGITransport",
+        )
+        with depo({"Kod/a.py" : "", "tests/test_a.py" : "import httpx\n"}) as kok:
+            for kod, sayi in {**ihlal, **dict.fromkeys(serbest, 0)}.items():
+                yaz(kok, "Kod/a.py", f"{kod}\n")
+                self.assertEqual(bulgu(kok), {"other-http-client" : {"Kod/a.py" : sayi}} if sayi else {}, kod)
+
+            # Yazılı istisna susturur; gereği kalmayan satır bulgudur
+            izin = 'own_client = { "Kod/a.py" = "Kekik yok" }'
+            yaz(kok, "Kod/a.py", "import httpx\n")
+            self.assertEqual(bulgu(kok, izin), {})
+            self.assertEqual(bulgu(kok, 'own_client = { "Kod/a.py" = "" }'), {"other-http-client" : {"Kod/a.py" : 1}})
+            self.assertEqual(bulgu(kok, 'own_client = { "Kod" = "Kekik yok" }'), {"other-http-client" : {"Kod" : 1, "Kod/a.py" : 1}})
+            yaz(kok, "Kod/a.py", "A = 1\n")
+            self.assertEqual(bulgu(kok, izin), {"other-http-client" : {"Kod/a.py" : 1}})

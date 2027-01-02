@@ -10,7 +10,7 @@ Paket yapısı:
 - `depo`: kök ve ayar bağlamı (`open_project`), izlenen dosyalar, metin ve sözdizimi ağacı önbelleği;
 - `python`, `barrel`, `saat`: Python yazımı (dosya ve işlev boyu, satır, içe aktarma, yinelenen sözlük anahtarı, elle binlik
   ayraç), barrel atlama, testte duvar saati eşiği;
-- `ice_aktarma`: içe aktarmada takma ad yok;
+- `ice_aktarma`: içe aktarmada takma ad yok, dışarıya istek `Kekik.http` ile (`own_client` serbest);
 - `yorum_izi`: yorumda iç süreç izi (kullanıcı etiketi, yılsız gün-ay, göreli zaman, madde kodu, projenin `team_traces`);
 - `belge`: belgede depoda olmayan ters tırnaklı yol ve ad, 300 satırı aşan belge;
 - `css`, `sablon`, `varlik`: CSS, şablon, JS dinleyicisi, dosya adı, 800 satırı aşan frontend dosyası;

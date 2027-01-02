@@ -265,7 +265,7 @@ with Sureler("Gece koşusu") as sure:
 Statik dosya derlemesi (`python -m Kekik.paket`).
 
 ### **[standart](https://github.com/keyiflerolsun/Kekik/blob/master/Kekik/standart)**
-Kod standardı denetimi (Python, CSS, JS, Jinja). Ayarı kökteki `standart.toml`'dadır; yayında olmayan dizin `archived = ["Eski"]` ile dışarıda kalır, metni okur için yazılmış hata sınıfı `reader_errors = ["KaynakHatasi"]` ile.
+Kod standardı denetimi (Python, CSS, JS, Jinja). Ayarı kökteki `standart.toml`'dadır; yayında olmayan dizin `archived = ["Eski"]` ile dışarıda kalır, metni okur için yazılmış hata sınıfı `reader_errors = ["KaynakHatasi"]` ile, Kekik'in kurulu olmadığı yerde koşan dosya nedeniyle `own_client = { "Araclar/kur.py" = "Kekik'siz makinede koşar" }` ile.
 ```bash
 python -m Kekik.standart
 ```
